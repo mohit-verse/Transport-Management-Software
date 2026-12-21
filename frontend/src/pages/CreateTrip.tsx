@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useQueryClient } from '@tanstack/react-query';
 import { PageContainer } from '../components/PageContainer';
@@ -13,6 +13,16 @@ const CreateTrip: React.FC = () => {
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState('');
 
+  // Prevents creating duplicate master records if a later step (e.g. POST /api/trips) fails and the user retries
+  const createdCacheRef = useRef<{
+    partyKey?: string;
+    partyId?: string;
+    ownerKey?: string;
+    ownerId?: string;
+    mvKey?: string;
+    mvId?: string;
+  }>({});
+
   const handleSubmit = async (data: TripFormData) => {
     setIsLoading(true);
     setError('');
@@ -24,16 +34,23 @@ const CreateTrip: React.FC = () => {
 
       // 1. Auto-create new Party in master if user typed a new one
       if (!partyId && data.new_party) {
-        if (!data.new_party.primary_mobile || data.new_party.primary_mobile.trim().length < 10) {
-          throw new Error('Please enter a valid 10-digit mobile number for the new Party.');
+        const partyKey = `${data.new_party.party_type}:${data.new_party.name.trim().toLowerCase()}:${data.new_party.primary_mobile.trim()}`;
+        if (createdCacheRef.current.partyKey === partyKey && createdCacheRef.current.partyId) {
+          partyId = createdCacheRef.current.partyId;
+        } else {
+          if (!data.new_party.primary_mobile || data.new_party.primary_mobile.trim().length < 10) {
+            throw new Error('Please enter a valid 10-digit mobile number for the new Party.');
+          }
+          const partyRes = await api.post('/api/parties', {
+            name: data.new_party.name.trim(),
+            primary_mobile: data.new_party.primary_mobile.trim(),
+            party_type: data.new_party.party_type,
+          });
+          partyId = partyRes.data.data.id;
+          createdCacheRef.current.partyKey = partyKey;
+          createdCacheRef.current.partyId = partyId;
+          queryClient.invalidateQueries({ queryKey: ['parties'] });
         }
-        const partyRes = await api.post('/api/parties', {
-          name: data.new_party.name.trim(),
-          primary_mobile: data.new_party.primary_mobile.trim(),
-          party_type: data.new_party.party_type,
-        });
-        partyId = partyRes.data.data.id;
-        queryClient.invalidateQueries({ queryKey: ['parties'] });
       }
 
       if (!partyId) {
@@ -43,15 +60,22 @@ const CreateTrip: React.FC = () => {
       if (data.vehicle_relationship === 'MARKET') {
         // 2. Auto-create new Vehicle Owner in master if typed
         if (!ownerId && data.new_vehicle_owner) {
-          if (!data.new_vehicle_owner.mobile_number || data.new_vehicle_owner.mobile_number.trim().length < 10) {
-            throw new Error('Please enter a valid 10-digit mobile number for the new Vehicle Owner.');
+          const ownerKey = `${data.new_vehicle_owner.name.trim().toLowerCase()}:${data.new_vehicle_owner.mobile_number.trim()}`;
+          if (createdCacheRef.current.ownerKey === ownerKey && createdCacheRef.current.ownerId) {
+            ownerId = createdCacheRef.current.ownerId;
+          } else {
+            if (!data.new_vehicle_owner.mobile_number || data.new_vehicle_owner.mobile_number.trim().length < 10) {
+              throw new Error('Please enter a valid 10-digit mobile number for the new Vehicle Owner.');
+            }
+            const ownerRes = await api.post('/api/vehicle-owners', {
+              name: data.new_vehicle_owner.name.trim(),
+              mobile_number: data.new_vehicle_owner.mobile_number.trim(),
+            });
+            ownerId = ownerRes.data.data.id;
+            createdCacheRef.current.ownerKey = ownerKey;
+            createdCacheRef.current.ownerId = ownerId || undefined;
+            queryClient.invalidateQueries({ queryKey: ['vehicleOwners'] });
           }
-          const ownerRes = await api.post('/api/vehicle-owners', {
-            name: data.new_vehicle_owner.name.trim(),
-            mobile_number: data.new_vehicle_owner.mobile_number.trim(),
-          });
-          ownerId = ownerRes.data.data.id;
-          queryClient.invalidateQueries({ queryKey: ['vehicleOwners'] });
         }
 
         if (!ownerId) {
@@ -60,13 +84,21 @@ const CreateTrip: React.FC = () => {
 
         // 3. Auto-create new Market Vehicle under owner if typed
         if (!marketVehicleId && data.new_market_vehicle) {
-          const mvRes = await api.post('/api/market-vehicles', {
-            vehicle_number: data.new_market_vehicle.vehicle_number.trim().toUpperCase(),
-            vehicle_owner_id: ownerId,
-            vehicle_type: data.new_market_vehicle.vehicle_type || undefined,
-          });
-          marketVehicleId = mvRes.data.data.id;
-          queryClient.invalidateQueries({ queryKey: ['market-vehicles'] });
+          const normalizedNo = data.new_market_vehicle.vehicle_number.trim().toUpperCase();
+          const mvKey = `${ownerId}:${normalizedNo}`;
+          if (createdCacheRef.current.mvKey === mvKey && createdCacheRef.current.mvId) {
+            marketVehicleId = createdCacheRef.current.mvId;
+          } else {
+            const mvRes = await api.post('/api/market-vehicles', {
+              vehicle_number: normalizedNo,
+              vehicle_owner_id: ownerId,
+              vehicle_type: data.new_market_vehicle.vehicle_type || undefined,
+            });
+            marketVehicleId = mvRes.data.data.id;
+            createdCacheRef.current.mvKey = mvKey;
+            createdCacheRef.current.mvId = marketVehicleId || undefined;
+            queryClient.invalidateQueries({ queryKey: ['market-vehicles'] });
+          }
         }
 
         if (!marketVehicleId) {
@@ -83,31 +115,39 @@ const CreateTrip: React.FC = () => {
           ? data.destinations.map((d) => ({
               origin: d.from_location || data.origin,
               destination: d.to_location || data.destination,
+              ...(d.distance_km !== undefined && d.distance_km !== null ? { distance_km: d.distance_km } : {}),
             }))
           : [{ origin: data.origin, destination: data.destination }];
 
       const createPayload = {
-        trip_type: data.trip_type,
+        trip_type: data.vehicle_relationship === 'OWN_FLEET' ? 'COMPANY' : data.trip_type,
         vehicle_relationship: data.vehicle_relationship,
         party_id: partyId,
         vehicle_owner_id: data.vehicle_relationship === 'MARKET' ? ownerId : null,
         market_vehicle_id: data.vehicle_relationship === 'MARKET' ? marketVehicleId : null,
         own_fleet_vehicle_id: data.vehicle_relationship === 'OWN_FLEET' ? ownFleetVehicleId : null,
-        driver_name: data.driver_name || null,
-        driver_mobile_number: data.driver_mobile_number || null,
+        driver_mobile_number: data.driver_mobile_number?.trim() || null,
         loading_date: data.loading_date || null,
         unloading_date: data.unloading_date || null,
-        lr_number: data.lr_number || null,
-        invoice_number: data.invoice_number || null,
-        origin: data.origin || null,
-        destination: data.destination || null,
+        lr_number: data.lr_number?.trim() || null,
+        invoice_number: data.invoice_number?.trim() || null,
+        origin: data.origin?.trim() || null,
+        destination: data.destination?.trim() || null,
         trip_date: data.trip_date,
         destinations,
       };
 
-      await api.post('/api/trips', createPayload);
-      queryClient.invalidateQueries({ queryKey: ['trips'] });
-      navigate('/trips');
+      const res = await api.post('/api/trips', createPayload);
+      createdCacheRef.current = {};
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: ['trips'] }),
+        queryClient.invalidateQueries({ queryKey: ['own-fleet'] }),
+        queryClient.invalidateQueries({ queryKey: ['parties'] }),
+        queryClient.invalidateQueries({ queryKey: ['party-trips'] }),
+        queryClient.invalidateQueries({ queryKey: ['dashboard'] }),
+      ]);
+      const createdId = res?.data?.data?.id;
+      navigate(createdId ? `/trips/${createdId}` : '/trips');
     } catch (err: any) {
       const apiMsg =
         err?.response?.data?.error?.message ||
@@ -137,7 +177,12 @@ const CreateTrip: React.FC = () => {
           {error}
         </div>
       )}
-      <TripForm onSubmit={handleSubmit} isLoading={isLoading} isEditMode={false} />
+      <TripForm
+        onSubmit={handleSubmit}
+        onCancel={() => navigate('/trips')}
+        isLoading={isLoading}
+        isEditMode={false}
+      />
     </PageContainer>
   );
 };

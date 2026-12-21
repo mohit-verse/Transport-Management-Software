@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useMemo } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Plus, Trash2 } from 'lucide-react';
 import api from '../../services/api';
@@ -24,17 +24,27 @@ export interface NewMarketVehicleDraft {
   vehicle_type?: string;
 }
 
+export interface TripDestinationStop {
+  id?: string;
+  from_location: string;
+  to_location: string;
+  distance_km?: number | null;
+}
+
 export interface TripFormData {
   trip_type: 'COMPANY' | 'MARKET';
   vehicle_relationship: 'MARKET' | 'OWN_FLEET';
   party_id: string;
+  party_name?: string;
   new_party?: NewPartyDraft | null;
   vehicle_owner_id: string;
+  vehicle_owner_name?: string;
   new_vehicle_owner?: NewOwnerDraft | null;
   market_vehicle_id: string;
+  market_vehicle_number?: string;
   new_market_vehicle?: NewMarketVehicleDraft | null;
   own_fleet_vehicle_id: string;
-  driver_name: string;
+  own_fleet_vehicle_number?: string;
   driver_mobile_number: string;
   trip_date: string;
   loading_date: string;
@@ -44,54 +54,95 @@ export interface TripFormData {
   extra_destinations?: string[];
   lr_number: string;
   invoice_number: string;
-  destinations: { id?: string; from_location: string; to_location: string; distance_km?: number }[];
+  destinations: TripDestinationStop[];
   freight_amount?: number;
   detention_amount?: number;
   tds_amount?: number;
+  owner_freight_amount?: number;
+  owner_detention_amount?: number;
+  existing_party_adjustments?: number;
+  existing_owner_adjustments?: number;
+}
+
+interface ExtraStopState {
+  id?: string;
+  to_location: string;
+  distance_km?: number | null;
 }
 
 interface TripFormProps {
   initialData?: Partial<TripFormData>;
   isEditMode?: boolean;
   onSubmit: (data: TripFormData) => void;
+  onCancel?: () => void;
   isLoading?: boolean;
 }
 
-export const TripForm: React.FC<TripFormProps> = ({ initialData, isEditMode, onSubmit, isLoading }) => {
-  const initialExtras =
+const formatInr = (val: number) =>
+  new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 2 }).format(
+    Number.isFinite(val) ? val : 0
+  );
+
+export const TripForm: React.FC<TripFormProps> = ({
+  initialData,
+  isEditMode,
+  onSubmit,
+  onCancel,
+  isLoading,
+}) => {
+  const firstDest = initialData?.destinations?.[0];
+  const initialExtras: ExtraStopState[] =
     initialData?.destinations && initialData.destinations.length > 1
-      ? initialData.destinations.slice(1).map((d) => d.to_location)
+      ? initialData.destinations.slice(1).map((d) => ({
+          id: d.id,
+          to_location: d.to_location || '',
+          distance_km: d.distance_km ?? null,
+        }))
       : [];
+
+  const [primaryDestMeta] = useState<{ id?: string; distance_km?: number | null }>({
+    id: firstDest?.id,
+    distance_km: firstDest?.distance_km ?? null,
+  });
 
   const [formData, setFormData] = useState<TripFormData>(() => ({
     trip_type: initialData?.trip_type || 'MARKET',
     vehicle_relationship: initialData?.vehicle_relationship || 'MARKET',
     party_id: initialData?.party_id || '',
+    party_name: initialData?.party_name || '',
     new_party: null,
     vehicle_owner_id: initialData?.vehicle_owner_id || '',
+    vehicle_owner_name: initialData?.vehicle_owner_name || '',
     new_vehicle_owner: null,
     market_vehicle_id: initialData?.market_vehicle_id || '',
+    market_vehicle_number: initialData?.market_vehicle_number || '',
     new_market_vehicle: null,
     own_fleet_vehicle_id: initialData?.own_fleet_vehicle_id || '',
-    driver_name: initialData?.driver_name || '',
+    own_fleet_vehicle_number: initialData?.own_fleet_vehicle_number || '',
     driver_mobile_number: initialData?.driver_mobile_number || '',
     trip_date: initialData?.trip_date || new Date().toISOString().split('T')[0],
     loading_date: initialData?.loading_date || '',
     unloading_date: initialData?.unloading_date || '',
-    origin: initialData?.origin || initialData?.destinations?.[0]?.from_location || '',
-    destination: initialData?.destination || initialData?.destinations?.[0]?.to_location || '',
-    extra_destinations: initialExtras,
+    // Use first leg's origin/to_location so multi-stop edits never duplicate the last stop
+    origin: firstDest?.from_location || initialData?.origin || '',
+    destination: firstDest?.to_location || initialData?.destination || '',
+    extra_destinations: initialExtras.map((e) => e.to_location),
     lr_number: initialData?.lr_number || '',
     invoice_number: initialData?.invoice_number || '',
     destinations: initialData?.destinations?.length
       ? initialData.destinations
       : [{ from_location: '', to_location: '' }],
-    freight_amount: initialData?.freight_amount || 0,
-    detention_amount: initialData?.detention_amount || 0,
-    tds_amount: initialData?.tds_amount || 0,
+    freight_amount: Number(initialData?.freight_amount ?? 0),
+    detention_amount: Number(initialData?.detention_amount ?? 0),
+    tds_amount: Number(initialData?.tds_amount ?? 0),
+    owner_freight_amount: Number(initialData?.owner_freight_amount ?? 0),
+    owner_detention_amount: Number(initialData?.owner_detention_amount ?? 0),
+    existing_party_adjustments: Number(initialData?.existing_party_adjustments ?? 0),
+    existing_owner_adjustments: Number(initialData?.existing_owner_adjustments ?? 0),
   }));
 
-  const [extraDestinations, setExtraDestinations] = useState<string[]>(initialExtras);
+  const [extraStops, setExtraStops] = useState<ExtraStopState[]>(initialExtras);
+  const [validationError, setValidationError] = useState('');
 
   const { data: parties = [] } = useQuery({
     queryKey: ['parties'],
@@ -129,51 +180,165 @@ export const TripForm: React.FC<TripFormProps> = ({ initialData, isEditMode, onS
     ? marketVehicles.filter((mv: any) => mv.vehicle_owner_id === formData.vehicle_owner_id)
     : marketVehicles;
 
+  const estimatedReceivable = useMemo(() => {
+    const f = Number(formData.freight_amount) || 0;
+    const d = Number(formData.detention_amount) || 0;
+    const t = Number(formData.tds_amount) || 0;
+    const adj = Number(formData.existing_party_adjustments) || 0;
+    return f + d + adj - t;
+  }, [formData.freight_amount, formData.detention_amount, formData.tds_amount, formData.existing_party_adjustments]);
+
+  const estimatedPayable = useMemo(() => {
+    const f = Number(formData.owner_freight_amount) || 0;
+    const d = Number(formData.owner_detention_amount) || 0;
+    const adj = Number(formData.existing_owner_adjustments) || 0;
+    return f + d + adj;
+  }, [formData.owner_freight_amount, formData.owner_detention_amount, formData.existing_owner_adjustments]);
+
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const { name, value } = e.target;
-    setFormData((prev) => ({ ...prev, [name]: value }));
+    const { name, value, type } = e.target;
+    setValidationError('');
+    setFormData((prev) => ({
+      ...prev,
+      [name]: type === 'number' ? (value === '' ? 0 : Number(value)) : value,
+    }));
   };
 
   const handleAddDestination = () => {
-    setExtraDestinations((prev) => [...prev, '']);
+    setExtraStops((prev) => [...prev, { to_location: '' }]);
   };
 
   const handleRemoveDestination = (index: number) => {
-    setExtraDestinations((prev) => prev.filter((_, i) => i !== index));
+    setExtraStops((prev) => prev.filter((_, i) => i !== index));
   };
 
   const handleExtraDestChange = (index: number, value: string) => {
-    setExtraDestinations((prev) => prev.map((v, i) => (i === index ? value : v)));
+    setExtraStops((prev) => prev.map((stop, i) => (i === index ? { ...stop, to_location: value } : stop)));
   };
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    const stops = [formData.destination.trim(), ...extraDestinations.map((d) => d.trim())].filter(Boolean);
+    setValidationError('');
+
     const originVal = formData.origin.trim();
-    const builtDestinations =
-      stops.length > 0
-        ? stops.map((stop, idx) => ({
-            from_location: idx === 0 ? originVal : stops[idx - 1],
-            to_location: stop,
-          }))
-        : originVal
-        ? [{ from_location: originVal, to_location: formData.destination.trim() || originVal }]
-        : [];
+    const primaryDestVal = formData.destination.trim();
+
+    if (!originVal || !primaryDestVal) {
+      setValidationError('Primary Origin and Primary Destination are required.');
+      return;
+    }
+
+    if (formData.loading_date && formData.unloading_date && formData.unloading_date < formData.loading_date) {
+      setValidationError('Unloading Date cannot be earlier than Loading Date.');
+      return;
+    }
+
+    if (extraStops.some((s) => !s.to_location.trim())) {
+      setValidationError('Please fill in or remove any empty additional destination stops.');
+      return;
+    }
+
+    if (!isEditMode) {
+      if (formData.vehicle_relationship === 'OWN_FLEET' && formData.trip_type !== 'COMPANY') {
+        setValidationError('Own Fleet trips must have Trip Type set to Company.');
+        return;
+      }
+      if (!formData.party_id && !formData.new_party) {
+        setValidationError('Please select an existing Party / Company or create a new one.');
+        return;
+      }
+      if (formData.new_party && formData.new_party.primary_mobile.trim().length < 10) {
+        setValidationError('Please enter a valid 10-digit mobile number for the new Party.');
+        return;
+      }
+      if (formData.vehicle_relationship === 'MARKET') {
+        if (!formData.vehicle_owner_id && !formData.new_vehicle_owner) {
+          setValidationError('Please select an existing Vehicle Owner or create a new one.');
+          return;
+        }
+        if (formData.new_vehicle_owner && formData.new_vehicle_owner.mobile_number.trim().length < 10) {
+          setValidationError('Please enter a valid 10-digit mobile number for the new Vehicle Owner.');
+          return;
+        }
+        if (!formData.market_vehicle_id && !formData.new_market_vehicle) {
+          setValidationError('Please select an existing Market Vehicle or add a new one.');
+          return;
+        }
+      } else if (!formData.own_fleet_vehicle_id) {
+        setValidationError('Please select an available Own Fleet Vehicle.');
+        return;
+      }
+    }
+
+    const stops: ExtraStopState[] = [
+      {
+        id: primaryDestMeta.id,
+        to_location: primaryDestVal,
+        distance_km: primaryDestMeta.distance_km ?? null,
+      },
+      ...extraStops.map((s) => ({
+        id: s.id,
+        to_location: s.to_location.trim(),
+        distance_km: s.distance_km ?? null,
+      })),
+    ];
+
+    const builtDestinations: TripDestinationStop[] = stops.map((stop, idx) => ({
+      ...(stop.id ? { id: stop.id } : {}),
+      from_location: idx === 0 ? originVal : stops[idx - 1].to_location,
+      to_location: stop.to_location,
+      ...(stop.distance_km !== undefined && stop.distance_km !== null ? { distance_km: Number(stop.distance_km) } : {}),
+    }));
 
     onSubmit({
       ...formData,
       origin: originVal,
-      destination: stops[stops.length - 1] || formData.destination.trim(),
-      extra_destinations: extraDestinations,
+      destination: stops[stops.length - 1].to_location,
+      extra_destinations: extraStops.map((s) => s.to_location.trim()),
       destinations: builtDestinations,
+      freight_amount: Number(formData.freight_amount) || 0,
+      detention_amount: Number(formData.detention_amount) || 0,
+      tds_amount: Number(formData.tds_amount) || 0,
+      owner_freight_amount: Number(formData.owner_freight_amount) || 0,
+      owner_detention_amount: Number(formData.owner_detention_amount) || 0,
     });
   };
+
+  const ownFleetOptions = ownFleet
+    .filter((of: any) => of.status !== 'SOLD_REMOVED' || of.id === formData.own_fleet_vehicle_id)
+    .map((of: any) => {
+      const unavailable =
+        !isEditMode &&
+        (of.status === 'UNDER_MAINTENANCE' || of.status === 'IN_TRIP' || of.status === 'SOLD_REMOVED');
+      return {
+        value: of.id,
+        label: of.vehicle_number,
+        sublabel:
+          of.status === 'IN_TRIP'
+            ? 'In active trip'
+            : of.status === 'UNDER_MAINTENANCE'
+            ? 'Under maintenance'
+            : of.status === 'SOLD_REMOVED'
+            ? 'Sold / Removed'
+            : 'Available',
+        disabled: unavailable,
+      };
+    });
 
   return (
     <form
       onSubmit={handleSubmit}
       className="space-y-7 rounded-xl border border-gray-200 bg-white p-6 shadow-xs"
     >
+      {validationError && (
+        <div
+          role="alert"
+          className="rounded-xl border border-red-200 bg-[#FEE2E2] px-4 py-3 text-sm font-medium text-[#991B1B]"
+        >
+          {validationError}
+        </div>
+      )}
+
       {/* Classification */}
       <section>
         <h3 className="mb-4 border-b border-gray-100 pb-2 text-base font-semibold text-[#111827]">
@@ -185,10 +350,31 @@ export const TripForm: React.FC<TripFormProps> = ({ initialData, isEditMode, onS
             name="trip_type"
             label="Trip Type"
             value={formData.trip_type}
-            onChange={(val) => setFormData((prev) => ({ ...prev, trip_type: val as 'COMPANY' | 'MARKET' }))}
+            onChange={(val) => {
+              const nextType = val as 'COMPANY' | 'MARKET';
+              setValidationError('');
+              setFormData((prev) => ({
+                ...prev,
+                trip_type: nextType,
+                // If user selects MARKET trip type while Own Fleet was chosen, reset to Market Vehicle
+                ...(nextType === 'MARKET' && prev.vehicle_relationship === 'OWN_FLEET'
+                  ? {
+                      vehicle_relationship: 'MARKET',
+                      own_fleet_vehicle_id: '',
+                    }
+                  : {}),
+              }));
+            }}
             disabled={isEditMode}
             options={[
-              { value: 'MARKET', label: 'Market', sublabel: 'Ad-hoc market party trip' },
+              {
+                value: 'MARKET',
+                label: 'Market',
+                sublabel:
+                  formData.vehicle_relationship === 'OWN_FLEET'
+                    ? 'Switching to Market will use a Market Vehicle'
+                    : 'Ad-hoc market party trip',
+              },
               { value: 'COMPANY', label: 'Company', sublabel: 'Tied-up corporate client' },
             ]}
           />
@@ -197,24 +383,36 @@ export const TripForm: React.FC<TripFormProps> = ({ initialData, isEditMode, onS
             name="vehicle_relationship"
             label="Vehicle Relationship"
             value={formData.vehicle_relationship}
-            onChange={(val) =>
+            onChange={(val) => {
+              const nextRel = val as 'MARKET' | 'OWN_FLEET';
+              setValidationError('');
               setFormData((prev) => ({
                 ...prev,
-                vehicle_relationship: val as 'MARKET' | 'OWN_FLEET',
+                vehicle_relationship: nextRel,
+                // DB constraint trips_trip_type_chk requires Own Fleet trips to be COMPANY trips
+                trip_type: nextRel === 'OWN_FLEET' ? 'COMPANY' : prev.trip_type,
                 vehicle_owner_id: '',
+                vehicle_owner_name: '',
                 new_vehicle_owner: null,
                 market_vehicle_id: '',
+                market_vehicle_number: '',
                 new_market_vehicle: null,
                 own_fleet_vehicle_id: '',
-              }))
-            }
+                own_fleet_vehicle_number: '',
+              }));
+            }}
             disabled={isEditMode}
             options={[
               { value: 'MARKET', label: 'Market Vehicle', sublabel: 'Owned by external vehicle owner' },
-              { value: 'OWN_FLEET', label: 'Own Fleet', sublabel: 'SSRL owned vehicle' },
+              { value: 'OWN_FLEET', label: 'Own Fleet', sublabel: 'SSRL owned vehicle (Company trip)' },
             ]}
           />
         </div>
+        {!isEditMode && formData.vehicle_relationship === 'OWN_FLEET' && (
+          <p className="mt-2 text-xs text-[#6B7280]">
+            Own Fleet trips automatically use Trip Type <strong>Company</strong> and only show available vehicles.
+          </p>
+        )}
       </section>
 
       {/* Party & Vehicle with instant quick-search + inline Create New */}
@@ -231,7 +429,7 @@ export const TripForm: React.FC<TripFormProps> = ({ initialData, isEditMode, onS
               disabled={isEditMode}
               placeholder="Search existing party or type new name..."
               value={formData.party_id}
-              displayText={formData.new_party?.name}
+              displayText={formData.new_party?.name || formData.party_name}
               isCreating={Boolean(formData.new_party)}
               createBadgeLabel="Will create in Parties master"
               options={parties.map((p: any) => ({
@@ -239,11 +437,14 @@ export const TripForm: React.FC<TripFormProps> = ({ initialData, isEditMode, onS
                 label: p.name,
                 sublabel: `${p.party_type} • ${p.primary_mobile || ''}`,
               }))}
-              onSelect={(id) => setFormData((prev) => ({ ...prev, party_id: id, new_party: null }))}
+              onSelect={(id, opt) =>
+                setFormData((prev) => ({ ...prev, party_id: id, party_name: opt.label, new_party: null }))
+              }
               onCreateNew={(typed) =>
                 setFormData((prev) => ({
                   ...prev,
                   party_id: '',
+                  party_name: '',
                   new_party: {
                     name: typed,
                     primary_mobile: '',
@@ -251,7 +452,7 @@ export const TripForm: React.FC<TripFormProps> = ({ initialData, isEditMode, onS
                   },
                 }))
               }
-              onClear={() => setFormData((prev) => ({ ...prev, party_id: '', new_party: null }))}
+              onClear={() => setFormData((prev) => ({ ...prev, party_id: '', party_name: '', new_party: null }))}
             />
             {formData.new_party && !isEditMode && (
               <div className="animate-dropdown-in mt-2 grid grid-cols-1 gap-2 rounded-lg border border-[#BFDBFE] bg-[#EFF6FF]/60 p-3 sm:grid-cols-2">
@@ -299,7 +500,7 @@ export const TripForm: React.FC<TripFormProps> = ({ initialData, isEditMode, onS
                   disabled={isEditMode}
                   placeholder="Search owner or type new name..."
                   value={formData.vehicle_owner_id}
-                  displayText={formData.new_vehicle_owner?.name}
+                  displayText={formData.new_vehicle_owner?.name || formData.vehicle_owner_name}
                   isCreating={Boolean(formData.new_vehicle_owner)}
                   createBadgeLabel="Will create in Owners master"
                   options={vehicleOwners.map((vo: any) => ({
@@ -307,18 +508,26 @@ export const TripForm: React.FC<TripFormProps> = ({ initialData, isEditMode, onS
                     label: vo.name,
                     sublabel: vo.mobile_number || '',
                   }))}
-                  onSelect={(id) =>
-                    setFormData((prev) => ({
-                      ...prev,
-                      vehicle_owner_id: id,
-                      new_vehicle_owner: null,
-                    }))
+                  onSelect={(id, opt) =>
+                    setFormData((prev) => {
+                      const currentMv = marketVehicles.find((mv: any) => mv.id === prev.market_vehicle_id);
+                      const keepMv = currentMv && currentMv.vehicle_owner_id === id;
+                      return {
+                        ...prev,
+                        vehicle_owner_id: id,
+                        vehicle_owner_name: opt.label,
+                        new_vehicle_owner: null,
+                        ...(keepMv ? {} : { market_vehicle_id: '', market_vehicle_number: '' }),
+                      };
+                    })
                   }
                   onCreateNew={(typed) =>
                     setFormData((prev) => ({
                       ...prev,
                       vehicle_owner_id: '',
+                      vehicle_owner_name: '',
                       market_vehicle_id: '',
+                      market_vehicle_number: '',
                       new_vehicle_owner: { name: typed, mobile_number: '' },
                     }))
                   }
@@ -326,7 +535,10 @@ export const TripForm: React.FC<TripFormProps> = ({ initialData, isEditMode, onS
                     setFormData((prev) => ({
                       ...prev,
                       vehicle_owner_id: '',
+                      vehicle_owner_name: '',
                       new_vehicle_owner: null,
+                      market_vehicle_id: '',
+                      market_vehicle_number: '',
                     }))
                   }
                 />
@@ -359,7 +571,7 @@ export const TripForm: React.FC<TripFormProps> = ({ initialData, isEditMode, onS
                   disabled={isEditMode}
                   placeholder="Search vehicle no. or type new..."
                   value={formData.market_vehicle_id}
-                  displayText={formData.new_market_vehicle?.vehicle_number}
+                  displayText={formData.new_market_vehicle?.vehicle_number || formData.market_vehicle_number}
                   isCreating={Boolean(formData.new_market_vehicle)}
                   createBadgeLabel="Will create in Market Vehicles"
                   options={filteredMarketVehicles.map((mv: any) => ({
@@ -367,17 +579,28 @@ export const TripForm: React.FC<TripFormProps> = ({ initialData, isEditMode, onS
                     label: mv.vehicle_number,
                     sublabel: mv.owner_name || mv.vehicle_type || '',
                   }))}
-                  onSelect={(id) =>
+                  onSelect={(id, opt) => {
+                    const selectedMv = marketVehicles.find((mv: any) => mv.id === id);
                     setFormData((prev) => ({
                       ...prev,
                       market_vehicle_id: id,
+                      market_vehicle_number: opt.label,
                       new_market_vehicle: null,
-                    }))
-                  }
+                      // Auto-select the vehicle's owner if not yet selected
+                      ...(selectedMv?.vehicle_owner_id && prev.vehicle_owner_id !== selectedMv.vehicle_owner_id
+                        ? {
+                            vehicle_owner_id: selectedMv.vehicle_owner_id,
+                            vehicle_owner_name: selectedMv.owner_name || '',
+                            new_vehicle_owner: null,
+                          }
+                        : {}),
+                    }));
+                  }}
                   onCreateNew={(typed) =>
                     setFormData((prev) => ({
                       ...prev,
                       market_vehicle_id: '',
+                      market_vehicle_number: '',
                       new_market_vehicle: { vehicle_number: typed.toUpperCase() },
                     }))
                   }
@@ -385,6 +608,7 @@ export const TripForm: React.FC<TripFormProps> = ({ initialData, isEditMode, onS
                     setFormData((prev) => ({
                       ...prev,
                       market_vehicle_id: '',
+                      market_vehicle_number: '',
                       new_market_vehicle: null,
                     }))
                   }
@@ -402,15 +626,15 @@ export const TripForm: React.FC<TripFormProps> = ({ initialData, isEditMode, onS
                 disabled={isEditMode}
                 placeholder="Select Own Fleet Vehicle"
                 value={formData.own_fleet_vehicle_id}
-                onChange={(val) => setFormData((prev) => ({ ...prev, own_fleet_vehicle_id: val }))}
-                options={ownFleet
-                  .filter((of: any) => of.status !== 'SOLD_REMOVED')
-                  .map((of: any) => ({
-                    value: of.id,
-                    label: of.vehicle_number,
-                    sublabel: of.status,
-                    disabled: of.status === 'UNDER_MAINTENANCE',
-                  }))}
+                onChange={(val) => {
+                  const found = ownFleet.find((of: any) => of.id === val);
+                  setFormData((prev) => ({
+                    ...prev,
+                    own_fleet_vehicle_id: val,
+                    own_fleet_vehicle_number: found?.vehicle_number || '',
+                  }));
+                }}
+                options={ownFleetOptions}
               />
             </div>
           )}
@@ -423,8 +647,6 @@ export const TripForm: React.FC<TripFormProps> = ({ initialData, isEditMode, onS
           Operational Details
         </h3>
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
-          <Input label="Driver Name" name="driver_name" value={formData.driver_name} onChange={handleChange} />
-          <Input label="Driver Mobile" name="driver_mobile_number" type="tel" value={formData.driver_mobile_number} onChange={handleChange} />
           <DatePicker
             id="trip_date"
             name="trip_date"
@@ -448,8 +670,28 @@ export const TripForm: React.FC<TripFormProps> = ({ initialData, isEditMode, onS
             value={formData.unloading_date}
             onChange={(val) => setFormData((prev) => ({ ...prev, unloading_date: val }))}
           />
-          <Input label="LR Number" name="lr_number" value={formData.lr_number} onChange={handleChange} />
-          <Input label="Invoice Number" name="invoice_number" value={formData.invoice_number} onChange={handleChange} />
+          <Input
+            label="Driver Mobile"
+            name="driver_mobile_number"
+            type="tel"
+            placeholder="e.g. 9876543210"
+            value={formData.driver_mobile_number}
+            onChange={handleChange}
+          />
+          <Input
+            label="LR Number"
+            name="lr_number"
+            placeholder="Optional"
+            value={formData.lr_number}
+            onChange={handleChange}
+          />
+          <Input
+            label="Invoice Number"
+            name="invoice_number"
+            placeholder="Optional"
+            value={formData.invoice_number}
+            onChange={handleChange}
+          />
           <Input
             label="Primary Origin *"
             name="origin"
@@ -458,7 +700,7 @@ export const TripForm: React.FC<TripFormProps> = ({ initialData, isEditMode, onS
             onChange={handleChange}
             required
           />
-          <div>
+          <div className="lg:col-span-2">
             <label htmlFor="destination" className="mb-1 block text-xs font-medium text-[#374151]">
               Primary Destination <span className="text-[#DC2626]">*</span>
             </label>
@@ -490,17 +732,17 @@ export const TripForm: React.FC<TripFormProps> = ({ initialData, isEditMode, onS
         </div>
 
         {/* Extra Multi-Point Unloading Destinations (only shown when user clicks +) */}
-        {extraDestinations.length > 0 && (
+        {extraStops.length > 0 && (
           <div className="mt-4 space-y-2.5 rounded-xl border border-dashed border-[#BFDBFE] bg-[#F8FAFC] p-4">
             <div className="text-xs font-semibold text-[#374151]">Additional Unloading Stops</div>
-            {extraDestinations.map((stop, idx) => (
-              <div key={idx} className="animate-fade-in flex items-center gap-2">
+            {extraStops.map((stop, idx) => (
+              <div key={stop.id || `new-${idx}`} className="animate-fade-in flex items-center gap-2">
                 <span className="flex h-6 w-6 flex-shrink-0 items-center justify-center rounded-full bg-[#DBEAFE] font-mono text-[11px] font-bold text-[#1E40AF]">
                   {idx + 2}
                 </span>
                 <input
                   type="text"
-                  value={stop}
+                  value={stop.to_location}
                   required
                   placeholder={`Destination stop #${idx + 2}`}
                   onChange={(e) => handleExtraDestChange(idx, e.target.value)}
@@ -523,19 +765,84 @@ export const TripForm: React.FC<TripFormProps> = ({ initialData, isEditMode, onS
 
       {/* Financials (Edit Mode) */}
       {isEditMode && (
-        <section>
-          <h3 className="mb-4 border-b border-gray-100 pb-2 text-base font-semibold text-[#111827]">
-            Financials
-          </h3>
-          <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
-            <Input label="Freight Amount" name="freight_amount" type="number" value={formData.freight_amount?.toString()} onChange={handleChange} />
-            <Input label="Detention Amount" name="detention_amount" type="number" value={formData.detention_amount?.toString()} onChange={handleChange} />
-            <Input label="TDS Amount" name="tds_amount" type="number" value={formData.tds_amount?.toString()} onChange={handleChange} />
+        <section className="space-y-5">
+          <div>
+            <div className="mb-4 flex flex-wrap items-center justify-between gap-2 border-b border-gray-100 pb-2">
+              <h3 className="text-base font-semibold text-[#111827]">Party Financials</h3>
+              <span className="rounded-full bg-[#EFF6FF] px-3 py-1 text-xs font-semibold text-[#1E40AF]">
+                Est. Net Receivable: {formatInr(estimatedReceivable)}
+              </span>
+            </div>
+            <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+              <Input
+                label="Freight Amount"
+                name="freight_amount"
+                type="number"
+                min="0"
+                step="0.01"
+                value={formData.freight_amount?.toString() ?? '0'}
+                onChange={handleChange}
+              />
+              <Input
+                label="Detention Amount"
+                name="detention_amount"
+                type="number"
+                min="0"
+                step="0.01"
+                value={formData.detention_amount?.toString() ?? '0'}
+                onChange={handleChange}
+              />
+              <Input
+                label="TDS Amount"
+                name="tds_amount"
+                type="number"
+                min="0"
+                step="0.01"
+                value={formData.tds_amount?.toString() ?? '0'}
+                onChange={handleChange}
+              />
+            </div>
           </div>
+
+          {formData.vehicle_relationship === 'MARKET' && (
+            <div>
+              <div className="mb-4 flex flex-wrap items-center justify-between gap-2 border-b border-gray-100 pb-2">
+                <h3 className="text-base font-semibold text-[#111827]">Vehicle Owner Financials</h3>
+                <span className="rounded-full bg-[#FEF3C7] px-3 py-1 text-xs font-semibold text-[#92400E]">
+                  Est. Net Payable: {formatInr(estimatedPayable)}
+                </span>
+              </div>
+              <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+                <Input
+                  label="Owner Freight Amount"
+                  name="owner_freight_amount"
+                  type="number"
+                  min="0"
+                  step="0.01"
+                  value={formData.owner_freight_amount?.toString() ?? '0'}
+                  onChange={handleChange}
+                />
+                <Input
+                  label="Owner Detention Amount"
+                  name="owner_detention_amount"
+                  type="number"
+                  min="0"
+                  step="0.01"
+                  value={formData.owner_detention_amount?.toString() ?? '0'}
+                  onChange={handleChange}
+                />
+              </div>
+            </div>
+          )}
         </section>
       )}
 
       <div className="flex justify-end gap-3 border-t border-gray-100 pt-4">
+        {onCancel && (
+          <Button type="button" variant="secondary" onClick={onCancel} disabled={isLoading}>
+            Cancel
+          </Button>
+        )}
         <Button type="submit" disabled={isLoading}>
           {isLoading ? 'Saving...' : 'Save Trip'}
         </Button>

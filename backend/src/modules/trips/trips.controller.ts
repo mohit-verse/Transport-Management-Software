@@ -8,7 +8,7 @@ export const create = async (req: Request, res: Response, next: NextFunction) =>
 };
 
 export const list = async (req: Request, res: Response, next: NextFunction) => {
-  try { res.json({ success: true, data: await service.getTrips() }); } 
+  try { res.json({ success: true, data: await service.getTrips(req.query) }); } 
   catch (error) { next(error); }
 };
 

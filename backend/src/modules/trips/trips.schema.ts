@@ -5,57 +5,124 @@ const optionalUuid = z.preprocess(
   z.string().uuid().nullable().optional()
 );
 
+const optionalTrimmedString = z.preprocess(
+  (v) => {
+    if (v === undefined) return undefined;
+    if (v === null) return null;
+    if (typeof v === 'string') {
+      const trimmed = v.trim();
+      return trimmed === '' ? null : trimmed;
+    }
+    return v;
+  },
+  z.string().nullable().optional()
+);
+
+const optionalNonNegativeNumber = z.preprocess(
+  (v) => {
+    if (v === '' || v === null || v === undefined) return null;
+    const n = Number(v);
+    return Number.isNaN(n) ? v : n;
+  },
+  z.number().min(0, 'Must be 0 or greater.').nullable().optional()
+);
+
+const nonNegativeAmount = z.preprocess(
+  (v) => {
+    if (v === '' || v === null || v === undefined) return undefined;
+    const n = Number(v);
+    return Number.isNaN(n) ? v : n;
+  },
+  z.number().min(0, 'Amount cannot be negative.').optional()
+);
+
 export const createTripSchema = z.object({
-  body: z.object({
-    trip_type: z.enum(['COMPANY', 'MARKET']),
-    vehicle_relationship: z.enum(['MARKET', 'OWN_FLEET']),
-    party_id: z.string().uuid('Please select a valid party.'),
-    vehicle_owner_id: optionalUuid,
-    market_vehicle_id: optionalUuid,
-    own_fleet_vehicle_id: optionalUuid,
-    driver_name: z.string().nullable().optional(),
-    driver_mobile: z.string().nullable().optional(),
-    driver_mobile_number: z.string().nullable().optional(),
-    lr_number: z.string().nullable().optional(),
-    invoice_number: z.string().nullable().optional(),
-    loading_date: z.string().nullable().optional(),
-    unloading_date: z.string().nullable().optional(),
-    origin: z.string().nullable().optional(),
-    destination: z.string().nullable().optional(),
-    trip_date: z.string().min(1, 'Trip date is required.'),
-    destinations: z
-      .array(
-        z.object({
-          origin: z.string().optional(),
-          destination: z.string().optional(),
-          from_location: z.string().optional(),
-          to_location: z.string().optional(),
-          distance_km: z.number().nullable().optional(),
-        })
-      )
-      .min(1, 'At least one origin and destination is required.'),
-  }),
+  body: z
+    .object({
+      trip_type: z.enum(['COMPANY', 'MARKET']),
+      vehicle_relationship: z.enum(['MARKET', 'OWN_FLEET']),
+      party_id: z.string().uuid('Please select a valid party.'),
+      vehicle_owner_id: optionalUuid,
+      market_vehicle_id: optionalUuid,
+      own_fleet_vehicle_id: optionalUuid,
+      driver_name: optionalTrimmedString,
+      driver_mobile: optionalTrimmedString,
+      driver_mobile_number: optionalTrimmedString,
+      lr_number: optionalTrimmedString,
+      invoice_number: optionalTrimmedString,
+      loading_date: optionalTrimmedString,
+      unloading_date: optionalTrimmedString,
+      origin: optionalTrimmedString,
+      destination: optionalTrimmedString,
+      trip_date: z.string().trim().min(1, 'Trip date is required.'),
+      destinations: z
+        .array(
+          z.object({
+            origin: z.string().optional(),
+            destination: z.string().optional(),
+            from_location: z.string().optional(),
+            to_location: z.string().optional(),
+            distance_km: optionalNonNegativeNumber,
+          })
+        )
+        .min(1, 'At least one origin and destination is required.'),
+    })
+    .superRefine((body, ctx) => {
+      if (body.trip_type === 'MARKET' && body.vehicle_relationship === 'OWN_FLEET') {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          path: ['trip_type'],
+          message: 'Own Fleet trips must have Trip Type set to Company.',
+        });
+      }
+      if (body.vehicle_relationship === 'MARKET') {
+        if (!body.vehicle_owner_id) {
+          ctx.addIssue({
+            code: z.ZodIssueCode.custom,
+            path: ['vehicle_owner_id'],
+            message: 'Vehicle Owner is required for a Market Vehicle trip.',
+          });
+        }
+        if (!body.market_vehicle_id) {
+          ctx.addIssue({
+            code: z.ZodIssueCode.custom,
+            path: ['market_vehicle_id'],
+            message: 'Market Vehicle is required for a Market Vehicle trip.',
+          });
+        }
+      } else if (!body.own_fleet_vehicle_id) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          path: ['own_fleet_vehicle_id'],
+          message: 'Own Fleet Vehicle is required for an Own Fleet trip.',
+        });
+      }
+    }),
 });
 
 export const updateCoreTripSchema = z.object({
   body: z.object({
-    driver_mobile_number: z.string().nullable().optional(),
-    lr_number: z.string().nullable().optional(),
-    invoice_number: z.string().nullable().optional(),
-    trip_date: z.string().optional(),
-    loading_date: z.string().nullable().optional(),
-    unloading_date: z.string().nullable().optional(),
-    origin: z.string().nullable().optional(),
-    destination: z.string().nullable().optional(),
+    driver_mobile_number: optionalTrimmedString,
+    lr_number: optionalTrimmedString,
+    invoice_number: optionalTrimmedString,
+    trip_date: z.preprocess(
+      (v) => (typeof v === 'string' ? v.trim() : v),
+      z.string().min(1, 'Trip date cannot be empty.').optional()
+    ),
+    loading_date: optionalTrimmedString,
+    unloading_date: optionalTrimmedString,
+    origin: optionalTrimmedString,
+    destination: optionalTrimmedString,
     destinations: z
       .array(
         z.object({
           id: z.string().uuid().optional(),
-          from_location: z.string(),
-          to_location: z.string(),
-          distance_km: z.number().nullable().optional(),
+          from_location: z.string().trim().min(1, 'From location is required.'),
+          to_location: z.string().trim().min(1, 'To location is required.'),
+          distance_km: optionalNonNegativeNumber,
         })
       )
+      .min(1, 'At least one destination is required.')
       .optional(),
   }),
 });
@@ -68,10 +135,22 @@ export const updateStatusSchema = z.object({
 
 export const updateFinancialsSchema = z.object({
   body: z.object({
-    freight_amount: z.number().optional(),
-    detention_amount: z.number().optional(),
-    tds_amount: z.number().optional(),
-    other_charges: z.array(z.any()).optional(),
+    freight_amount: nonNegativeAmount,
+    detention_amount: nonNegativeAmount,
+    tds_amount: nonNegativeAmount,
+    owner_freight_amount: nonNegativeAmount,
+    owner_detention_amount: nonNegativeAmount,
+    other_charges: z
+      .array(
+        z.object({
+          id: z.string().uuid().optional(),
+          side: z.enum(['PARTY', 'VEHICLE_OWNER']).optional(),
+          charge_name: z.string().trim().min(1),
+          amount: z.coerce.number().positive(),
+          remark: z.string().nullable().optional(),
+        })
+      )
+      .optional(),
     deductions: z.array(z.any()).optional(),
     unloading_charges: z.array(z.any()).optional(),
   }),
@@ -80,6 +159,6 @@ export const updateFinancialsSchema = z.object({
 export const createIssueSchema = z.object({
   body: z.object({
     issue_type: z.enum(['SHORTAGE', 'DAMAGE', 'OTHER']),
-    description: z.string(),
+    description: z.string().trim().min(1),
   }),
 });

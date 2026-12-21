@@ -66,6 +66,11 @@ export const createTripSchema = z.object({
           })
         )
         .min(1, 'At least one origin and destination is required.'),
+      freight_amount: nonNegativeAmount,
+      detention_amount: nonNegativeAmount,
+      tds_amount: nonNegativeAmount,
+      owner_freight_amount: nonNegativeAmount,
+      owner_detention_amount: nonNegativeAmount,
     })
     .superRefine((body, ctx) => {
       if (body.trip_type === 'MARKET' && body.vehicle_relationship === 'OWN_FLEET') {

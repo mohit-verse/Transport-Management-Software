@@ -86,6 +86,11 @@ describe('CreateTrip', () => {
     fireEvent.click(screen.getByRole('button', { name: /Add destination/i }));
     fireEvent.change(screen.getByPlaceholderText(/Destination stop #2/i), { target: { value: 'Noida' } });
 
+    // Set freight rates during creation
+    fireEvent.change(screen.getByLabelText(/^Freight Amount/i), { target: { value: '25000' } });
+    fireEvent.change(screen.getByLabelText(/^TDS Amount/i), { target: { value: '500' } });
+    fireEvent.change(screen.getByLabelText(/Owner Freight Amount/i), { target: { value: '21000' } });
+
     fireEvent.submit(screen.getByRole('button', { name: /Save Trip/i }).closest('form') as HTMLFormElement);
 
     await waitFor(() => {
@@ -95,6 +100,9 @@ describe('CreateTrip', () => {
           party_id: 'party-1',
           vehicle_owner_id: 'owner-1',
           market_vehicle_id: 'mv-1',
+          freight_amount: 25000,
+          tds_amount: 500,
+          owner_freight_amount: 21000,
           destinations: [
             { origin: 'Jaipur', destination: 'Delhi' },
             { origin: 'Delhi', destination: 'Noida' },

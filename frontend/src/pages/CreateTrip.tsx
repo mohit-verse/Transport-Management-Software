@@ -135,6 +135,15 @@ const CreateTrip: React.FC = () => {
         destination: data.destination?.trim() || null,
         trip_date: data.trip_date,
         destinations,
+        freight_amount: Number(data.freight_amount) || 0,
+        detention_amount: Number(data.detention_amount) || 0,
+        tds_amount: Number(data.tds_amount) || 0,
+        ...(data.vehicle_relationship === 'MARKET'
+          ? {
+              owner_freight_amount: Number(data.owner_freight_amount) || 0,
+              owner_detention_amount: Number(data.owner_detention_amount) || 0,
+            }
+          : {}),
       };
 
       const res = await api.post('/api/trips', createPayload);

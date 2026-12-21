@@ -763,79 +763,98 @@ export const TripForm: React.FC<TripFormProps> = ({
         )}
       </section>
 
-      {/* Financials (Edit Mode) */}
-      {isEditMode && (
-        <section className="space-y-5">
+      {/* Financials (Available in both Create and Edit modes) */}
+      <section className="space-y-5">
+        <div>
+          <div className="mb-4 flex flex-wrap items-center justify-between gap-2 border-b border-gray-100 pb-2">
+            <div>
+              <h3 className="text-base font-semibold text-[#111827]">Party Financials</h3>
+              <p className="text-xs text-[#6B7280]">
+                Set the freight rate and applicable party charges (optional during creation; editable anytime).
+              </p>
+            </div>
+            <span className="rounded-full bg-[#EFF6FF] px-3 py-1 text-xs font-semibold text-[#1E40AF]">
+              Est. Net Receivable: {formatInr(estimatedReceivable)}
+            </span>
+          </div>
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+            <Input
+              label="Freight Amount"
+              name="freight_amount"
+              type="number"
+              min="0"
+              step="0.01"
+              placeholder="0"
+              value={formData.freight_amount?.toString() ?? '0'}
+              onChange={handleChange}
+            />
+            <Input
+              label="Detention Amount"
+              name="detention_amount"
+              type="number"
+              min="0"
+              step="0.01"
+              placeholder="0"
+              value={formData.detention_amount?.toString() ?? '0'}
+              onChange={handleChange}
+            />
+            <Input
+              label="TDS Amount"
+              name="tds_amount"
+              type="number"
+              min="0"
+              step="0.01"
+              placeholder="0"
+              value={formData.tds_amount?.toString() ?? '0'}
+              onChange={handleChange}
+            />
+          </div>
+        </div>
+
+        {formData.vehicle_relationship === 'MARKET' && (
           <div>
             <div className="mb-4 flex flex-wrap items-center justify-between gap-2 border-b border-gray-100 pb-2">
-              <h3 className="text-base font-semibold text-[#111827]">Party Financials</h3>
-              <span className="rounded-full bg-[#EFF6FF] px-3 py-1 text-xs font-semibold text-[#1E40AF]">
-                Est. Net Receivable: {formatInr(estimatedReceivable)}
-              </span>
+              <h3 className="text-base font-semibold text-[#111827]">Vehicle Owner Financials</h3>
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="rounded-full bg-[#FEF3C7] px-3 py-1 text-xs font-semibold text-[#92400E]">
+                  Est. Net Payable: {formatInr(estimatedPayable)}
+                </span>
+                <span
+                  className={`rounded-full px-3 py-1 text-xs font-semibold ${
+                    estimatedReceivable - estimatedPayable >= 0
+                      ? 'bg-[#DCFCE7] text-[#166534]'
+                      : 'bg-[#FEE2E2] text-[#991B1B]'
+                  }`}
+                >
+                  Est. Margin: {formatInr(estimatedReceivable - estimatedPayable)}
+                </span>
+              </div>
             </div>
-            <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+            <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
               <Input
-                label="Freight Amount"
-                name="freight_amount"
+                label="Owner Freight Amount"
+                name="owner_freight_amount"
                 type="number"
                 min="0"
                 step="0.01"
-                value={formData.freight_amount?.toString() ?? '0'}
+                placeholder="0"
+                value={formData.owner_freight_amount?.toString() ?? '0'}
                 onChange={handleChange}
               />
               <Input
-                label="Detention Amount"
-                name="detention_amount"
+                label="Owner Detention Amount"
+                name="owner_detention_amount"
                 type="number"
                 min="0"
                 step="0.01"
-                value={formData.detention_amount?.toString() ?? '0'}
-                onChange={handleChange}
-              />
-              <Input
-                label="TDS Amount"
-                name="tds_amount"
-                type="number"
-                min="0"
-                step="0.01"
-                value={formData.tds_amount?.toString() ?? '0'}
+                placeholder="0"
+                value={formData.owner_detention_amount?.toString() ?? '0'}
                 onChange={handleChange}
               />
             </div>
           </div>
-
-          {formData.vehicle_relationship === 'MARKET' && (
-            <div>
-              <div className="mb-4 flex flex-wrap items-center justify-between gap-2 border-b border-gray-100 pb-2">
-                <h3 className="text-base font-semibold text-[#111827]">Vehicle Owner Financials</h3>
-                <span className="rounded-full bg-[#FEF3C7] px-3 py-1 text-xs font-semibold text-[#92400E]">
-                  Est. Net Payable: {formatInr(estimatedPayable)}
-                </span>
-              </div>
-              <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-                <Input
-                  label="Owner Freight Amount"
-                  name="owner_freight_amount"
-                  type="number"
-                  min="0"
-                  step="0.01"
-                  value={formData.owner_freight_amount?.toString() ?? '0'}
-                  onChange={handleChange}
-                />
-                <Input
-                  label="Owner Detention Amount"
-                  name="owner_detention_amount"
-                  type="number"
-                  min="0"
-                  step="0.01"
-                  value={formData.owner_detention_amount?.toString() ?? '0'}
-                  onChange={handleChange}
-                />
-              </div>
-            </div>
-          )}
-        </section>
-      )}
+        )}
+      </section>
 
       <div className="flex justify-end gap-3 border-t border-gray-100 pt-4">
         {onCancel && (

@@ -164,10 +164,30 @@ export const createTrip = async (data: any, userId: string) => {
       );
     }
 
-    // Initialize financials
-    await client.query('INSERT INTO trip_party_financials (trip_id) VALUES ($1)', [trip.id]);
+    // Initialize financials (receivable_amount / payable_amount are derived automatically by DB triggers)
+    const partyFreight = Number(data.freight_amount ?? 0);
+    const partyDetention = Number(data.detention_amount ?? 0);
+    const partyTds = Number(data.tds_amount ?? 0);
+    await client.query(
+      'INSERT INTO trip_party_financials (trip_id, freight_amount, detention_amount, tds_amount) VALUES ($1, $2, $3, $4)',
+      [trip.id, partyFreight, partyDetention, partyTds]
+    );
     if (data.vehicle_relationship === 'MARKET') {
-      await client.query('INSERT INTO trip_vehicle_owner_financials (trip_id) VALUES ($1)', [trip.id]);
+      const ownerFreight = Number(data.owner_freight_amount ?? 0);
+      const ownerDetention = Number(data.owner_detention_amount ?? 0);
+      await client.query(
+        'INSERT INTO trip_vehicle_owner_financials (trip_id, freight_amount, detention_amount) VALUES ($1, $2, $3)',
+        [trip.id, ownerFreight, ownerDetention]
+      );
+    } else if (
+      (data.owner_freight_amount !== undefined && Number(data.owner_freight_amount) > 0) ||
+      (data.owner_detention_amount !== undefined && Number(data.owner_detention_amount) > 0)
+    ) {
+      throw new AppError(
+        'BUSINESS_RULE_VIOLATION',
+        'Own Fleet trips do not have vehicle owner payables.',
+        422
+      );
     }
 
     // Initialize POD

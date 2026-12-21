@@ -1,22 +1,56 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
+use std::path::PathBuf;
 use std::process::{Child, Command};
 use std::sync::Mutex;
 use tauri::Manager;
 
 struct BackendProcess(Mutex<Option<Child>>);
 
+fn find_backend_entry() -> Option<(PathBuf, PathBuf)> {
+    let mut candidates = Vec::new();
+    if let Ok(cwd) = std::env::current_dir() {
+        candidates.push(cwd.clone());
+        if let Some(parent) = cwd.parent() {
+            candidates.push(parent.to_path_buf());
+        }
+    }
+    if let Ok(exe) = std::env::current_exe() {
+        let mut dir = exe.parent();
+        for _ in 0..4 {
+            if let Some(d) = dir {
+                candidates.push(d.to_path_buf());
+                dir = d.parent();
+            }
+        }
+    }
+
+    for root in candidates {
+        let backend_dir = root.join("backend");
+        let entry = backend_dir.join("dist").join("server.js");
+        if entry.exists() {
+            return Some((backend_dir, entry));
+        }
+    }
+    None
+}
+
 fn main() {
     tauri::Builder::default()
         .manage(BackendProcess(Mutex::new(None)))
         .setup(|app| {
-            // Boot local Node.js/Express backend sidecar
-            if let Ok(child) = Command::new("node")
-                .arg("backend/dist/server.js")
-                .spawn()
-            {
-                let state = app.state::<BackendProcess>();
-                *state.0.lock().unwrap() = Some(child);
+            // Boot local Node.js/Express backend sidecar automatically on app launch
+            if let Some((backend_dir, entry)) = find_backend_entry() {
+                if let Ok(child) = Command::new("node")
+                    .arg(&entry)
+                    .current_dir(&backend_dir)
+                    .spawn()
+                {
+                    let state = app.state::<BackendProcess>();
+                    *state.0.lock().unwrap() = Some(child);
+                }
+            } else {
+                eprintln!("[ssrl] Warning: backend/dist/server.js not found; start backend manually.");
             }
             Ok(())
         })

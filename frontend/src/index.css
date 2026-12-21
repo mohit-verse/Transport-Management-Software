@@ -1,11 +1,37 @@
 @import "tailwindcss";
 
 @theme {
-  --font-sans: "Inter", "sans-serif";
+  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --color-srl-bg: #F8FAFC;
+  --color-srl-surface: #FFFFFF;
+  --color-srl-muted-bg: #F9FAFB;
+  --color-srl-primary: #2563EB;
+  --color-srl-primary-tint: #EFF6FF;
+  --color-srl-primary-badge: #DBEAFE;
+  --color-srl-primary-dark: #1E40AF;
+  --color-srl-text: #111827;
+  --color-srl-text-secondary: #374151;
+  --color-srl-text-muted: #6B7280;
+  --color-srl-text-subtle: #94A3B8;
+  --color-srl-success: #16A34A;
+  --color-srl-success-bg: #DCFCE7;
+  --color-srl-success-text: #166534;
+  --color-srl-warning-bg: #FEF3C7;
+  --color-srl-warning-text: #92400E;
+  --color-srl-danger: #DC2626;
+  --color-srl-danger-bg: #FEE2E2;
+  --color-srl-danger-text: #991B1B;
+  --color-srl-purple-bg: #EDE9FE;
+  --color-srl-purple-text: #5B21B6;
 }
 
 @layer base {
   body {
-    @apply bg-gray-50 text-gray-900;
+    background-color: #F8FAFC;
+    color: #111827;
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
   }
 }

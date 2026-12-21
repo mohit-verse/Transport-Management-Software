@@ -1,3 +1,5 @@
+import fs from 'fs';
+import path from 'path';
 import express from 'express';
 import cors from 'cors';
 import helmet from 'helmet';
@@ -80,6 +82,18 @@ app.use('/api/other-business-categories', otherBusinessRouter);
 app.use('/api/dynamic-fields', dynamicFieldsRouter);
 app.use('/api/bill-templates', billTemplatesRouter);
 app.use('/api/numbering-series', numberingSeriesRouter);
+
+// Serve built frontend bundle for single-app / Tauri local runtime
+const frontendDistDir = path.resolve(__dirname, '../../frontend/dist');
+if (fs.existsSync(path.join(frontendDistDir, 'index.html'))) {
+  app.use(express.static(frontendDistDir));
+  app.use((req, res, next) => {
+    if (req.method === 'GET' && !req.path.startsWith('/api')) {
+      return res.sendFile(path.join(frontendDistDir, 'index.html'));
+    }
+    return next();
+  });
+}
 
 // 404 handler
 app.use((req, res, next) => {

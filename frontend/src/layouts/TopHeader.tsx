@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
-import { Menu, Search, Bell } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { Menu, Search, Bell, Cloud } from 'lucide-react';
 import { useAuthStore } from '../store/authStore';
 import { GlobalSearchModal } from '../components/GlobalSearchModal';
 
@@ -39,7 +40,18 @@ export const TopHeader: React.FC<TopHeaderProps> = ({ onToggleMobileMenu }) => {
               </button>
             </div>
           </div>
-          <div className="ml-4 flex items-center md:ml-6 gap-4">
+          <div className="ml-4 flex items-center md:ml-6 gap-3">
+            <Link
+              to="/settings/sync"
+              className="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-green-50 text-green-700 border border-green-200 hover:bg-green-100"
+              title="Local PostgreSQL + Cloudflare Sync"
+            >
+              <Cloud className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>Local DB · Sync Ready</span>
+            </Link>
+            <span className="hidden md:inline-flex items-center px-2.5 py-1 rounded-md text-xs font-mono font-medium bg-blue-50 text-blue-700 border border-blue-200">
+              FY 2026-27
+            </span>
             <button
               type="button"
               className="bg-white p-1 rounded-full text-gray-400 hover:text-gray-500 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500"

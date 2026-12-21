@@ -38,6 +38,7 @@ import BillingSettings from './pages/BillingSettings';
 import BillDesigner from './pages/BillDesigner';
 import { Reports } from './pages/Reports';
 import Documents from './pages/Documents';
+import CloudSync from './pages/CloudSync';
 const queryClient = new QueryClient();
 
 const ProtectedRoute = ({ children, allowedRoles }: { children: React.ReactNode, allowedRoles: UserRole[] }) => {
@@ -104,6 +105,7 @@ function App() {
               <Route path="/settings/billing/templates/:id/edit" element={<ProtectedRoute allowedRoles={['OWNER']}><BillDesigner /></ProtectedRoute>} />
               <Route path="/settings/billing/templates/:id" element={<ProtectedRoute allowedRoles={['OWNER', 'STAFF', 'CA']}><BillDesigner /></ProtectedRoute>} />
               <Route path="/settings/users" element={<ProtectedRoute allowedRoles={['OWNER']}><Pages.SettingsUsersPage /></ProtectedRoute>} />
+              <Route path="/settings/sync" element={<ProtectedRoute allowedRoles={['OWNER']}><CloudSync /></ProtectedRoute>} />
               <Route path="/settings/system" element={<ProtectedRoute allowedRoles={['OWNER']}><Pages.SettingsSystemPage /></ProtectedRoute>} />
             </Route>
           </Routes>

@@ -14,6 +14,7 @@ import {
   Files,
   Settings,
   Sliders,
+  Cloud,
   X,
 } from 'lucide-react';
 
@@ -36,6 +37,7 @@ const navigation: NavItem[] = [
   { name: 'Reports', href: '/reports', icon: FileText, roles: ['OWNER', 'CA'] },
   { name: 'Documents', href: '/documents', icon: Files, roles: ['OWNER', 'STAFF', 'CA'] },
   { name: 'Billing Settings', href: '/settings/billing', icon: Sliders, roles: ['OWNER', 'STAFF', 'CA'] },
+  { name: 'Cloud Sync & Backup', href: '/settings/sync', icon: Cloud, roles: ['OWNER'] },
   { name: 'Settings', href: '/settings/system', icon: Settings, roles: ['OWNER'] },
 ];
 

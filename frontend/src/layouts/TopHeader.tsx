@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { Menu, Search, Bell, Cloud } from 'lucide-react';
+import { Menu, Search, Bell, Cloud, CloudOff } from 'lucide-react';
 import api from '../services/api';
 import { useAuthStore } from '../store/authStore';
 import { GlobalSearchModal } from '../components/GlobalSearchModal';
@@ -18,18 +18,32 @@ export const TopHeader: React.FC<TopHeaderProps> = ({ onToggleMobileMenu }) => {
   const [isSyncOpen, setIsSyncOpen] = useState(false);
   const popoverRef = useRef<HTMLDivElement>(null);
 
-  const canPollSync = Boolean(token && token !== 'fake-jwt-token');
+  const canFetchRealApis = Boolean(token && token !== 'fake-jwt-token');
+
   const { data: syncData } = useQuery<SyncStatusSummary>({
     queryKey: ['sync-status'],
     queryFn: async () => {
       const res = await api.get('/api/sync/status');
       return res.data.data;
     },
-    enabled: canPollSync,
+    enabled: canFetchRealApis,
     retry: false,
     staleTime: 30000,
     refetchInterval: 60000,
   });
+
+  const { data: fyList } = useQuery<Array<{ id: string; code: string; is_active: boolean }>>({
+    queryKey: ['financial-years'],
+    queryFn: async () => {
+      const res = await api.get('/api/financial-years');
+      return res.data.data || [];
+    },
+    enabled: canFetchRealApis,
+    retry: false,
+    staleTime: 5 * 60 * 1000,
+  });
+
+  const activeFy = fyList?.find((f) => f.is_active)?.code || fyList?.[0]?.code || null;
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
@@ -53,20 +67,26 @@ export const TopHeader: React.FC<TopHeaderProps> = ({ onToggleMobileMenu }) => {
     return () => document.removeEventListener('mousedown', onClickOutside);
   }, [isSyncOpen]);
 
+  const configured = Boolean(syncData?.cloudConfig?.overallConfigured);
   const lastStatus = syncData?.state?.last_sync_status;
+
   const pillStyle =
-    lastStatus === 'SUCCESS'
+    !configured
+      ? 'bg-[#FEF3C7] text-[#92400E] border-[#FDE68A]'
+      : lastStatus === 'SUCCESS'
       ? 'bg-[#DCFCE7] text-[#166534] border-[#BBF7D0]'
       : lastStatus === 'FAILED'
       ? 'bg-[#FEE2E2] text-[#991B1B] border-[#FECACA]'
       : 'bg-[#EFF6FF] text-[#1E40AF] border-[#DBEAFE]';
 
   const pillText =
-    lastStatus === 'SUCCESS'
+    !configured
+      ? 'Local Only · Not Synced'
+      : lastStatus === 'SUCCESS'
       ? 'Local DB · Synced'
       : lastStatus === 'FAILED'
       ? 'Sync Failed'
-      : 'Local DB · Sync Ready';
+      : 'Cloud Not Synced Yet';
 
   return (
     <>
@@ -81,33 +101,35 @@ export const TopHeader: React.FC<TopHeaderProps> = ({ onToggleMobileMenu }) => {
         </button>
 
         <div className="flex flex-1 items-center justify-between px-4 sm:px-6">
-          {/* Global Search trigger with Ctrl+K hint */}
           <div className="flex flex-1 items-center">
             <button
               type="button"
               onClick={() => setIsSearchOpen(true)}
-              className="flex w-full max-w-md items-center justify-between rounded-lg border border-gray-200 bg-[#F9FAFB] px-3 py-1.5 text-sm text-[#6B7280] hover:border-gray-300 hover:bg-gray-50 transition-colors"
+              className="flex w-full max-w-md items-center justify-between rounded-lg border border-gray-200 bg-[#F9FAFB] px-3 py-1.5 text-sm text-[#6B7280] transition-colors hover:border-gray-300 hover:bg-gray-50"
             >
               <span className="flex items-center gap-2 truncate">
                 <Search className="h-4 w-4 text-[#94A3B8]" aria-hidden="true" />
                 <span className="truncate">Search trips, parties, vehicles...</span>
               </span>
-              <kbd className="hidden sm:inline-block rounded border border-gray-200 bg-white px-1.5 py-0.5 font-mono text-[10px] font-medium text-[#6B7280]">
+              <kbd className="hidden rounded border border-gray-200 bg-white px-1.5 py-0.5 font-mono text-[10px] font-medium text-[#6B7280] sm:inline-block">
                 Ctrl+K
               </kbd>
             </button>
           </div>
 
           <div className="ml-4 flex items-center gap-2.5 sm:gap-3">
-            {/* Clickable Cloud Sync status pill + popover matching SSRL.fig */}
             <div className="relative" ref={popoverRef}>
               <button
                 type="button"
                 onClick={() => setIsSyncOpen((v) => !v)}
-                className={`hidden sm:inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-medium transition-opacity hover:opacity-90 ${pillStyle}`}
+                className={`hidden items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-medium transition-opacity hover:opacity-90 sm:inline-flex ${pillStyle}`}
                 title="Local PostgreSQL + Cloudflare Sync"
               >
-                <Cloud className="h-3.5 w-3.5" aria-hidden="true" />
+                {configured ? (
+                  <Cloud className="h-3.5 w-3.5" aria-hidden="true" />
+                ) : (
+                  <CloudOff className="h-3.5 w-3.5" aria-hidden="true" />
+                )}
                 <span>{pillText}</span>
               </button>
               {isSyncOpen && (
@@ -115,20 +137,24 @@ export const TopHeader: React.FC<TopHeaderProps> = ({ onToggleMobileMenu }) => {
               )}
             </div>
 
-            <span className="hidden lg:inline-flex items-center rounded-md border border-[#DBEAFE] bg-[#EFF6FF] px-2 py-1 font-mono text-xs font-semibold text-[#1E40AF]">
-              FY 2026-27
-            </span>
+            {activeFy && (
+              <span className="hidden items-center rounded-md border border-[#DBEAFE] bg-[#EFF6FF] px-2 py-1 font-mono text-xs font-semibold text-[#1E40AF] lg:inline-flex">
+                {activeFy}
+              </span>
+            )}
 
             <button
               type="button"
+              onClick={() => setIsSyncOpen((v) => !v)}
               className="rounded-full bg-white p-1.5 text-[#6B7280] hover:bg-gray-100 hover:text-[#111827] focus:outline-none focus:ring-2 focus:ring-[#2563EB]"
+              title="System & Sync Status"
             >
               <span className="sr-only">View notifications</span>
               <Bell className="h-5 w-5" aria-hidden="true" />
             </button>
 
             <div className="flex items-center gap-2 border-l border-gray-200 pl-3">
-              <div className="hidden sm:flex flex-col items-end leading-tight">
+              <div className="hidden flex-col items-end leading-tight sm:flex">
                 <span className="text-[13px] font-semibold text-[#111827]">{user?.name}</span>
                 {user?.role && (
                   <span className="text-[10px] font-semibold uppercase tracking-wide text-[#2563EB]">
@@ -139,7 +165,7 @@ export const TopHeader: React.FC<TopHeaderProps> = ({ onToggleMobileMenu }) => {
               <button
                 type="button"
                 onClick={() => logout()}
-                className="rounded-md px-2 py-1 text-xs font-medium text-[#DC2626] hover:bg-[#FEE2E2] transition-colors"
+                className="rounded-md px-2 py-1 text-xs font-medium text-[#DC2626] transition-colors hover:bg-[#FEE2E2]"
               >
                 Logout
               </button>

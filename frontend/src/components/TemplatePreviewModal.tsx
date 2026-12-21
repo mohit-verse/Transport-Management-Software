@@ -119,7 +119,7 @@ export const TemplatePreviewModal: React.FC<TemplatePreviewModalProps> = ({
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-50 overflow-hidden bg-black/60 flex items-center justify-center p-2 sm:p-4 backdrop-blur-xs">
+    <div className="fixed inset-0 z-50 overflow-hidden srl-modal-backdrop flex items-center justify-center p-2 sm:p-4 ">
       <div className="bg-white rounded-lg shadow-2xl max-w-6xl w-full h-[94vh] flex flex-col overflow-hidden">
         {/* Header */}
         <div className="flex items-center justify-between px-6 py-3 border-b border-gray-200 bg-gray-50 flex-shrink-0">

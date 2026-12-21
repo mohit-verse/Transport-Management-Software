@@ -1,17 +1,29 @@
 import { useState, useEffect } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { Cloud, Database, RefreshCw, CheckCircle2, AlertTriangle, Clock, Shield } from 'lucide-react';
+import {
+  Cloud,
+  CloudOff,
+  Database,
+  RefreshCw,
+  CheckCircle2,
+  AlertTriangle,
+  Clock,
+  Shield,
+  Download,
+} from 'lucide-react';
 import api from '../services/api';
 import { PageContainer } from '../components/PageContainer';
 import { Card, CardHeader, CardContent } from '../components/Card';
 import { Button } from '../components/Button';
 import { StatusBadge } from '../components/StatusBadge';
+import { Breadcrumb } from '../components/ui/Breadcrumb';
+import { DetailSkeleton } from '../components/ui/Skeleton';
 
 export default function CloudSync() {
   const queryClient = useQueryClient();
-  const [feedback, setFeedback] = useState<{ type: 'success' | 'error'; msg: string } | null>(null);
+  const [feedback, setFeedback] = useState<{ type: 'success' | 'error' | 'warning'; msg: string } | null>(null);
 
-  const { data, isLoading } = useQuery({
+  const { data, isLoading, isError, error } = useQuery({
     queryKey: ['sync-status'],
     queryFn: async () => {
       const res = await api.get('/api/sync/status');
@@ -44,12 +56,41 @@ export default function CloudSync() {
   const syncNowMutation = useMutation({
     mutationFn: () => api.post('/api/sync/now'),
     onSuccess: () => {
-      setFeedback({ type: 'success', msg: 'Local database snapshot & sync completed successfully.' });
+      setFeedback({ type: 'success', msg: 'Cloudflare R2 backup and sync completed successfully.' });
       queryClient.invalidateQueries({ queryKey: ['sync-status'] });
     },
     onError: (err: any) => {
-      setFeedback({ type: 'error', msg: err?.response?.data?.message || 'Sync failed.' });
+      const msg =
+        err?.response?.data?.error?.message ||
+        err?.response?.data?.message ||
+        err?.message ||
+        'Cloud sync failed.';
+      setFeedback({ type: 'error', msg });
       queryClient.invalidateQueries({ queryKey: ['sync-status'] });
+    },
+  });
+
+  const downloadBackupMutation = useMutation({
+    mutationFn: async () => {
+      const res = await api.get('/api/sync/local-backup', { responseType: 'blob' });
+      const disposition = res.headers['content-disposition'] || '';
+      const match = /filename="([^"]+)"/.exec(disposition);
+      const filename = match ? match[1] : `srl_backup_${Date.now()}.dump`;
+      const url = URL.createObjectURL(res.data);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      return filename;
+    },
+    onSuccess: (filename) => {
+      setFeedback({ type: 'success', msg: `Local PostgreSQL snapshot downloaded: ${filename}` });
+    },
+    onError: (err: any) => {
+      setFeedback({ type: 'error', msg: err?.response?.data?.error?.message || 'Failed to create local backup.' });
     },
   });
 
@@ -63,8 +104,11 @@ export default function CloudSync() {
         retention_count: retentionCount,
       }),
     onSuccess: () => {
-      setFeedback({ type: 'success', msg: 'Everyday automatic sync schedule saved.' });
+      setFeedback({ type: 'success', msg: 'Automatic sync schedule preference saved locally.' });
       queryClient.invalidateQueries({ queryKey: ['sync-status'] });
+    },
+    onError: (err: any) => {
+      setFeedback({ type: 'error', msg: err?.response?.data?.error?.message || 'Failed to save schedule.' });
     },
   });
 
@@ -76,8 +120,14 @@ export default function CloudSync() {
         hosted_db_configured: hostedDbConfigured,
       }),
     onSuccess: () => {
-      setFeedback({ type: 'success', msg: 'Cloudflare R2 & hosted database settings saved.' });
+      setFeedback({
+        type: 'warning',
+        msg: 'Cloudflare identifiers saved. Add R2_ACCESS_KEY_ID and R2_SECRET_ACCESS_KEY in backend/.env to enable remote uploads.',
+      });
       queryClient.invalidateQueries({ queryKey: ['sync-status'] });
+    },
+    onError: (err: any) => {
+      setFeedback({ type: 'error', msg: err?.response?.data?.error?.message || 'Failed to save configuration.' });
     },
   });
 
@@ -89,259 +139,322 @@ export default function CloudSync() {
     return `${(bytes / Math.pow(k, i)).toFixed(2)} ${sizes[i]}`;
   };
 
+  const cloudConfigured = Boolean(data?.cloudConfig?.overallConfigured);
+  const missingList: string[] = data?.cloudConfig?.missing || [];
+
   return (
     <PageContainer
       title="Local Database & Cloudflare Sync"
       actions={
-        <Button
-          onClick={() => syncNowMutation.mutate()}
-          disabled={syncNowMutation.isPending}
-        >
-          <RefreshCw className={`h-4 w-4 mr-2 ${syncNowMutation.isPending ? 'animate-spin' : ''}`} />
-          {syncNowMutation.isPending ? 'Syncing...' : 'Sync Now'}
-        </Button>
+        <div className="flex flex-wrap items-center gap-2">
+          <Button
+            variant="secondary"
+            onClick={() => downloadBackupMutation.mutate()}
+            disabled={downloadBackupMutation.isPending}
+          >
+            <Download className="mr-1.5 h-4 w-4" />
+            {downloadBackupMutation.isPending ? 'Creating Dump...' : 'Download Local Backup'}
+          </Button>
+          <Button
+            onClick={() => syncNowMutation.mutate()}
+            disabled={syncNowMutation.isPending}
+          >
+            <RefreshCw className={`mr-1.5 h-4 w-4 ${syncNowMutation.isPending ? 'animate-spin' : ''}`} />
+            {syncNowMutation.isPending ? 'Syncing...' : 'Sync Now'}
+          </Button>
+        </div>
       }
     >
+      <Breadcrumb items={[{ label: 'Dashboard', to: '/dashboard' }, { label: 'Cloud Sync & Backup' }]} />
+
+      {isError && (
+        <div className="mb-4 flex items-start gap-2 rounded-lg border border-red-200 bg-[#FEE2E2] p-3 text-sm text-[#991B1B]">
+          <AlertTriangle className="mt-0.5 h-4 w-4 flex-shrink-0" />
+          <span>Failed to load sync status: {(error as any)?.response?.data?.error?.message || (error as any)?.message}</span>
+        </div>
+      )}
+
+      {!isLoading && !cloudConfigured && (
+        <div className="mb-4 flex items-start gap-2.5 rounded-xl border border-amber-200 bg-[#FEF3C7] p-4 text-sm text-[#92400E]">
+          <CloudOff className="mt-0.5 h-5 w-5 flex-shrink-0" />
+          <div>
+            <div className="font-semibold">Cloudflare Cloud Backup Is Not Configured</div>
+            <p className="mt-0.5 text-xs">
+              Your software is currently running in <strong>Local-Only Mode</strong> on this machine. Nothing is being uploaded to Cloudflare.
+              {missingList.length > 0 && (
+                <> Missing: <strong>{missingList.join(', ')}</strong>.</>
+              )}
+            </p>
+          </div>
+        </div>
+      )}
+
       {feedback && (
         <div
-          className={`mb-4 p-3 rounded-md border text-sm flex items-center gap-2 ${
+          className={`mb-4 flex items-start gap-2 rounded-lg border p-3 text-sm ${
             feedback.type === 'success'
-              ? 'bg-green-50 border-green-200 text-green-800'
-              : 'bg-red-50 border-red-200 text-red-800'
+              ? 'border-green-200 bg-[#DCFCE7] text-[#166534]'
+              : feedback.type === 'warning'
+              ? 'border-amber-200 bg-[#FEF3C7] text-[#92400E]'
+              : 'border-red-200 bg-[#FEE2E2] text-[#991B1B]'
           }`}
         >
-          {feedback.type === 'success' ? <CheckCircle2 className="h-4 w-4" /> : <AlertTriangle className="h-4 w-4" />}
+          {feedback.type === 'success' ? (
+            <CheckCircle2 className="mt-0.5 h-4 w-4 flex-shrink-0" />
+          ) : (
+            <AlertTriangle className="mt-0.5 h-4 w-4 flex-shrink-0" />
+          )}
           <span>{feedback.msg}</span>
         </div>
       )}
 
-      {/* 3-Card Health Overview */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
-        <Card>
-          <CardContent className="pt-4">
-            <div className="flex items-center justify-between mb-2">
-              <span className="text-sm font-medium text-gray-500 flex items-center gap-1.5">
-                <Database className="h-4 w-4 text-blue-600" /> Local PostgreSQL
-              </span>
-              <StatusBadge status="success" label={data?.localDb?.status || 'CONNECTED'} />
-            </div>
-            <div className="text-xl font-bold font-mono text-gray-900">
-              {isLoading ? '...' : formatBytes(data?.localDb?.sizeBytes || 0)}
-            </div>
-            <p className="text-xs text-gray-500 mt-1">Running locally on this machine (srl_db)</p>
-          </CardContent>
-        </Card>
+      {isLoading ? (
+        <DetailSkeleton />
+      ) : (
+        <>
+          <div className="mb-6 grid grid-cols-1 gap-4 md:grid-cols-3">
+            <Card>
+              <CardContent className="pt-4">
+                <div className="mb-2 flex items-center justify-between">
+                  <span className="flex items-center gap-1.5 text-sm font-medium text-[#6B7280]">
+                    <Database className="h-4 w-4 text-[#2563EB]" /> Local PostgreSQL
+                  </span>
+                  <StatusBadge status="success" label={data?.localDb?.status || 'CONNECTED'} />
+                </div>
+                <div className="font-mono text-xl font-bold text-[#111827]">
+                  {formatBytes(data?.localDb?.sizeBytes || 0)}
+                </div>
+                <p className="mt-1 text-xs text-[#6B7280]">Live local database ({data?.localDb?.database || 'srl_db'})</p>
+              </CardContent>
+            </Card>
 
-        <Card>
-          <CardContent className="pt-4">
-            <div className="flex items-center justify-between mb-2">
-              <span className="text-sm font-medium text-gray-500 flex items-center gap-1.5">
-                <RefreshCw className="h-4 w-4 text-amber-600" /> 2-Way Sync Outbox
-              </span>
-              <StatusBadge
-                status={data?.pendingOutboxCount === 0 ? 'success' : 'warning'}
-                label={data?.pendingOutboxCount === 0 ? 'Up to Date' : `${data?.pendingOutboxCount} Pending`}
-              />
-            </div>
-            <div className="text-xl font-bold font-mono text-gray-900">
-              {data?.pendingOutboxCount ?? 0} events
-            </div>
-            <p className="text-xs text-gray-500 mt-1">Conflict-free UUID + HLC outbox queue</p>
-          </CardContent>
-        </Card>
+            <Card>
+              <CardContent className="pt-4">
+                <div className="mb-2 flex items-center justify-between">
+                  <span className="flex items-center gap-1.5 text-sm font-medium text-[#6B7280]">
+                    <RefreshCw className="h-4 w-4 text-[#2563EB]" /> 2-Way Sync Outbox
+                  </span>
+                  <StatusBadge
+                    status={!cloudConfigured ? 'LOCAL_ONLY' : data?.pendingOutboxCount === 0 ? 'SYNCED' : 'warning'}
+                    label={!cloudConfigured ? 'Local Only' : `${data?.pendingOutboxCount || 0} Pending`}
+                  />
+                </div>
+                <div className="font-mono text-xl font-bold text-[#111827]">
+                  {data?.pendingOutboxCount ?? 0} events
+                </div>
+                <p className="mt-1 text-xs text-[#6B7280]">Queued changes awaiting cloud sync</p>
+              </CardContent>
+            </Card>
 
-        <Card>
-          <CardContent className="pt-4">
-            <div className="flex items-center justify-between mb-2">
-              <span className="text-sm font-medium text-gray-500 flex items-center gap-1.5">
-                <Cloud className="h-4 w-4 text-blue-600" /> Cloudflare Backup
-              </span>
-              <StatusBadge
-                status={data?.state?.last_sync_status === 'SUCCESS' ? 'success' : 'default'}
-                label={data?.state?.last_sync_status || 'NEVER_SYNCED'}
-              />
-            </div>
-            <div className="text-sm font-semibold text-gray-900">
-              {data?.state?.last_sync_at
-                ? new Date(data.state.last_sync_at).toLocaleString('en-IN')
-                : 'No backup yet'}
-            </div>
-            <p className="text-xs text-gray-500 mt-1">
-              Next auto-sync: {autoSyncEnabled ? `Daily at ${autoSyncTime} IST` : 'Disabled'}
-            </p>
-          </CardContent>
-        </Card>
-      </div>
+            <Card>
+              <CardContent className="pt-4">
+                <div className="mb-2 flex items-center justify-between">
+                  <span className="flex items-center gap-1.5 text-sm font-medium text-[#6B7280]">
+                    {cloudConfigured ? (
+                      <Cloud className="h-4 w-4 text-[#2563EB]" />
+                    ) : (
+                      <CloudOff className="h-4 w-4 text-[#92400E]" />
+                    )}
+                    Cloudflare R2 Backup
+                  </span>
+                  <StatusBadge
+                    status={
+                      !cloudConfigured
+                        ? 'LOCAL_ONLY'
+                        : data?.state?.last_sync_status === 'SUCCESS'
+                        ? 'SYNCED'
+                        : 'FAILED'
+                    }
+                    label={!cloudConfigured ? 'Not Configured' : data?.state?.last_sync_status || 'NEVER_SYNCED'}
+                  />
+                </div>
+                <div className="text-sm font-semibold text-[#111827]">
+                  {!cloudConfigured
+                    ? 'Not synced yet (no cloud account linked)'
+                    : data?.state?.last_sync_at
+                    ? new Date(data.state.last_sync_at).toLocaleString('en-IN')
+                    : 'No cloud backup completed'}
+                </div>
+                <p className="mt-1 text-xs text-[#6B7280]">
+                  {!cloudConfigured
+                    ? 'Schedule paused until R2 credentials are set'
+                    : autoSyncEnabled
+                    ? `Daily at ${autoSyncTime} IST`
+                    : 'Auto-sync disabled'}
+                </p>
+              </CardContent>
+            </Card>
+          </div>
 
-      {/* Schedule & Cloudflare Config */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
-        <Card>
-          <CardHeader>
-            <div className="flex items-center gap-2 font-semibold text-gray-900">
-              <Clock className="h-4 w-4 text-blue-600" />
-              Everyday Automatic Sync Schedule
-            </div>
-          </CardHeader>
-          <CardContent className="space-y-4">
-            <label className="flex items-center justify-between">
-              <span className="text-sm font-medium text-gray-700">Enable Daily Automatic Sync</span>
-              <input
-                type="checkbox"
-                checked={autoSyncEnabled}
-                onChange={(e) => setAutoSyncEnabled(e.target.checked)}
-                className="h-4 w-4 text-blue-600 rounded"
-              />
-            </label>
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">Daily Sync Time (IST)</label>
-              <input
-                type="time"
-                value={autoSyncTime}
-                onChange={(e) => setAutoSyncTime(e.target.value)}
-                className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm"
-              />
-            </div>
-            <label className="flex items-center justify-between">
-              <span className="text-sm text-gray-700">Catch-up sync on app launch if missed</span>
-              <input
-                type="checkbox"
-                checked={catchUpOnBoot}
-                onChange={(e) => setCatchUpOnBoot(e.target.checked)}
-                className="h-4 w-4 text-blue-600 rounded"
-              />
-            </label>
-            <label className="flex items-center justify-between">
-              <span className="text-sm text-gray-700">Retry automatically when internet returns</span>
-              <input
-                type="checkbox"
-                checked={retryOnFailure}
-                onChange={(e) => setRetryOnFailure(e.target.checked)}
-                className="h-4 w-4 text-blue-600 rounded"
-              />
-            </label>
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">Cloud Backup Retention (snapshots)</label>
-              <input
-                type="number"
-                min={1}
-                max={365}
-                value={retentionCount}
-                onChange={(e) => setRetentionCount(Number(e.target.value))}
-                className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm"
-              />
-            </div>
-            <div className="pt-2 flex justify-end">
-              <Button onClick={() => saveScheduleMutation.mutate()} disabled={saveScheduleMutation.isPending}>
-                Save Schedule
-              </Button>
-            </div>
-          </CardContent>
-        </Card>
+          <div className="mb-6 grid grid-cols-1 gap-6 lg:grid-cols-2">
+            <Card>
+              <CardHeader>
+                <div className="flex items-center gap-2 font-semibold text-[#111827]">
+                  <Clock className="h-4 w-4 text-[#2563EB]" />
+                  Everyday Automatic Sync Schedule
+                </div>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <label className="flex items-center justify-between">
+                  <span className="text-sm font-medium text-[#374151]">Enable Daily Automatic Sync</span>
+                  <input
+                    type="checkbox"
+                    checked={autoSyncEnabled}
+                    onChange={(e) => setAutoSyncEnabled(e.target.checked)}
+                    className="h-4 w-4 rounded text-[#2563EB]"
+                  />
+                </label>
+                <div>
+                  <label className="mb-1 block text-xs font-medium text-[#374151]">Daily Sync Time (IST)</label>
+                  <input
+                    type="time"
+                    value={autoSyncTime}
+                    onChange={(e) => setAutoSyncTime(e.target.value)}
+                    className="h-10 w-full rounded-lg border border-gray-300 px-3 text-sm focus:border-[#2563EB] focus:outline-none focus:ring-2 focus:ring-[#2563EB]/15"
+                  />
+                </div>
+                <label className="flex items-center justify-between">
+                  <span className="text-sm text-[#374151]">Catch-up sync on app launch if missed</span>
+                  <input
+                    type="checkbox"
+                    checked={catchUpOnBoot}
+                    onChange={(e) => setCatchUpOnBoot(e.target.checked)}
+                    className="h-4 w-4 rounded text-[#2563EB]"
+                  />
+                </label>
+                <label className="flex items-center justify-between">
+                  <span className="text-sm text-[#374151]">Retry automatically when internet returns</span>
+                  <input
+                    type="checkbox"
+                    checked={retryOnFailure}
+                    onChange={(e) => setRetryOnFailure(e.target.checked)}
+                    className="h-4 w-4 rounded text-[#2563EB]"
+                  />
+                </label>
+                <div>
+                  <label className="mb-1 block text-xs font-medium text-[#374151]">Cloud Backup Retention (snapshots)</label>
+                  <input
+                    type="number"
+                    min={1}
+                    max={365}
+                    value={retentionCount}
+                    onChange={(e) => setRetentionCount(Number(e.target.value))}
+                    className="h-10 w-full rounded-lg border border-gray-300 px-3 text-sm focus:border-[#2563EB] focus:outline-none focus:ring-2 focus:ring-[#2563EB]/15"
+                  />
+                </div>
+                <div className="flex justify-end pt-2">
+                  <Button onClick={() => saveScheduleMutation.mutate()} disabled={saveScheduleMutation.isPending}>
+                    Save Schedule
+                  </Button>
+                </div>
+              </CardContent>
+            </Card>
 
-        <Card>
-          <CardHeader>
-            <div className="flex items-center gap-2 font-semibold text-gray-900">
-              <Shield className="h-4 w-4 text-blue-600" />
-              Cloudflare R2 & Hosted DB Configuration
-            </div>
-          </CardHeader>
-          <CardContent className="space-y-4">
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">Cloudflare Account ID</label>
-              <input
-                type="text"
-                value={r2AccountId}
-                onChange={(e) => setR2AccountId(e.target.value)}
-                placeholder="e.g. 9f8e7d6c5b4a3210..."
-                className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm font-mono"
-              />
-            </div>
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">R2 Bucket Name</label>
-              <input
-                type="text"
-                value={r2BucketName}
-                onChange={(e) => setR2BucketName(e.target.value)}
-                placeholder="srl-storage-backups"
-                className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm font-mono"
-              />
-            </div>
-            <label className="flex items-center justify-between">
-              <span className="text-sm text-gray-700">2-Way Hosted PostgreSQL Sync Enabled</span>
-              <input
-                type="checkbox"
-                checked={hostedDbConfigured}
-                onChange={(e) => setHostedDbConfigured(e.target.checked)}
-                className="h-4 w-4 text-blue-600 rounded"
-              />
-            </label>
-            <p className="text-xs text-gray-500">
-              API secrets (R2 Access Key / Hosted DB URL) are stored securely in local <code>.env</code>, never in the database.
-            </p>
-            <div className="pt-2 flex justify-end">
-              <Button onClick={() => saveConfigMutation.mutate()} disabled={saveConfigMutation.isPending}>
-                Save Configuration
-              </Button>
-            </div>
-          </CardContent>
-        </Card>
-      </div>
+            <Card>
+              <CardHeader>
+                <div className="flex items-center gap-2 font-semibold text-[#111827]">
+                  <Shield className="h-4 w-4 text-[#2563EB]" />
+                  Cloudflare R2 &amp; Hosted DB Configuration
+                </div>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <div>
+                  <label className="mb-1 block text-xs font-medium text-[#374151]">Cloudflare Account ID</label>
+                  <input
+                    type="text"
+                    value={r2AccountId}
+                    onChange={(e) => setR2AccountId(e.target.value)}
+                    placeholder="Not configured"
+                    className="h-10 w-full rounded-lg border border-gray-300 px-3 font-mono text-sm focus:border-[#2563EB] focus:outline-none focus:ring-2 focus:ring-[#2563EB]/15"
+                  />
+                </div>
+                <div>
+                  <label className="mb-1 block text-xs font-medium text-[#374151]">R2 Bucket Name</label>
+                  <input
+                    type="text"
+                    value={r2BucketName}
+                    onChange={(e) => setR2BucketName(e.target.value)}
+                    placeholder="e.g. srl-storage-backups"
+                    className="h-10 w-full rounded-lg border border-gray-300 px-3 font-mono text-sm focus:border-[#2563EB] focus:outline-none focus:ring-2 focus:ring-[#2563EB]/15"
+                  />
+                </div>
+                <div className="rounded-lg border border-gray-200 bg-[#F9FAFB] p-3 text-xs space-y-1">
+                  <div className="flex items-center justify-between">
+                    <span className="text-[#6B7280]">R2 API Keys in backend/.env</span>
+                    <StatusBadge
+                      status={cloudConfigured ? 'success' : 'LOCAL_ONLY'}
+                      label={cloudConfigured ? 'Configured' : 'Missing'}
+                    />
+                  </div>
+                  <div className="flex items-center justify-between">
+                    <span className="text-[#6B7280]">Hosted PostgreSQL URL in backend/.env</span>
+                    <StatusBadge
+                      status={data?.cloudConfig?.hostedDbConfigured ? 'success' : 'LOCAL_ONLY'}
+                      label={data?.cloudConfig?.hostedDbConfigured ? 'Configured' : 'Missing'}
+                    />
+                  </div>
+                </div>
+                <div className="flex justify-end pt-2">
+                  <Button onClick={() => saveConfigMutation.mutate()} disabled={saveConfigMutation.isPending}>
+                    Save Configuration
+                  </Button>
+                </div>
+              </CardContent>
+            </Card>
+          </div>
 
-      {/* Sync History Table */}
-      <Card>
-        <CardHeader>
-          <div className="font-semibold text-gray-900">Sync & Backup History</div>
-        </CardHeader>
-        <CardContent className="p-0 overflow-x-auto">
-          <table className="min-w-full divide-y divide-gray-200 text-sm">
-            <thead className="bg-gray-50">
-              <tr>
-                <th className="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase">Date & Time</th>
-                <th className="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase">Trigger</th>
-                <th className="px-4 py-3 text-right text-xs font-semibold text-gray-500 uppercase">Snapshot Size</th>
-                <th className="px-4 py-3 text-right text-xs font-semibold text-gray-500 uppercase">Outbox Pushed</th>
-                <th className="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase">SHA-256</th>
-                <th className="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase">Status</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-gray-200 bg-white">
-              {(data?.runs || []).length === 0 ? (
-                <tr>
-                  <td colSpan={6} className="px-4 py-8 text-center text-gray-500">
-                    No sync runs recorded yet. Click <strong>Sync Now</strong> to create your first snapshot.
-                  </td>
-                </tr>
-              ) : (
-                data.runs.map((run: any) => (
-                  <tr key={run.id} className="hover:bg-gray-50">
-                    <td className="px-4 py-3 whitespace-nowrap text-gray-900">
-                      {new Date(run.started_at).toLocaleString('en-IN')}
-                    </td>
-                    <td className="px-4 py-3 whitespace-nowrap">
-                      <StatusBadge status="info" label={run.trigger_type} />
-                    </td>
-                    <td className="px-4 py-3 whitespace-nowrap text-right font-mono">
-                      {formatBytes(Number(run.db_snapshot_bytes || 0))}
-                    </td>
-                    <td className="px-4 py-3 whitespace-nowrap text-right font-mono">
-                      {run.outbox_pushed}
-                    </td>
-                    <td className="px-4 py-3 whitespace-nowrap font-mono text-xs text-gray-500">
-                      {run.sha256_checksum ? `${run.sha256_checksum.slice(0, 12)}...` : '—'}
-                    </td>
-                    <td className="px-4 py-3 whitespace-nowrap">
-                      <StatusBadge
-                        status={run.status === 'SUCCESS' ? 'success' : run.status === 'FAILED' ? 'error' : 'info'}
-                        label={run.status}
-                      />
-                    </td>
+          <Card>
+            <CardHeader>
+              <div className="font-semibold text-[#111827]">Sync &amp; Backup History</div>
+            </CardHeader>
+            <CardContent className="overflow-x-auto p-0">
+              <table className="min-w-full divide-y divide-gray-200 text-sm">
+                <thead className="bg-[#F9FAFB]">
+                  <tr>
+                    <th className="px-4 py-3 text-left text-xs font-semibold uppercase text-[#6B7280]">Date &amp; Time</th>
+                    <th className="px-4 py-3 text-left text-xs font-semibold uppercase text-[#6B7280]">Trigger</th>
+                    <th className="px-4 py-3 text-right text-xs font-semibold uppercase text-[#6B7280]">Snapshot</th>
+                    <th className="px-4 py-3 text-left text-xs font-semibold uppercase text-[#6B7280]">Status</th>
+                    <th className="px-4 py-3 text-left text-xs font-semibold uppercase text-[#6B7280]">Details / Error</th>
                   </tr>
-                ))
-              )}
-            </tbody>
-          </table>
-        </CardContent>
-      </Card>
+                </thead>
+                <tbody className="divide-y divide-gray-100 bg-white">
+                  {(data?.runs || []).length === 0 ? (
+                    <tr>
+                      <td colSpan={5} className="px-4 py-8 text-center text-[#6B7280]">
+                        No sync attempts recorded yet. You can download a real local PostgreSQL backup above anytime.
+                      </td>
+                    </tr>
+                  ) : (
+                    data.runs.map((run: any) => (
+                      <tr key={run.id} className="hover:bg-[#F8FAFC]">
+                        <td className="whitespace-nowrap px-4 py-3 text-[#111827]">
+                          {new Date(run.started_at).toLocaleString('en-IN')}
+                        </td>
+                        <td className="whitespace-nowrap px-4 py-3">
+                          <StatusBadge status="info" label={run.trigger_type} />
+                        </td>
+                        <td className="whitespace-nowrap px-4 py-3 text-right font-mono text-xs">
+                          {run.db_snapshot_bytes ? formatBytes(Number(run.db_snapshot_bytes)) : '—'}
+                        </td>
+                        <td className="whitespace-nowrap px-4 py-3">
+                          <StatusBadge
+                            status={run.status === 'SUCCESS' ? 'SYNCED' : run.status === 'FAILED' ? 'FAILED' : 'SYNCING'}
+                            label={run.status}
+                          />
+                        </td>
+                        <td className="px-4 py-3 text-xs text-[#6B7280]">
+                          {run.error_message || (run.sha256_checksum ? `SHA-256: ${run.sha256_checksum.slice(0, 12)}…` : '—')}
+                        </td>
+                      </tr>
+                    ))
+                  )}
+                </tbody>
+              </table>
+            </CardContent>
+          </Card>
+        </>
+      )}
     </PageContainer>
   );
 }

@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { getParty, updateParty, type Party } from '../services/api';
+import { CustomSelect } from '../components/ui/CustomSelect';
 
 export default function EditParty() {
   const { id } = useParams<{ id: string }>();
@@ -64,18 +65,16 @@ export default function EditParty() {
       <h1 className="text-2xl font-bold mb-6">Edit Party</h1>
       <form onSubmit={handleSubmit} className="space-y-4 bg-white p-6 rounded-lg shadow">
         
-        <div>
-          <label className="block text-sm font-medium text-gray-700">Party Type</label>
-          <select 
-            name="party_type" 
-            value={formData.party_type} 
-            onChange={handleChange}
-            className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 p-2 border"
-          >
-            <option value="COMPANY">Company</option>
-            <option value="MARKET_PARTY">Market Party</option>
-          </select>
-        </div>
+        <CustomSelect
+          label="Party Type"
+          name="party_type"
+          value={formData.party_type || 'COMPANY'}
+          onChange={(val) => setFormData((prev: any) => ({ ...prev, party_type: val }))}
+          options={[
+            { value: 'COMPANY', label: 'Company' },
+            { value: 'MARKET_PARTY', label: 'Market Party' },
+          ]}
+        />
 
         <div>
           <label className="block text-sm font-medium text-gray-700">Name</label>

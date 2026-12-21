@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { DatePicker } from './ui/DatePicker';
 
 interface OwnFleetFormProps {
   initialData?: any;
@@ -10,7 +11,6 @@ interface OwnFleetFormProps {
 export const OwnFleetForm: React.FC<OwnFleetFormProps> = ({ initialData, onSubmit, isLoading, onCancel }) => {
   const [vehicleNumber, setVehicleNumber] = useState(initialData?.vehicle_number || '');
   const [vehicleType, setVehicleType] = useState(initialData?.vehicle_type || '');
-  const [capacityTonnage, setCapacityTonnage] = useState(initialData?.capacity_tonnage?.toString() || '');
   const [purchaseDate, setPurchaseDate] = useState(
     initialData?.purchase_date ? new Date(initialData.purchase_date).toISOString().split('T')[0] : ''
   );
@@ -18,68 +18,59 @@ export const OwnFleetForm: React.FC<OwnFleetFormProps> = ({ initialData, onSubmi
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     await onSubmit({
-      vehicle_number: vehicleNumber,
-      vehicle_type: vehicleType,
-      capacity_tonnage: capacityTonnage ? parseFloat(capacityTonnage) : undefined,
+      vehicle_number: vehicleNumber.trim().toUpperCase(),
+      vehicle_type: vehicleType.trim() || undefined,
       purchase_date: purchaseDate ? new Date(purchaseDate).toISOString() : undefined,
     });
   };
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-6 max-w-lg bg-white p-6 rounded-lg shadow">
+    <form
+      onSubmit={handleSubmit}
+      className="max-w-lg space-y-5 rounded-xl border border-gray-200 bg-white p-6 shadow-xs"
+    >
       <div>
-        <label htmlFor="vehicleNumber" className="block text-sm font-medium text-gray-700">Vehicle Number *</label>
+        <label htmlFor="vehicleNumber" className="mb-1 block text-xs font-medium text-[#374151]">
+          Vehicle Number <span className="text-[#DC2626]">*</span>
+        </label>
         <input
           id="vehicleNumber"
           type="text"
           required
+          placeholder="e.g. RJ14GA1234"
           value={vehicleNumber}
           onChange={(e) => setVehicleNumber(e.target.value)}
-          className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 p-2 border"
+          className="h-10 w-full rounded-lg border border-gray-300 bg-white px-3 font-mono text-sm uppercase text-[#111827] placeholder:font-sans placeholder:normal-case placeholder:text-[#94A3B8] focus:border-[#2563EB] focus:outline-none focus:ring-2 focus:ring-[#2563EB]/15"
         />
       </div>
 
       <div>
-        <label htmlFor="vehicleType" className="block text-sm font-medium text-gray-700">Vehicle Type *</label>
+        <label htmlFor="vehicleType" className="mb-1 block text-xs font-medium text-[#374151]">
+          Vehicle Type
+        </label>
         <input
           id="vehicleType"
           type="text"
-          required
+          placeholder="e.g. 12 Wheeler, Container"
           value={vehicleType}
           onChange={(e) => setVehicleType(e.target.value)}
-          className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 p-2 border"
+          className="h-10 w-full rounded-lg border border-gray-300 bg-white px-3 text-sm text-[#111827] placeholder:text-[#94A3B8] focus:border-[#2563EB] focus:outline-none focus:ring-2 focus:ring-[#2563EB]/15"
         />
       </div>
 
-      <div>
-        <label htmlFor="capacityTonnage" className="block text-sm font-medium text-gray-700">Capacity (Tonnage) *</label>
-        <input
-          id="capacityTonnage"
-          type="number"
-          step="0.01"
-          required
-          value={capacityTonnage}
-          onChange={(e) => setCapacityTonnage(e.target.value)}
-          className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 p-2 border"
-        />
-      </div>
+      <DatePicker
+        id="purchaseDate"
+        label="Purchase Date (Optional)"
+        value={purchaseDate}
+        onChange={setPurchaseDate}
+        placeholder="Select purchase date"
+      />
 
-      <div>
-        <label htmlFor="purchaseDate" className="block text-sm font-medium text-gray-700">Purchase Date</label>
-        <input
-          id="purchaseDate"
-          type="date"
-          value={purchaseDate}
-          onChange={(e) => setPurchaseDate(e.target.value)}
-          className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 p-2 border"
-        />
-      </div>
-
-      <div className="flex gap-4 pt-4">
+      <div className="flex gap-3 pt-2">
         <button
           type="submit"
-          disabled={isLoading || !vehicleNumber || !vehicleType || !capacityTonnage}
-          className="flex-1 bg-blue-600 text-white py-2 px-4 rounded-md hover:bg-blue-700 disabled:opacity-50"
+          disabled={isLoading || !vehicleNumber.trim()}
+          className="flex-1 rounded-lg bg-[#2563EB] py-2.5 px-4 text-sm font-semibold text-white transition-colors hover:bg-[#1D4ED8] disabled:opacity-50"
         >
           {isLoading ? 'Saving...' : 'Save'}
         </button>
@@ -87,7 +78,7 @@ export const OwnFleetForm: React.FC<OwnFleetFormProps> = ({ initialData, onSubmi
           type="button"
           onClick={onCancel}
           disabled={isLoading}
-          className="flex-1 bg-gray-100 text-gray-700 py-2 px-4 rounded-md hover:bg-gray-200 disabled:opacity-50"
+          className="flex-1 rounded-lg border border-gray-300 bg-white py-2.5 px-4 text-sm font-medium text-[#374151] transition-colors hover:bg-gray-50 disabled:opacity-50"
         >
           Cancel
         </button>

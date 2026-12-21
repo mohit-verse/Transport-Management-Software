@@ -23,11 +23,12 @@ export const createTrip = async (data: any, userId: string) => {
 
     const tSql = `
       INSERT INTO trips (
-        trip_number, trip_type, vehicle_relationship, party_id, vehicle_owner_id, 
-        market_vehicle_id, own_fleet_vehicle_id, driver_mobile_number, trip_date, 
+        trip_number, trip_type, vehicle_relationship, party_id, vehicle_owner_id,
+        market_vehicle_id, own_fleet_vehicle_id, driver_mobile_number, trip_date,
+        loading_date, unloading_date, lr_number, invoice_number,
         status, origin, destination, created_by
       )
-      VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13) RETURNING *
+      VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17) RETURNING *
     `;
     const tParams = [
       tripNumber,
@@ -39,6 +40,10 @@ export const createTrip = async (data: any, userId: string) => {
       data.own_fleet_vehicle_id || null,
       data.driver_mobile_number || data.driver_mobile || null,
       data.trip_date,
+      data.loading_date || null,
+      data.unloading_date || null,
+      data.lr_number || null,
+      data.invoice_number || null,
       data.status || 'CREATED',
       origin,
       destination,
@@ -49,9 +54,12 @@ export const createTrip = async (data: any, userId: string) => {
 
     let destOrder = 1;
     for (const d of (data.destinations || [])) {
+      const fromLoc = (d.from_location || d.origin || origin || '').trim();
+      const toLoc = (d.to_location || d.destination || '').trim();
+      if (!fromLoc && !toLoc) continue;
       await client.query(
-        'INSERT INTO trip_destinations (trip_id, sequence_no, from_location, to_location) VALUES ($1, $2, $3, $4)',
-        [trip.id, destOrder++, d.from_location || d.origin, d.to_location || d.destination]
+        'INSERT INTO trip_destinations (trip_id, sequence_no, from_location, to_location, distance_km) VALUES ($1, $2, $3, $4, $5)',
+        [trip.id, destOrder++, fromLoc || origin || '', toLoc, d.distance_km ?? null]
       );
     }
 

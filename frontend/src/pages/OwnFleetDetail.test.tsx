@@ -53,7 +53,7 @@ describe('OwnFleetDetail', () => {
     renderWithProviders(<OwnFleetDetail />);
     
     await waitFor(() => {
-      expect(screen.getByText('RJ14TE1234')).toBeInTheDocument();
+      expect(screen.getByRole('heading', { name: 'RJ14TE1234' })).toBeInTheDocument();
       expect(screen.getByText('Capacity:')).toBeInTheDocument();
       expect(screen.getByText('AVAILABLE')).toBeInTheDocument();
     });

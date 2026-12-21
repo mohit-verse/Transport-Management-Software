@@ -95,7 +95,7 @@ export const GlobalSearchModal: React.FC<GlobalSearchModalProps> = ({ isOpen, on
   const isSearchEmpty = !isInitial && !isLoading && !isError && !hasResults;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-start justify-center pt-16 sm:pt-24 bg-gray-900/50 backdrop-blur-sm">
+    <div className="fixed inset-0 z-50 flex items-start justify-center pt-16 sm:pt-24 srl-modal-backdrop">
       <div 
         className="fixed inset-0"
         onClick={handleClose}

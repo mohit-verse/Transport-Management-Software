@@ -1,12 +1,17 @@
 import { useQuery } from '@tanstack/react-query';
-import { Link } from 'react-router-dom';
-import { Plus, Eye, Edit2 } from 'lucide-react';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { Plus, Pencil } from 'lucide-react';
 import { PageContainer } from '../components/PageContainer';
+import { Breadcrumb, buildFromState } from '../components/ui/Breadcrumb';
+import { TableSkeleton } from '../components/ui/Skeleton';
+import { StatusBadge } from '../components/StatusBadge';
 import { useAuthStore } from '../store/authStore';
 import { getOwnFleetVehicles } from '../services/api';
 
 export default function OwnFleet() {
   const { user } = useAuthStore();
+  const navigate = useNavigate();
+  const location = useLocation();
   const canEdit = user?.role === 'OWNER' || user?.role === 'STAFF';
 
   const { data, isLoading, isError, error } = useQuery({
@@ -17,98 +22,104 @@ export default function OwnFleet() {
   const actions = canEdit ? (
     <Link
       to="/own-fleet/new"
-      className="inline-flex items-center gap-2 bg-blue-600 text-white px-4 py-2 rounded-md hover:bg-blue-700"
+      className="inline-flex items-center gap-2 rounded-lg bg-[#2563EB] px-4 py-2 text-sm font-medium text-white hover:bg-[#1D4ED8] transition-colors"
     >
-      <Plus className="w-4 h-4" />
+      <Plus className="h-4 w-4" />
       Add Own Fleet Vehicle
     </Link>
   ) : null;
 
-  if (isLoading) return <PageContainer title="Own Fleet" actions={actions}>Loading...</PageContainer>;
-  
-  if (isError) return <PageContainer title="Own Fleet" actions={actions}>Error: {(error as any).message}</PageContainer>;
+  if (isError) {
+    return (
+      <PageContainer title="Own Fleet" actions={actions}>
+        <div className="rounded-lg border border-red-200 bg-[#FEE2E2] p-4 text-sm text-[#991B1B]">
+          Error: {(error as any).message}
+        </div>
+      </PageContainer>
+    );
+  }
 
   const vehicles = data?.data || [];
 
   return (
     <PageContainer title="Own Fleet" actions={actions}>
-      <div className="bg-white rounded-lg shadow overflow-hidden">
-        {vehicles.length === 0 ? (
-          <div className="p-6 text-center text-gray-500">No own fleet vehicles found.</div>
-        ) : (
-          <table className="min-w-full divide-y divide-gray-200">
-            <thead className="bg-gray-50">
-              <tr>
-                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                  Vehicle Number
-                </th>
-                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                  Vehicle Type
-                </th>
-                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                  Capacity (Tons)
-                </th>
-                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                  Purchase Date
-                </th>
-                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                  Status
-                </th>
-                <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">
-                  Actions
-                </th>
-              </tr>
-            </thead>
-            <tbody className="bg-white divide-y divide-gray-200">
-              {vehicles.map((vehicle) => (
-                <tr key={vehicle.id} className="hover:bg-gray-50">
-                  <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">
-                    {vehicle.vehicle_number}
-                  </td>
-                  <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                    {vehicle.vehicle_type}
-                  </td>
-                  <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                    {vehicle.capacity_tonnage}
-                  </td>
-                  <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                    {vehicle.purchase_date ? new Date(vehicle.purchase_date).toLocaleDateString() : 'N/A'}
-                  </td>
-                  <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                    <span className={`px-2 inline-flex text-xs leading-5 font-semibold rounded-full 
-                      ${vehicle.status === 'AVAILABLE' ? 'bg-green-100 text-green-800' : 
-                        vehicle.status === 'IN_TRIP' ? 'bg-blue-100 text-blue-800' : 
-                        vehicle.status === 'MAINTENANCE' ? 'bg-yellow-100 text-yellow-800' : 
-                        'bg-red-100 text-red-800'}`}>
-                      {vehicle.status}
-                    </span>
-                  </td>
-                  <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
-                    <div className="flex justify-end gap-3">
-                      <Link
-                        to={`/own-fleet/${vehicle.id}`}
-                        className="text-gray-400 hover:text-blue-600"
-                        title="View Details"
-                      >
-                        <Eye className="w-5 h-5" />
-                      </Link>
-                      {canEdit && (
-                        <Link
-                          to={`/own-fleet/${vehicle.id}/edit`}
-                          className="text-gray-400 hover:text-green-600"
-                          title="Edit"
-                        >
-                          <Edit2 className="w-5 h-5" />
-                        </Link>
-                      )}
-                    </div>
-                  </td>
+      <Breadcrumb items={[{ label: 'Dashboard', to: '/dashboard' }, { label: 'Own Fleet' }]} />
+
+      {isLoading ? (
+        <TableSkeleton rows={5} cols={5} />
+      ) : (
+        <div className="overflow-x-auto rounded-xl border border-gray-200 bg-white shadow-xs">
+          {vehicles.length === 0 ? (
+            <div className="p-10 text-center text-sm text-[#6B7280]">No own fleet vehicles found.</div>
+          ) : (
+            <table className="min-w-full divide-y divide-gray-200 text-sm">
+              <thead className="bg-[#F9FAFB]">
+                <tr>
+                  <th className="px-6 py-3 text-left text-xs font-semibold uppercase tracking-wider text-[#6B7280]">
+                    Vehicle Number
+                  </th>
+                  <th className="px-6 py-3 text-left text-xs font-semibold uppercase tracking-wider text-[#6B7280]">
+                    Vehicle Type
+                  </th>
+                  <th className="px-6 py-3 text-left text-xs font-semibold uppercase tracking-wider text-[#6B7280]">
+                    Purchase Date
+                  </th>
+                  <th className="px-6 py-3 text-left text-xs font-semibold uppercase tracking-wider text-[#6B7280]">
+                    Status
+                  </th>
+                  <th className="px-6 py-3 text-right text-xs font-semibold uppercase tracking-wider text-[#6B7280]">
+                    Edit
+                  </th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
-        )}
-      </div>
+              </thead>
+              <tbody className="divide-y divide-gray-100 bg-white">
+                {vehicles.map((vehicle) => (
+                  <tr
+                    key={vehicle.id}
+                    onClick={() =>
+                      navigate(`/own-fleet/${vehicle.id}`, {
+                        state: buildFromState(location.pathname, location.search, 'Own Fleet'),
+                      })
+                    }
+                    className="cursor-pointer transition-colors hover:bg-[#EFF6FF]/60"
+                  >
+                    <td className="whitespace-nowrap px-6 py-4 font-mono font-semibold text-[#111827]">
+                      {vehicle.vehicle_number}
+                    </td>
+                    <td className="whitespace-nowrap px-6 py-4 text-[#6B7280]">
+                      {vehicle.vehicle_type || '—'}
+                    </td>
+                    <td className="whitespace-nowrap px-6 py-4 text-[#6B7280]">
+                      {vehicle.purchase_date ? new Date(vehicle.purchase_date).toLocaleDateString('en-IN') : '—'}
+                    </td>
+                    <td className="whitespace-nowrap px-6 py-4">
+                      <StatusBadge status={vehicle.status} />
+                    </td>
+                    <td className="whitespace-nowrap px-6 py-4 text-right">
+                      {canEdit && (
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            navigate(`/own-fleet/${vehicle.id}/edit`, {
+                              state: buildFromState(location.pathname, location.search, 'Own Fleet'),
+                            });
+                          }}
+                          title="Edit"
+                          aria-label={`Edit ${vehicle.vehicle_number}`}
+                          className="inline-flex rounded-lg p-1.5 text-[#6B7280] transition-colors hover:bg-[#DBEAFE] hover:text-[#2563EB]"
+                        >
+                          <Pencil className="h-4 w-4" />
+                        </button>
+                      )}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          )}
+        </div>
+      )}
     </PageContainer>
   );
 }

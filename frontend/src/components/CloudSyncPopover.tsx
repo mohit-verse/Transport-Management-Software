@@ -1,13 +1,19 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { Cloud, RefreshCw } from 'lucide-react';
+import { Cloud, CloudOff, RefreshCw, AlertTriangle } from 'lucide-react';
 import api from '../services/api';
 import { useAuthStore } from '../store/authStore';
 import { StatusBadge } from './StatusBadge';
 
 export interface SyncStatusSummary {
-  localDb?: { status: string; sizeBytes: number };
+  localDb?: { status: string; database?: string; sizeBytes: number };
+  cloudConfig?: {
+    r2Configured: boolean;
+    hostedDbConfigured: boolean;
+    overallConfigured: boolean;
+    missing: string[];
+  };
   pendingOutboxCount?: number;
   state?: {
     auto_sync_enabled?: boolean;
@@ -26,75 +32,96 @@ interface CloudSyncPopoverProps {
 export const CloudSyncPopover: React.FC<CloudSyncPopoverProps> = ({ data, onClose }) => {
   const user = useAuthStore((s) => s.user);
   const queryClient = useQueryClient();
+  const [syncError, setSyncError] = React.useState<string | null>(null);
 
   const syncMutation = useMutation({
     mutationFn: () => api.post('/api/sync/now'),
     onSuccess: () => {
+      setSyncError(null);
+      queryClient.invalidateQueries({ queryKey: ['sync-status'] });
+    },
+    onError: (err: any) => {
+      setSyncError(
+        err?.response?.data?.error?.message ||
+          err?.response?.data?.message ||
+          'Cloud sync failed.'
+      );
       queryClient.invalidateQueries({ queryKey: ['sync-status'] });
     },
   });
 
+  const configured = Boolean(data?.cloudConfig?.overallConfigured);
   const lastStatus = data?.state?.last_sync_status;
+
   const badgeStatus = syncMutation.isPending
     ? 'SYNCING'
+    : !configured
+    ? 'LOCAL_ONLY'
     : lastStatus === 'SUCCESS'
     ? 'SYNCED'
     : lastStatus === 'FAILED'
     ? 'FAILED'
-    : data?.state?.r2_bucket_name
-    ? 'OFFLINE'
-    : 'LOCAL_ONLY';
+    : 'OFFLINE';
 
   const badgeLabel = syncMutation.isPending
     ? 'SYNCING'
+    : !configured
+    ? 'NOT CONFIGURED'
     : lastStatus === 'SUCCESS'
     ? 'SYNCED'
     : lastStatus === 'FAILED'
     ? 'FAILED'
-    : data?.state?.r2_bucket_name
-    ? 'PENDING'
-    : 'LOCAL ONLY';
+    : 'NEVER SYNCED';
 
-  const lastSyncText = data?.state?.last_sync_at
+  const lastSyncText = !configured
+    ? 'Not configured'
+    : data?.state?.last_sync_at
     ? new Date(data.state.last_sync_at).toLocaleString('en-IN', {
         day: '2-digit',
         month: 'short',
         hour: '2-digit',
         minute: '2-digit',
       })
-    : 'Not yet backed up';
+    : 'No successful backup yet';
 
-  const nextAutoText =
-    data?.state?.auto_sync_enabled === false
-      ? 'Disabled'
-      : `Daily, ${data?.state?.auto_sync_time || '23:00'} IST`;
+  const nextAutoText = !configured
+    ? 'Paused (configure R2 first)'
+    : data?.state?.auto_sync_enabled === false
+    ? 'Disabled'
+    : `Daily, ${data?.state?.auto_sync_time || '23:00'} IST`;
 
   return (
     <div
       role="dialog"
       aria-label="Local DB and Cloud Sync status"
-      className="absolute right-0 mt-2 w-[360px] max-w-[90vw] rounded-xl border border-gray-200 bg-white p-4 shadow-lg z-50"
+      className="animate-dropdown-in absolute right-0 z-50 mt-2 w-[360px] max-w-[90vw] rounded-xl border border-gray-200 bg-white p-4 shadow-xl"
     >
-      <div className="flex items-center justify-between mb-3">
+      <div className="mb-3 flex items-center justify-between">
         <div className="flex items-center gap-2 text-sm font-semibold text-[#111827]">
-          <Cloud className="h-4 w-4 text-[#2563EB]" />
+          {configured ? (
+            <Cloud className="h-4 w-4 text-[#2563EB]" />
+          ) : (
+            <CloudOff className="h-4 w-4 text-[#92400E]" />
+          )}
           <span>Local DB &amp; Cloud Sync</span>
         </div>
         <StatusBadge status={badgeStatus} label={badgeLabel} />
       </div>
 
-      <div className="rounded-lg border border-gray-200 bg-[#F9FAFB] p-3 space-y-2 text-xs">
+      <div className="space-y-2 rounded-lg border border-gray-200 bg-[#F9FAFB] p-3 text-xs">
         <div className="flex items-center justify-between">
           <span className="text-[#6B7280]">Local PostgreSQL</span>
           <span className="font-semibold text-[#166534]">Connected (srl_db)</span>
         </div>
         <div className="flex items-center justify-between">
           <span className="text-[#6B7280]">Last Cloudflare R2 Sync</span>
-          <span className="font-medium text-[#111827]">{lastSyncText}</span>
+          <span className={configured ? 'font-medium text-[#111827]' : 'font-medium text-[#92400E]'}>
+            {lastSyncText}
+          </span>
         </div>
         <div className="flex items-center justify-between">
           <span className="text-[#6B7280]">Next Auto Daily Sync</span>
-          <span className="font-medium text-[#2563EB]">{nextAutoText}</span>
+          <span className="font-medium text-[#374151]">{nextAutoText}</span>
         </div>
         <div className="flex items-center justify-between">
           <span className="text-[#6B7280]">Pending Sync Events</span>
@@ -103,6 +130,21 @@ export const CloudSyncPopover: React.FC<CloudSyncPopoverProps> = ({ data, onClos
           </span>
         </div>
       </div>
+
+      {!configured && (
+        <div className="mt-2.5 flex items-start gap-2 rounded-lg border border-amber-200 bg-[#FEF3C7]/70 p-2.5 text-[11px] text-[#92400E]">
+          <AlertTriangle className="mt-0.5 h-3.5 w-3.5 flex-shrink-0" />
+          <span>
+            Cloudflare R2 credentials are not set up yet. Your data is stored only on this machine until configured.
+          </span>
+        </div>
+      )}
+
+      {syncError && (
+        <div className="mt-2.5 rounded-lg border border-red-200 bg-[#FEE2E2]/80 p-2.5 text-[11px] text-[#991B1B]">
+          {syncError}
+        </div>
+      )}
 
       {user?.role === 'OWNER' && (
         <div className="mt-3 grid grid-cols-2 gap-2">

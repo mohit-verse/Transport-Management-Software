@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { DatePicker } from '../components/ui/DatePicker';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useNavigate, Link } from 'react-router-dom';
 import { ArrowLeft, AlertCircle, FileText, Building, Hash } from 'lucide-react';
@@ -450,19 +451,14 @@ export default function CreateBill() {
             </div>
 
             {/* Bill Date */}
-            <div>
-              <label htmlFor="bill-date-input" className="block text-xs font-medium text-gray-700 mb-1">
-                Bill Date <span className="text-red-500">*</span>
-              </label>
-              <input
-                id="bill-date-input"
-                type="date"
-                value={billDate}
-                onChange={(e) => setBillDate(e.target.value)}
-                className="w-full px-3 py-2 text-sm border border-gray-300 rounded-md focus:outline-none focus:ring-1 focus:ring-blue-500 bg-white"
-                required
-              />
-            </div>
+            <DatePicker
+              id="bill-date-input"
+              label="Bill Date"
+              value={billDate}
+              onChange={setBillDate}
+              required
+              clearable={false}
+            />
           </div>
         </div>
 

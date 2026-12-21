@@ -38,7 +38,7 @@ describe('MarketVehicles', () => {
     vi.mocked(getMarketVehicles).mockReturnValue(new Promise(() => {}));
     
     renderWithProviders(<MarketVehicles />);
-    expect(screen.getByText('Loading...')).toBeInTheDocument();
+    expect(screen.getByRole('status', { name: /Loading/i })).toBeInTheDocument();
   });
 
   it('renders list of vehicles for OWNER', async () => {

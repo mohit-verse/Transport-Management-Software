@@ -42,7 +42,7 @@ describe('DashboardPage', () => {
     vi.mocked(api.get).mockImplementation(() => new Promise(() => {}));
     
     renderComponent();
-    expect(screen.getByText(/Loading dashboard.../i)).toBeInTheDocument();
+    expect(screen.getByRole('status', { name: /Loading/i })).toBeInTheDocument();
   });
 
   it('renders error state on API failure', async () => {

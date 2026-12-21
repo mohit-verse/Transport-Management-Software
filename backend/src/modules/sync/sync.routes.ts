@@ -25,6 +25,17 @@ syncRouter.post('/now', requireRole(['OWNER']), async (_req: Request, res: Respo
   }
 });
 
+syncRouter.get('/local-backup', requireRole(['OWNER']), async (_req: Request, res: Response, next: NextFunction) => {
+  try {
+    const { filename, buffer } = await syncService.createLocalBackupSnapshot();
+    res.setHeader('Content-Type', 'application/octet-stream');
+    res.setHeader('Content-Disposition', `attachment; filename="${filename}"`);
+    res.send(buffer);
+  } catch (err) {
+    next(err);
+  }
+});
+
 syncRouter.post('/schedule', requireRole(['OWNER']), async (req: Request, res: Response, next: NextFunction) => {
   try {
     const updated = await syncService.updateSyncSchedule(req.body || {});

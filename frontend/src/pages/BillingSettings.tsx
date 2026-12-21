@@ -485,7 +485,7 @@ export default function BillingSettings() {
 
       {/* DELETE CONFIRMATION MODAL WITH HISTORICAL PROTECTION WARNING */}
       {templateToDelete && (
-        <div className="fixed inset-0 z-50 overflow-y-auto bg-black bg-opacity-50 flex items-center justify-center p-4">
+        <div className="fixed inset-0 z-50 overflow-y-auto srl-modal-backdrop flex items-center justify-center p-4">
           <div className="bg-white rounded-lg shadow-xl max-w-md w-full p-6 space-y-4">
             <div className="flex items-start gap-3">
               <div className="w-10 h-10 rounded-full bg-red-100 flex items-center justify-center flex-shrink-0 text-red-600">

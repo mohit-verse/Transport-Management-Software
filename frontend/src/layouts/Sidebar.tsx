@@ -171,7 +171,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ isMobile, onClose }) => {
               <Cloud className="h-3.5 w-3.5 text-[#2563EB]" />
             </div>
             <div className="mt-1 font-mono text-[10px] text-[#6B7280]">
-              srl_db &bull; Cloudflare sync ready
+              srl_db &bull; Local mode
             </div>
           </Link>
         ) : (

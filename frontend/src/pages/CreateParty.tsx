@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { createParty, type Party } from '../services/api';
+import { CustomSelect } from '../components/ui/CustomSelect';
 
 export default function CreateParty() {
   const navigate = useNavigate();
@@ -53,18 +54,16 @@ export default function CreateParty() {
       <h1 className="text-2xl font-bold mb-6">Add New Party</h1>
       <form onSubmit={handleSubmit} className="space-y-4 bg-white p-6 rounded-lg shadow">
         
-        <div>
-          <label className="block text-sm font-medium text-gray-700">Party Type</label>
-          <select 
-            name="party_type" 
-            value={formData.party_type} 
-            onChange={handleChange}
-            className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 p-2 border"
-          >
-            <option value="COMPANY">Company</option>
-            <option value="MARKET_PARTY">Market Party</option>
-          </select>
-        </div>
+        <CustomSelect
+          label="Party Type"
+          name="party_type"
+          value={formData.party_type || 'COMPANY'}
+          onChange={(val) => setFormData((prev) => ({ ...prev, party_type: val as 'COMPANY' | 'MARKET_PARTY' }))}
+          options={[
+            { value: 'COMPANY', label: 'Company' },
+            { value: 'MARKET_PARTY', label: 'Market Party' },
+          ]}
+        />
 
         <div>
           <label className="block text-sm font-medium text-gray-700">Name</label>

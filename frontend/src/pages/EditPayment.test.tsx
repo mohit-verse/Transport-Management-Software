@@ -60,8 +60,8 @@ describe('EditPayment Page', () => {
       expect(screen.getByText('Save Changes')).toBeInTheDocument();
     });
 
-    const dateInput = screen.getByLabelText(/Payment Date/);
-    expect(dateInput).toHaveValue('2026-10-10');
+    const dateBtn = screen.getByLabelText(/Payment Date/);
+    expect(dateBtn).toHaveTextContent('10 Oct 2026');
 
     const modeSelect = screen.getByLabelText(/Payment Mode/);
     expect(modeSelect).toHaveValue('BANK_TRANSFER');
@@ -87,8 +87,8 @@ describe('EditPayment Page', () => {
     const saveBtn = screen.getByRole('button', { name: /Save Changes/ });
     expect(saveBtn).toBeDisabled();
 
-    const dateInput = screen.getByLabelText(/Payment Date/);
-    expect(dateInput).toBeDisabled();
+    const dateBtn = screen.getByLabelText(/Payment Date/);
+    expect(dateBtn).toBeDisabled();
   });
 
   it('submits updated date and mode calling updatePayment', async () => {
@@ -111,14 +111,14 @@ describe('EditPayment Page', () => {
       expect(screen.getByText('Edit Payment PAY-2026-0001')).toBeInTheDocument();
     });
 
-    const dateInput = screen.getByLabelText(/Payment Date/);
-    fireEvent.change(dateInput, { target: { value: '2026-10-11' } });
+    // Open custom themed DatePicker popover and select day 11
+    fireEvent.click(screen.getByLabelText(/Payment Date/));
+    fireEvent.click(screen.getByRole('button', { name: '11' }));
 
     const modeSelect = screen.getByLabelText(/Payment Mode/);
     fireEvent.change(modeSelect, { target: { value: 'UPI' } });
 
-    const saveBtn = screen.getByRole('button', { name: /Save Changes/ });
-    fireEvent.click(saveBtn);
+    fireEvent.click(screen.getByRole('button', { name: /Save Changes/ }));
 
     await waitFor(() => {
       expect(api.updatePayment).toHaveBeenCalledWith('pay-1', {

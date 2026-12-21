@@ -49,7 +49,8 @@ export const getVehicleById = async (id: string) => {
 
 export const updateVehicle = async (id: string, data: any, userId: string) => {
   const existing = await getVehicleById(id);
-  const fields = Object.keys(data).filter(k => data[k] !== undefined);
+  const allowedCols = ['vehicle_number', 'maintenance_notes'];
+  const fields = Object.keys(data).filter(k => allowedCols.includes(k) && data[k] !== undefined);
   if (fields.length === 0) return existing;
 
   const setClause = fields.map((f, i) => `${f} = $${i + 2}`).join(', ');

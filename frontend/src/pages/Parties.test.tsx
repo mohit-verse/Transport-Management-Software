@@ -31,7 +31,7 @@ describe('Parties Page', () => {
   it('shows loading state initially', () => {
     vi.mocked(api.getParties).mockReturnValue(new Promise(() => {}));
     renderWithProviders(<Parties />);
-    expect(screen.getByText('Loading parties...')).toBeInTheDocument();
+    expect(screen.getByRole('status', { name: /Loading/i })).toBeInTheDocument();
   });
 
   it('renders a list of parties', async () => {
@@ -57,8 +57,8 @@ describe('Parties Page', () => {
     expect(partyName).toBeInTheDocument();
     expect(screen.getByText('9876543210')).toBeInTheDocument();
     expect(screen.getByText('COMPANY')).toBeInTheDocument();
-    expect(screen.getByText('₹1000')).toBeInTheDocument();
-    expect(screen.getByText('₹0')).toBeInTheDocument();
+    expect(screen.getByText('₹1,000.00')).toBeInTheDocument();
+    expect(screen.getByText('₹0.00')).toBeInTheDocument();
   });
 
   it('shows error state if API fails', async () => {

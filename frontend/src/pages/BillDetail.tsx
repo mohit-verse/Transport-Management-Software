@@ -435,7 +435,11 @@ export default function BillDetail() {
                     </td>
                     <td className="px-3 py-2 font-semibold">
                       {item.trip_id ? (
-                        <Link to={`/trips/${item.trip_id}`} className="text-blue-600 hover:underline">
+                        <Link
+                          to={`/trips/${item.trip_id}`}
+                          state={{ from: { pathname: `/bills/${bill.id}`, search: '', label: `Bill ${bill.bill_number || ''}`.trim() } }}
+                          className="text-blue-600 hover:underline"
+                        >
                           {item.trip_number || 'View Trip'}
                         </Link>
                       ) : (
@@ -625,7 +629,7 @@ export default function BillDetail() {
       {/* 1. Submit Confirmation Modal */}
       {/* ======================================================== */}
       {showSubmitModal && (
-        <div className="fixed inset-0 z-50 bg-black/40 flex items-center justify-center p-4">
+        <div className="fixed inset-0 z-50 srl-modal-backdrop flex items-center justify-center p-4">
           <div className="bg-white rounded-lg shadow-xl max-w-md w-full p-6 space-y-4">
             <div className="flex items-center gap-2 text-gray-900 font-semibold text-base">
               <Send className="w-5 h-5 text-blue-600" />
@@ -664,7 +668,7 @@ export default function BillDetail() {
       {/* 2. Cancellation Modal (Owner Only) */}
       {/* ======================================================== */}
       {showCancelModal && (
-        <div className="fixed inset-0 z-50 bg-black/40 flex items-center justify-center p-4">
+        <div className="fixed inset-0 z-50 srl-modal-backdrop flex items-center justify-center p-4">
           <div className="bg-white rounded-lg shadow-xl max-w-md w-full p-6 space-y-4">
             <div className="flex items-center gap-2 text-red-700 font-semibold text-base">
               <XCircle className="w-5 h-5 text-red-600" />
@@ -725,7 +729,7 @@ export default function BillDetail() {
       {/* 3. Correction / New Version Modal */}
       {/* ======================================================== */}
       {showCorrectionModal && (
-        <div className="fixed inset-0 z-50 bg-black/40 flex items-center justify-center p-4">
+        <div className="fixed inset-0 z-50 srl-modal-backdrop flex items-center justify-center p-4">
           <div className="bg-white rounded-lg shadow-xl max-w-2xl w-full p-6 space-y-4 max-h-[90vh] overflow-y-auto">
             <div className="flex items-center justify-between border-b pb-3">
               <div className="flex items-center gap-2 text-gray-900 font-semibold text-base">
@@ -829,7 +833,7 @@ export default function BillDetail() {
       {/* 4. Inspect Historical Version Snapshot Modal */}
       {/* ======================================================== */}
       {snapshotModalVersion && (
-        <div className="fixed inset-0 z-50 bg-black/40 flex items-center justify-center p-4">
+        <div className="fixed inset-0 z-50 srl-modal-backdrop flex items-center justify-center p-4">
           <div className="bg-white rounded-lg shadow-xl max-w-2xl w-full p-6 space-y-4 max-h-[85vh] overflow-y-auto">
             <div className="flex items-center justify-between border-b pb-3">
               <div className="flex items-center gap-2">

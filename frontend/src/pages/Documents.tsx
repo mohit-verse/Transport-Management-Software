@@ -1,5 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { DatePicker } from '../components/ui/DatePicker';
+import { FileDropzone } from '../components/ui/FileDropzone';
 import { Link } from 'react-router-dom';
 import {
   FileText,
@@ -671,12 +673,6 @@ function UploadModal({ onClose, onSuccess }: UploadModalProps) {
   const [uploadError, setUploadError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    if (e.target.files && e.target.files.length > 0) {
-      setSelectedFiles(Array.from(e.target.files));
-    }
-  };
-
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setUploadError(null);
@@ -716,7 +712,7 @@ function UploadModal({ onClose, onSuccess }: UploadModalProps) {
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50 p-4">
+    <div className="fixed inset-0 z-50 flex items-center justify-center srl-modal-backdrop p-4">
       <div className="bg-white rounded-lg shadow-xl w-full max-w-lg overflow-hidden flex flex-col max-h-[90vh]">
         <div className="px-6 py-4 border-b border-gray-200 flex justify-between items-center bg-gray-50">
           <div className="flex items-center gap-2">
@@ -802,47 +798,25 @@ function UploadModal({ onClose, onSuccess }: UploadModalProps) {
 
           {/* Expiry Date (Optional / Recommended for Compliance) */}
           <div>
-            <label className="block text-xs font-semibold text-gray-700 uppercase mb-1">
-              Document Expiry Date (Optional)
-            </label>
-            <input
-              type="date"
+            <DatePicker
+              label="Document Expiry Date (Optional)"
               value={expiryDate}
-              onChange={(e) => setExpiryDate(e.target.value)}
-              className="w-full px-3 py-2 text-sm border border-gray-300 rounded-md focus:ring-1 focus:ring-blue-500 bg-white"
+              onChange={setExpiryDate}
+              placeholder="Select expiry date"
             />
             <p className="text-[11px] text-gray-500 mt-1">
               Recommended for Own-Fleet compliance documents (RC, Fitness, Insurance, Pollution, Permit).
             </p>
           </div>
 
-          {/* File Picker */}
-          <div>
-            <label className="block text-xs font-semibold text-gray-700 uppercase mb-1">
-              Select File(s) *
-            </label>
-            <input
-              type="file"
-              multiple
-              onChange={handleFileChange}
-              className="w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-md file:border-0 file:text-sm file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100"
-            />
-            {selectedFiles.length > 0 && (
-              <div className="mt-2 space-y-1">
-                <p className="text-xs font-medium text-gray-700">
-                  {selectedFiles.length} file(s) selected:
-                </p>
-                <div className="max-h-24 overflow-y-auto space-y-1 bg-gray-50 p-2 rounded border border-gray-200">
-                  {selectedFiles.map((file, idx) => (
-                    <div key={idx} className="flex justify-between text-xs text-gray-600">
-                      <span className="truncate max-w-[280px]">{file.name}</span>
-                      <span>{formatBytes(file.size)}</span>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            )}
-          </div>
+          {/* Drag-and-drop File Dropzone */}
+          <FileDropzone
+            label="Select File(s) *"
+            multiple
+            files={selectedFiles}
+            onFilesChange={setSelectedFiles}
+            helperText="Drag & drop or choose PDF, JPG, PNG (max 15 MB each)"
+          />
 
           <div className="flex justify-end gap-2 pt-4 border-t border-gray-100">
             <Button type="button" variant="ghost" onClick={onClose} disabled={isSubmitting}>
@@ -872,7 +846,7 @@ function PreviewModal({ doc, previewUrl, isLoading, error, onClose, onDownload }
   const isPdf = doc.mime_type === 'application/pdf' || doc.original_name.toLowerCase().endsWith('.pdf');
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-60 p-4">
+    <div className="fixed inset-0 z-50 flex items-center justify-center srl-modal-backdrop p-4">
       <div className="bg-white rounded-lg shadow-2xl w-full max-w-4xl max-h-[92vh] flex flex-col overflow-hidden">
         {/* Header */}
         <div className="px-6 py-4 border-b border-gray-200 flex justify-between items-center bg-gray-50">
@@ -1002,7 +976,7 @@ function ReplaceModal({ doc, onClose, onSuccess }: ReplaceModalProps) {
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50 p-4">
+    <div className="fixed inset-0 z-50 flex items-center justify-center srl-modal-backdrop p-4">
       <div className="bg-white rounded-lg shadow-xl w-full max-w-lg overflow-hidden flex flex-col">
         <div className="px-6 py-4 border-b border-gray-200 flex justify-between items-center bg-amber-50">
           <div className="flex items-center gap-2">
@@ -1122,7 +1096,7 @@ function DeleteModal({ doc, onClose, onSuccess }: DeleteModalProps) {
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50 p-4">
+    <div className="fixed inset-0 z-50 flex items-center justify-center srl-modal-backdrop p-4">
       <div className="bg-white rounded-lg shadow-xl w-full max-w-md overflow-hidden flex flex-col">
         <div className="px-6 py-4 border-b border-gray-200 flex justify-between items-center bg-red-50">
           <div className="flex items-center gap-2">

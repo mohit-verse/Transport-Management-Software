@@ -2,6 +2,10 @@ import React, { useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { PageContainer } from '../components/PageContainer';
+import { Breadcrumb } from '../components/ui/Breadcrumb';
+import { DatePicker } from '../components/ui/DatePicker';
+import { FileDropzone } from '../components/ui/FileDropzone';
+import { DetailSkeleton } from '../components/ui/Skeleton';
 import { 
   getOwnFleetVehicle, 
   getOwnFleetTrips, 
@@ -91,7 +95,7 @@ export default function OwnFleetDetail() {
   };
 
   if (vehicleLoading || tripsLoading || expensesLoading || docsLoading) {
-    return <PageContainer title="Vehicle Details">Loading...</PageContainer>;
+    return <PageContainer title="Vehicle Details"><DetailSkeleton /></PageContainer>;
   }
 
   const vehicle = vehicleData?.data;
@@ -105,15 +109,14 @@ export default function OwnFleetDetail() {
 
   return (
     <div className="max-w-7xl mx-auto p-6 space-y-6">
+      <Breadcrumb
+        showBack
+        fallbackBackTo="/own-fleet"
+        items={[{ label: 'Own Fleet', to: '/own-fleet' }, { label: vehicle.vehicle_number }]}
+      />
       <div className="flex justify-between items-center">
-        <h1 className="text-3xl font-bold text-gray-900">{vehicle.vehicle_number}</h1>
+        <h1 className="text-3xl font-bold font-mono text-gray-900">{vehicle.vehicle_number}</h1>
         <div className="space-x-3">
-          <button 
-            onClick={() => navigate('/own-fleet')}
-            className="px-4 py-2 border rounded-md text-gray-600 hover:bg-gray-50"
-          >
-            Back
-          </button>
           {canEdit && vehicle.status !== 'SOLD' && (
             <>
               {vehicle.status !== 'MAINTENANCE' && (
@@ -278,30 +281,24 @@ export default function OwnFleetDetail() {
                     placeholder="e.g. Insurance, RC"
                   />
                 </div>
-                <div>
-                  <label className="block text-xs font-medium text-gray-700">Expiry Date (Optional)</label>
-                  <input 
-                    type="date" 
-                    value={docExpiry} 
-                    onChange={e => setDocExpiry(e.target.value)}
-                    className="mt-1 block w-full rounded border-gray-300 shadow-sm p-2 border" 
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-medium text-gray-700">File</label>
-                  <input 
-                    type="file" 
-                    required 
-                    onChange={e => setDocFile(e.target.files?.[0] || null)}
-                    className="mt-1 block w-full text-sm text-gray-500" 
-                  />
-                </div>
-                <button 
-                  type="submit" 
+                <DatePicker
+                  label="Expiry Date (Optional)"
+                  value={docExpiry}
+                  onChange={setDocExpiry}
+                  placeholder="Select expiry date"
+                />
+                <FileDropzone
+                  label="Document File *"
+                  files={docFile ? [docFile] : []}
+                  onFilesChange={(files) => setDocFile(files[0] || null)}
+                  helperText="Drag & drop or choose PDF, JPG, PNG (max 15 MB)"
+                />
+                <button
+                  type="submit"
                   disabled={uploadDocMutation.isPending || !docFile}
-                  className="w-full bg-blue-600 text-white py-2 rounded-md hover:bg-blue-700 disabled:opacity-50"
+                  className="w-full rounded-lg bg-[#2563EB] py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#1D4ED8] disabled:opacity-50"
                 >
-                  {uploadDocMutation.isPending ? 'Uploading...' : 'Upload'}
+                  {uploadDocMutation.isPending ? 'Uploading...' : 'Upload Document'}
                 </button>
               </form>
             </div>

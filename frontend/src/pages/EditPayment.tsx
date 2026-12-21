@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { DatePicker } from '../components/ui/DatePicker';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { ArrowLeft, AlertTriangle, Save, Info } from 'lucide-react';
@@ -174,20 +175,15 @@ export default function EditPayment() {
           )}
 
           <div className="space-y-4">
-            <div>
-              <label htmlFor="payment-date" className="block text-xs font-semibold text-gray-700 mb-1">
-                Payment Date <span className="text-red-500">*</span>
-              </label>
-              <input
-                id="payment-date"
-                type="date"
-                value={paymentDate}
-                disabled={isReversed || updateMutation.isPending}
-                onChange={(e) => setPaymentDate(e.target.value)}
-                className="w-full p-2.5 text-sm border border-gray-300 rounded-md focus:outline-none focus:ring-1 focus:ring-blue-500 disabled:bg-gray-100 disabled:text-gray-500"
-                required
-              />
-            </div>
+            <DatePicker
+              id="payment-date"
+              label="Payment Date"
+              value={paymentDate}
+              disabled={isReversed || updateMutation.isPending}
+              onChange={setPaymentDate}
+              required
+              clearable={false}
+            />
 
             <div>
               <label htmlFor="payment-mode" className="block text-xs font-semibold text-gray-700 mb-1">

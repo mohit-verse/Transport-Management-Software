@@ -304,7 +304,7 @@ export const NumberingSeriesManager: React.FC = () => {
 
       {/* Create Modal */}
       {isCreateOpen && (
-        <div className="fixed inset-0 z-50 bg-black bg-opacity-50 flex items-center justify-center p-4">
+        <div className="fixed inset-0 z-50 srl-modal-backdrop flex items-center justify-center p-4">
           <div className="bg-white rounded-lg shadow-xl max-w-md w-full p-6">
             <h3 className="text-base font-bold text-gray-900 mb-4">Create Numbering Series</h3>
             <form onSubmit={handleSubmitCreate} className="space-y-4 text-xs">
@@ -397,7 +397,7 @@ export const NumberingSeriesManager: React.FC = () => {
 
       {/* Edit Modal */}
       {editingSeries && (
-        <div className="fixed inset-0 z-50 bg-black bg-opacity-50 flex items-center justify-center p-4">
+        <div className="fixed inset-0 z-50 srl-modal-backdrop flex items-center justify-center p-4">
           <div className="bg-white rounded-lg shadow-xl max-w-md w-full p-6">
             <h3 className="text-base font-bold text-gray-900 mb-4">Edit Numbering Series</h3>
             <form onSubmit={handleSubmitEdit} className="space-y-4 text-xs">
@@ -474,7 +474,7 @@ export const NumberingSeriesManager: React.FC = () => {
 
       {/* Deactivate Confirmation Modal */}
       {deactivatingId && (
-        <div className="fixed inset-0 z-50 bg-black bg-opacity-50 flex items-center justify-center p-4">
+        <div className="fixed inset-0 z-50 srl-modal-backdrop flex items-center justify-center p-4">
           <div className="bg-white rounded-lg shadow-xl max-w-sm w-full p-6 text-xs">
             <h3 className="text-base font-bold text-gray-900 mb-2">Deactivate Series</h3>
             <p className="text-gray-600 mb-4">

@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { getVehicleOwners } from '../services/api';
+import { CustomSelect } from './ui/CustomSelect';
 
 interface MarketVehicleFormProps {
   initialData?: any;
@@ -54,26 +55,25 @@ export const MarketVehicleForm: React.FC<MarketVehicleFormProps> = ({ initialDat
       </div>
 
       <div>
-        <label htmlFor="vehicleOwnerId" className="block text-sm font-medium text-gray-700">Vehicle Owner *</label>
         {ownersLoading ? (
           <p className="text-sm text-gray-500 mt-1">Loading owners...</p>
         ) : ownersError ? (
           <p className="text-sm text-red-500 mt-1">Failed to load owners</p>
         ) : (
-          <select
+          <CustomSelect
             id="vehicleOwnerId"
+            label="Vehicle Owner"
             required
+            searchable
+            placeholder="Select an owner"
             value={vehicleOwnerId}
-            onChange={(e) => setVehicleOwnerId(e.target.value)}
-            className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 p-2 border"
-          >
-            <option value="" disabled>Select an owner</option>
-            {ownersData?.data?.map((owner) => (
-              <option key={owner.id} value={owner.id}>
-                {owner.name} ({owner.mobile_number})
-              </option>
-            ))}
-          </select>
+            onChange={setVehicleOwnerId}
+            options={(ownersData?.data || []).map((owner) => ({
+              value: owner.id,
+              label: owner.name,
+              sublabel: owner.mobile_number,
+            }))}
+          />
         )}
       </div>
 

@@ -1,11 +1,13 @@
 import React, { useState } from 'react';
-import { Outlet, Navigate } from 'react-router-dom';
+import { Outlet, Navigate, useLocation } from 'react-router-dom';
 import { Sidebar } from './Sidebar';
 import { TopHeader } from './TopHeader';
 import { useAuthStore } from '../store/authStore';
+import { ErrorBoundary } from '../components/ui/ErrorBoundary';
 
 export const AppLayout: React.FC = () => {
   const token = useAuthStore((state) => state.token);
+  const location = useLocation();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   if (!token) {
@@ -13,7 +15,7 @@ export const AppLayout: React.FC = () => {
   }
 
   return (
-    <div className="flex h-screen overflow-hidden bg-gray-50">
+    <div className="flex h-screen overflow-hidden bg-[#F8FAFC]">
       {/* Desktop Sidebar */}
       <Sidebar />
 
@@ -21,21 +23,26 @@ export const AppLayout: React.FC = () => {
       {mobileMenuOpen && (
         <div className="fixed inset-0 z-40 flex md:hidden" role="dialog" aria-modal="true">
           <div
-            className="fixed inset-0 bg-gray-600 bg-opacity-75 transition-opacity"
+            className="fixed inset-0 srl-modal-backdrop"
             onClick={() => setMobileMenuOpen(false)}
             aria-hidden="true"
           />
-          <div className="relative flex-1 flex flex-col max-w-xs w-full bg-white z-50">
+          <div className="animate-fade-in relative z-50 flex w-full max-w-xs flex-1 flex-col bg-white shadow-2xl">
             <Sidebar isMobile onClose={() => setMobileMenuOpen(false)} />
           </div>
         </div>
       )}
 
-      <div className="flex flex-col flex-1 w-0 overflow-hidden">
+      <div className="flex w-0 flex-1 flex-col overflow-hidden">
         <TopHeader onToggleMobileMenu={() => setMobileMenuOpen((prev) => !prev)} />
-        <main className="flex-1 relative z-0 overflow-y-auto focus:outline-none">
-          <div className="py-6 px-4 sm:px-6 md:px-8 h-full">
-            <Outlet />
+        <main className="relative z-0 flex-1 overflow-y-auto focus:outline-none">
+          <div
+            key={location.pathname}
+            className="animate-page-enter h-full py-6 px-4 sm:px-6 md:px-8"
+          >
+            <ErrorBoundary>
+              <Outlet />
+            </ErrorBoundary>
           </div>
         </main>
       </div>

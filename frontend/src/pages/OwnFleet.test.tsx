@@ -30,7 +30,7 @@ describe('OwnFleet', () => {
   it('renders loading state initially', () => {
     vi.mocked(api.getOwnFleetVehicles).mockReturnValue(new Promise(() => {}));
     renderWithProviders(<OwnFleet />);
-    expect(screen.getByText('Loading...')).toBeInTheDocument();
+    expect(screen.getByRole('status', { name: /Loading/i })).toBeInTheDocument();
   });
 
   it('renders list of own fleet vehicles', async () => {
@@ -55,8 +55,7 @@ describe('OwnFleet', () => {
     await waitFor(() => {
       expect(screen.getByText('RJ14TE1234')).toBeInTheDocument();
       expect(screen.getByText('Truck')).toBeInTheDocument();
-      expect(screen.getByText('20')).toBeInTheDocument();
-      expect(screen.getByText('AVAILABLE')).toBeInTheDocument();
+      expect(screen.getByText('Available')).toBeInTheDocument();
     });
   });
 

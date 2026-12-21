@@ -5,6 +5,8 @@ import api from '../services/api';
 import { PageContainer } from '../components/PageContainer';
 import { Button } from '../components/Button';
 import { Card, CardHeader, CardContent } from '../components/Card';
+import { Breadcrumb } from '../components/ui/Breadcrumb';
+import { DetailSkeleton } from '../components/ui/Skeleton';
 
 const TripDetails = () => {
   const { id } = useParams<{ id: string }>();
@@ -59,7 +61,7 @@ const TripDetails = () => {
     }
   };
 
-  if (isLoading) return <PageContainer title="Loading..."><p>Loading trip details...</p></PageContainer>;
+  if (isLoading) return <PageContainer title="Trip Details"><DetailSkeleton /></PageContainer>;
   if (error || !data) return <PageContainer title="Error"><p>Failed to load trip details. {error instanceof Error ? error.message : ''}</p></PageContainer>;
 
   const {
@@ -93,6 +95,11 @@ const TripDetails = () => {
         <Button onClick={() => navigate(`/trips/${id}/edit`)}>Edit Trip</Button>
       }
     >
+      <Breadcrumb
+        showBack
+        fallbackBackTo="/trips"
+        items={[{ label: 'Trips', to: '/trips' }, { label: trip_id || 'Trip Details' }]}
+      />
       <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
         
         {/* Trip Overview */}

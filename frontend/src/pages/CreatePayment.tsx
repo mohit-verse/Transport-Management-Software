@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { DatePicker } from '../components/ui/DatePicker';
 import { useNavigate } from 'react-router-dom';
 import { useQuery, useMutation } from '@tanstack/react-query';
 import { 
@@ -436,19 +437,14 @@ export default function CreatePayment() {
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-5">
             {/* Payment Date */}
-            <div>
-              <label htmlFor="payment-date" className="block text-xs font-semibold text-gray-700 mb-1">
-                Payment Date <span className="text-red-500">*</span>
-              </label>
-              <input
-                id="payment-date"
-                type="date"
-                value={paymentDate}
-                onChange={(e) => setPaymentDate(e.target.value)}
-                className="w-full p-2.5 text-sm border border-gray-300 rounded-md focus:outline-none focus:ring-1 focus:ring-blue-500"
-                required
-              />
-            </div>
+            <DatePicker
+              id="payment-date"
+              label="Payment Date"
+              value={paymentDate}
+              onChange={setPaymentDate}
+              required
+              clearable={false}
+            />
 
             {/* Payment Mode */}
             <div>

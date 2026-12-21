@@ -36,7 +36,7 @@ describe('TripDetails Page', () => {
     vi.mocked(api.get).mockImplementation(() => new Promise(() => {}));
     
     renderWithProviders(<TripDetails />);
-    expect(screen.getByText(/Loading trip details.../i)).toBeInTheDocument();
+    expect(screen.getByRole('status', { name: /Loading/i })).toBeInTheDocument();
   });
 
   it('renders trip details successfully', async () => {

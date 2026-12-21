@@ -5,7 +5,8 @@ import api from '../services/api';
 import { PageContainer } from '../components/PageContainer';
 import { AmountDisplay } from '../components/AmountDisplay';
 import { StatusBadge, type StatusType } from '../components/StatusBadge';
-import { Input } from '../components/Input';
+import { DatePicker } from '../components/ui/DatePicker';
+import { DetailSkeleton } from '../components/ui/Skeleton';
 
 interface DashboardData {
   header: {
@@ -88,30 +89,30 @@ export const DashboardPage: React.FC = () => {
   });
 
   const actions = (
-    <div className="flex gap-4">
-      <Input
-        type="date"
-        value={fromDate}
-        onChange={(e) => setFromDate(e.target.value)}
-        className="w-auto"
-        placeholder="From Date"
-      />
-      <Input
-        type="date"
-        value={toDate}
-        onChange={(e) => setToDate(e.target.value)}
-        className="w-auto"
-        placeholder="To Date"
-      />
+    <div className="flex flex-wrap gap-3">
+      <div className="w-40">
+        <DatePicker
+          value={fromDate}
+          onChange={setFromDate}
+          placeholder="From Date"
+          size="sm"
+        />
+      </div>
+      <div className="w-40">
+        <DatePicker
+          value={toDate}
+          onChange={setToDate}
+          placeholder="To Date"
+          size="sm"
+        />
+      </div>
     </div>
   );
 
   return (
     <PageContainer title="Dashboard" actions={actions}>
       {isLoading ? (
-        <div className="flex items-center justify-center p-12">
-          <div className="text-gray-500">Loading dashboard...</div>
-        </div>
+        <DetailSkeleton />
       ) : isError ? (
         <div className="p-4 mb-4 text-red-700 bg-red-100 rounded">
           Error loading dashboard data: {error instanceof Error ? error.message : 'Unknown error'}

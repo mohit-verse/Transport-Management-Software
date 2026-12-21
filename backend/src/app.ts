@@ -10,6 +10,8 @@ import { errorHandler } from './errors/errorHandler';
 import { authRouter } from './modules/auth/auth.routes';
 import { healthRouter } from './modules/health/health.routes';
 import { syncRouter } from './modules/sync/sync.routes';
+import { usersRouter } from './modules/users/users.routes';
+import { systemRouter } from './modules/system/system.routes';
 
 import { config } from './config';
 
@@ -65,6 +67,8 @@ import { numberingSeriesRouter } from './modules/numbering-series/numbering-seri
 // Routes
 app.use('/api/health', healthRouter);
 app.use('/api/sync', syncRouter);
+app.use('/api/users', usersRouter);
+app.use('/api/system', systemRouter);
 app.use('/api/auth', authRouter);
 app.use('/api/parties', partiesRouter);
 app.use('/api/vehicle-owners', ownersRouter);

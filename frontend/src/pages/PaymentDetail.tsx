@@ -486,11 +486,19 @@ export default function PaymentDetail() {
                         </td>
                         <td className="px-6 py-4 text-gray-600 whitespace-nowrap">
                           {alloc.allocation_type === 'BILL' && alloc.bill_id ? (
-                            <Link to={`/bills/${alloc.bill_id}`} className="text-blue-600 font-mono hover:underline">
+                            <Link
+                              to={`/bills/${alloc.bill_id}`}
+                              state={{ from: { pathname: `/payments/${payment.id}`, search: '', label: `Payment ${payment.payment_id || ''}`.trim() } }}
+                              className="text-blue-600 font-mono hover:underline"
+                            >
                               {alloc.bill_number || alloc.bill_id}
                             </Link>
                           ) : alloc.allocation_type === 'TRIP' && alloc.trip_id ? (
-                            <Link to={`/trips/${alloc.trip_id}`} className="text-blue-600 font-mono hover:underline">
+                            <Link
+                              to={`/trips/${alloc.trip_id}`}
+                              state={{ from: { pathname: `/payments/${payment.id}`, search: '', label: `Payment ${payment.payment_id || ''}`.trim() } }}
+                              className="text-blue-600 font-mono hover:underline"
+                            >
                               {alloc.trip_number || alloc.trip_id}
                             </Link>
                           ) : alloc.allocation_type === 'CREDIT_GENERATED' ? (
@@ -662,7 +670,7 @@ export default function PaymentDetail() {
 
       {/* Reverse Payment Modal */}
       {showReverseModal && (
-        <div className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
+        <div className="fixed inset-0 z-50 srl-modal-backdrop flex items-center justify-center p-4">
           <div className="bg-white rounded-lg shadow-xl max-w-md w-full p-6 space-y-4">
             <div className="flex items-center gap-3 text-red-600 border-b pb-3">
               <AlertTriangle className="w-6 h-6" />
@@ -715,7 +723,7 @@ export default function PaymentDetail() {
 
       {/* Reallocation Modal (Owner only) */}
       {showReallocateModal && (
-        <div className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4 overflow-y-auto">
+        <div className="fixed inset-0 z-50 srl-modal-backdrop flex items-center justify-center p-4 overflow-y-auto">
           <div className="bg-white rounded-lg shadow-xl max-w-2xl w-full p-6 space-y-5 my-8">
             <div className="flex items-center justify-between border-b pb-3">
               <div className="flex items-center gap-2">

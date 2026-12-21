@@ -39,7 +39,19 @@ import BillDesigner from './pages/BillDesigner';
 import { Reports } from './pages/Reports';
 import Documents from './pages/Documents';
 import CloudSync from './pages/CloudSync';
-const queryClient = new QueryClient();
+import UsersSettings from './pages/UsersSettings';
+import SystemSettings from './pages/SystemSettings';
+
+const queryClient = new QueryClient({
+  defaultOptions: {
+    queries: {
+      staleTime: 60_000,
+      gcTime: 5 * 60_000,
+      refetchOnWindowFocus: false,
+      retry: 1,
+    },
+  },
+});
 
 const ProtectedRoute = ({ children, allowedRoles }: { children: React.ReactNode, allowedRoles: UserRole[] }) => {
   const user = useAuthStore((state) => state.user);
@@ -104,9 +116,9 @@ function App() {
               <Route path="/settings/billing/templates/new" element={<ProtectedRoute allowedRoles={['OWNER']}><BillDesigner /></ProtectedRoute>} />
               <Route path="/settings/billing/templates/:id/edit" element={<ProtectedRoute allowedRoles={['OWNER']}><BillDesigner /></ProtectedRoute>} />
               <Route path="/settings/billing/templates/:id" element={<ProtectedRoute allowedRoles={['OWNER', 'STAFF', 'CA']}><BillDesigner /></ProtectedRoute>} />
-              <Route path="/settings/users" element={<ProtectedRoute allowedRoles={['OWNER']}><Pages.SettingsUsersPage /></ProtectedRoute>} />
+              <Route path="/settings/users" element={<ProtectedRoute allowedRoles={['OWNER']}><UsersSettings /></ProtectedRoute>} />
               <Route path="/settings/sync" element={<ProtectedRoute allowedRoles={['OWNER']}><CloudSync /></ProtectedRoute>} />
-              <Route path="/settings/system" element={<ProtectedRoute allowedRoles={['OWNER']}><Pages.SettingsSystemPage /></ProtectedRoute>} />
+              <Route path="/settings/system" element={<ProtectedRoute allowedRoles={['OWNER']}><SystemSettings /></ProtectedRoute>} />
             </Route>
           </Routes>
         </AuthProvider>

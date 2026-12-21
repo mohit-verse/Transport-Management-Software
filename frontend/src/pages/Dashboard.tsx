@@ -20,6 +20,11 @@ interface DashboardData {
       totalOutgoing: number;
       netPnl: number;
     };
+    partyCredits?: {
+      creditGenerated: number;
+      creditUtilized: number;
+      remainingCredit: number;
+    };
   };
   needsAttention: {
     pendingPodTrips: number;
@@ -122,29 +127,41 @@ export const DashboardPage: React.FC = () => {
           {/* Business Snapshot */}
           <section>
             <h2 className="text-lg font-semibold text-gray-900 mb-4">Business Snapshot</h2>
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-              <div className="bg-white p-4 rounded shadow border border-gray-100">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4">
+              <div className="bg-white p-4 rounded-xl shadow-xs border border-gray-200">
                 <div className="text-sm text-gray-500 mb-1">Total Trips</div>
                 <div className="text-2xl font-bold">{data.businessSnapshot.totalTrips}</div>
               </div>
-              <div className="bg-white p-4 rounded shadow border border-gray-100">
+              <div className="bg-white p-4 rounded-xl shadow-xs border border-gray-200">
                 <div className="text-sm text-gray-500 mb-1">Total Receivables</div>
                 <div className="text-2xl font-bold text-gray-900">
                   <AmountDisplay amount={Number(data.businessSnapshot.financialSummary.totalIncoming)} />
                 </div>
               </div>
-              <div className="bg-white p-4 rounded shadow border border-gray-100">
+              <div className="bg-white p-4 rounded-xl shadow-xs border border-gray-200">
                 <div className="text-sm text-gray-500 mb-1">Total Payables</div>
                 <div className="text-2xl font-bold text-gray-900">
                   <AmountDisplay amount={Number(data.businessSnapshot.financialSummary.totalOutgoing)} />
                 </div>
               </div>
-              <div className="bg-white p-4 rounded shadow border border-gray-100">
-                <div className="text-sm text-gray-500 mb-1">Net P&L</div>
+              <div className="bg-white p-4 rounded-xl shadow-xs border border-gray-200">
+                <div className="text-sm text-gray-500 mb-1">Net P&amp;L</div>
                 <div className="text-2xl font-bold">
                   <AmountDisplay amount={Number(data.businessSnapshot.financialSummary.netPnl)} />
                 </div>
               </div>
+              <Link
+                to="/parties"
+                className="block bg-[#DCFCE7]/50 p-4 rounded-xl shadow-xs border border-[#BBF7D0] hover:bg-[#DCFCE7] transition-colors"
+              >
+                <div className="text-sm text-[#166534] mb-1 font-medium">Party Credits</div>
+                <div className="text-2xl font-bold text-[#166534]">
+                  <AmountDisplay
+                    amount={Number(data.businessSnapshot.partyCredits?.remainingCredit || 0)}
+                    className="text-[#166534]"
+                  />
+                </div>
+              </Link>
             </div>
           </section>
 

@@ -447,9 +447,10 @@ export const reallocatePayment = async (id: string, data: any, userId: string) =
       WHERE pa.payment_id = $1 AND pa.allocation_type = 'CREDIT_GENERATED' AND pa.allocation_status = 'ACTIVE'
     `, [id]);
 
+    const existingCreditAlloc = existingGenCredit.rows && existingGenCredit.rows.length > 0 ? existingGenCredit.rows[0] : null;
     let previouslyUtilized = new Decimal(0);
-    if (existingGenCredit.rows && existingGenCredit.rows.length > 0 && existingGenCredit.rows[0]) {
-      previouslyUtilized = new Decimal(existingGenCredit.rows[0].utilized_amount || 0);
+    if (existingCreditAlloc) {
+      previouslyUtilized = new Decimal(existingCreditAlloc.utilized_amount || 0);
     }
 
     let newGenCreditAmount = new Decimal(0);
@@ -463,13 +464,20 @@ export const reallocatePayment = async (id: string, data: any, userId: string) =
       throw new AppError('PAYMENT_INTEGRITY_VIOLATION', 'Cannot reduce generated credit below already utilized credit amount.', 422);
     }
 
-    // Reverse existing active allocations
+    const keepExistingCreditRow = Boolean(existingCreditAlloc && newGenCreditAmount.greaterThan(0));
+
+    // Reverse existing active allocations (keeping the active CREDIT_GENERATED row in place
+    // when new credit remains so the append-only party_credits pointer and active utilizations stay intact)
     const oldAllocsRes = await client.query(`
       SELECT * FROM payment_allocations 
       WHERE payment_id = $1 AND allocation_status = 'ACTIVE' AND allocation_type <> 'CREDIT_UTILIZED'
     `, [id]);
 
     for (const oldAlloc of oldAllocsRes.rows) {
+      if (keepExistingCreditRow && oldAlloc.id === existingCreditAlloc.id) {
+        continue;
+      }
+
       await client.query(`
         UPDATE payment_allocations SET allocation_status = 'REVERSED', reversed_at = NOW(), updated_at = NOW()
         WHERE id = $1
@@ -482,7 +490,61 @@ export const reallocatePayment = async (id: string, data: any, userId: string) =
     }
 
     // Insert new active allocations
+    let creditHandled = false;
     for (const alloc of data.allocations) {
+      if (alloc.allocation_type === 'CREDIT_GENERATED') {
+        if (creditHandled) {
+          continue;
+        }
+        creditHandled = true;
+
+        if (keepExistingCreditRow) {
+          const prevAmt = new Decimal(existingCreditAlloc.allocation_amount || 0);
+          const nextAmt = newGenCreditAmount;
+          if (!prevAmt.equals(nextAmt)) {
+            await client.query(`
+              UPDATE payment_allocations SET allocation_amount = $1, updated_at = NOW()
+              WHERE id = $2
+            `, [nextAmt.toNumber(), existingCreditAlloc.id]);
+          }
+          await client.query(`
+            INSERT INTO payment_allocation_history (allocation_id, event_type, previous_amount, new_amount, event_by, reason)
+            VALUES ($1, 'REALLOCATED', $2, $3, $4, $5)
+          `, [existingCreditAlloc.id, prevAmt.toNumber(), nextAmt.toNumber(), userId, data.reason || 'Payment reallocation']);
+          continue;
+        }
+
+        const pcExist = await client.query('SELECT id FROM party_credits WHERE payment_id = $1', [payment.id]);
+        if (pcExist.rowCount && pcExist.rowCount > 0) {
+          throw new AppError(
+            'PAYMENT_INTEGRITY_VIOLATION',
+            'This payment previously reversed its generated credit allocation. Reverse this payment and record a new payment to create party credit.',
+            422
+          );
+        }
+
+        const cRes = await client.query(`
+          INSERT INTO payment_allocations (
+            payment_id, allocation_type, allocation_amount, bill_id, trip_id,
+            vehicle_owner_id, own_fleet_expense_detail_id, allocation_status, created_by
+          )
+          VALUES ($1, 'CREDIT_GENERATED', $2, NULL, NULL, NULL, NULL, 'ACTIVE', $3)
+          RETURNING *
+        `, [payment.id, newGenCreditAmount.toNumber(), userId]);
+        const insertedCredit = cRes.rows[0];
+
+        await client.query(
+          'INSERT INTO party_credits (party_id, payment_id, credit_allocation_id) VALUES ($1, $2, $3)',
+          [payment.party_id, payment.id, insertedCredit.id]
+        );
+
+        await client.query(`
+          INSERT INTO payment_allocation_history (allocation_id, event_type, previous_amount, new_amount, event_by, reason)
+          VALUES ($1, 'REALLOCATED', 0, $2, $3, $4)
+        `, [insertedCredit.id, newGenCreditAmount.toNumber(), userId, data.reason || 'Payment reallocation']);
+        continue;
+      }
+
       let targetBillId = null;
       let targetTripId = null;
       let targetVehicleOwnerId = null;
@@ -517,16 +579,6 @@ export const reallocatePayment = async (id: string, data: any, userId: string) =
         userId
       ]);
       const insertedAlloc = aRes.rows[0];
-
-      if (alloc.allocation_type === 'CREDIT_GENERATED') {
-        // If party_credits already exists for this payment, update pointer
-        const pcExist = await client.query('SELECT id FROM party_credits WHERE payment_id = $1', [payment.id]);
-        if (pcExist.rowCount && pcExist.rowCount > 0) {
-          await client.query('UPDATE party_credits SET credit_allocation_id = $1 WHERE payment_id = $2', [insertedAlloc.id, payment.id]);
-        } else {
-          await client.query('INSERT INTO party_credits (party_id, payment_id, credit_allocation_id) VALUES ($1, $2, $3)', [payment.party_id, payment.id, insertedAlloc.id]);
-        }
-      }
 
       await client.query(`
         INSERT INTO payment_allocation_history (allocation_id, event_type, previous_amount, new_amount, event_by, reason)

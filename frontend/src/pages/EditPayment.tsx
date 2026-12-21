@@ -7,6 +7,7 @@ import { PageContainer } from '../components/PageContainer';
 import { Button } from '../components/Button';
 import { AmountDisplay } from '../components/AmountDisplay';
 import { getPayment, updatePayment } from '../services/api';
+import { invalidateFinancialQueries } from '../utils/querySync';
 
 export default function EditPayment() {
   const { id } = useParams<{ id: string }>();
@@ -39,9 +40,12 @@ export default function EditPayment() {
   const updateMutation = useMutation({
     mutationFn: (payload: { payment_date?: string; payment_mode?: 'UPI' | 'BANK_TRANSFER' | 'CASH' }) =>
       updatePayment(id!, payload),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['payment', id] });
-      queryClient.invalidateQueries({ queryKey: ['payments'] });
+    onSuccess: async () => {
+      await invalidateFinancialQueries(queryClient, {
+        paymentId: id,
+        partyId: payment?.party_id || undefined,
+        vehicleOwnerId: payment?.vehicle_owner_id || undefined,
+      });
       navigate(`/payments/${id}`);
     },
     onError: (err: any) => {

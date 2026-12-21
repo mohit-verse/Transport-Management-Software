@@ -83,10 +83,24 @@ export default function Parties() {
                       <StatusBadge status={party.party_type === 'COMPANY' ? 'info' : 'default'} label={party.party_type} />
                     </td>
                     <td className="whitespace-nowrap px-6 py-4 text-right font-medium text-[#DC2626]">
-                      {party.outstanding != null ? <AmountDisplay amount={party.outstanding} /> : '—'}
+                      {(() => {
+                        const out = party.current_outstanding ?? party.outstanding;
+                        return out != null ? (
+                          <AmountDisplay amount={out} className={Number(out) > 0 ? 'text-[#DC2626]' : 'text-[#6B7280]'} />
+                        ) : (
+                          '—'
+                        );
+                      })()}
                     </td>
                     <td className="whitespace-nowrap px-6 py-4 text-right font-medium text-[#166534]">
-                      {party.credit != null ? <AmountDisplay amount={party.credit} /> : '—'}
+                      {(() => {
+                        const cred = party.current_credit ?? party.credit;
+                        return cred != null ? (
+                          <AmountDisplay amount={cred} className={Number(cred) > 0 ? 'text-[#166534] font-semibold' : 'text-[#6B7280]'} />
+                        ) : (
+                          '—'
+                        );
+                      })()}
                     </td>
                     <td className="whitespace-nowrap px-6 py-4 text-right">
                       {user?.role !== 'CA' && (

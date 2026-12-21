@@ -170,17 +170,21 @@ export interface Party {
   name: string;
   primary_mobile: string;
   address?: string;
+  full_address?: string;
   city?: string;
   state?: string;
   pin_code?: string;
   gstin?: string;
   pan_number?: string;
-  is_tds_applicable: boolean;
+  is_tds_applicable?: boolean;
+  tds_applicable?: boolean;
   billing_configuration?: any;
   current_balance?: number;
   created_at: string;
   updated_at: string;
-  outstanding?: number; // Depending on API response
+  current_outstanding?: number;
+  current_credit?: number;
+  outstanding?: number;
   credit?: number;
 }
 

@@ -272,9 +272,36 @@ export const getPartyBills = async (id: string, limit = 10) => {
   return res.rows;
 };
 
-export const getPartyPayments = async (id: string, limit = 10) => {
-  const res = await query('SELECT * FROM payments WHERE party_id = $1 AND payment_type = \'INCOMING\' ORDER BY payment_date DESC, created_at DESC LIMIT $2', [id, limit]);
-  return res.rows;
+export const getPartyPayments = async (id: string, limit = 25) => {
+  const res = await query(
+    `SELECT
+       p.*,
+       COALESCE((
+         SELECT SUM(pa.allocation_amount)
+         FROM payment_allocations pa
+         WHERE pa.payment_id = p.id
+           AND pa.allocation_type = 'CREDIT_GENERATED'
+           AND pa.allocation_status = 'ACTIVE'
+       ), 0) AS credit_generated,
+       COALESCE((
+         SELECT SUM(pa.allocation_amount)
+         FROM payment_allocations pa
+         WHERE pa.payment_id = p.id
+           AND pa.allocation_type <> 'CREDIT_GENERATED'
+           AND pa.allocation_status = 'ACTIVE'
+       ), 0) AS allocated_amount
+     FROM payments p
+     WHERE p.party_id = $1 AND p.payment_type = 'INCOMING'
+     ORDER BY p.payment_date DESC, p.created_at DESC
+     LIMIT $2`,
+    [id, limit]
+  );
+  return res.rows.map((r: any) => ({
+    ...r,
+    amount: parseFloat(r.amount || '0'),
+    credit_generated: parseFloat(r.credit_generated || '0'),
+    allocated_amount: parseFloat(r.allocated_amount || '0'),
+  }));
 };
 
 export const updateParty = async (id: string, data: any, userId: string) => {

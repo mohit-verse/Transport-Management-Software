@@ -1,7 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import { DatePicker } from '../components/ui/DatePicker';
 import { useNavigate } from 'react-router-dom';
-import { useQuery, useMutation } from '@tanstack/react-query';
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { invalidateFinancialQueries } from '../utils/querySync';
 import { 
   ArrowLeft, 
   CheckCircle2, 
@@ -51,6 +52,7 @@ interface AllocationRow {
 
 export default function CreatePayment() {
   const navigate = useNavigate();
+  const queryClient = useQueryClient();
 
   // Core Payment States
   const [direction, setDirection] = useState<PaymentDirection>('INCOMING');
@@ -198,7 +200,12 @@ export default function CreatePayment() {
   // Mutation
   const createMutation = useMutation({
     mutationFn: (payload: any) => createPayment(payload),
-    onSuccess: (res) => {
+    onSuccess: async (res) => {
+      await invalidateFinancialQueries(queryClient, {
+        paymentId: res.data?.id,
+        partyId: res.data?.party_id || selectedPartyId || undefined,
+        vehicleOwnerId: res.data?.vehicle_owner_id || selectedOwnerId || undefined,
+      });
       navigate(`/payments/${res.data.id}`);
     },
     onError: (err: any) => {

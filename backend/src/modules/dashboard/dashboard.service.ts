@@ -1,5 +1,5 @@
 import { pool } from '../../db';
-import { getFinancialSummary } from '../reports/reports.service';
+import { getFinancialSummary, getCredits } from '../reports/reports.service';
 
 export const getDashboardData = async (user: any, query: any) => {
   const { fromDate, toDate } = query;
@@ -19,6 +19,13 @@ export const getDashboardData = async (user: any, query: any) => {
     financialSummary = await getFinancialSummary(query);
   } catch (e) {
     // Ignore if not implemented fully or if fails
+  }
+
+  let partyCredits = { creditGenerated: 0, creditUtilized: 0, remainingCredit: 0 };
+  try {
+    partyCredits = await getCredits({});
+  } catch (e) {
+    // Keep safe zero default if unavailable in partial mock environments
   }
 
   // Trip stats
@@ -77,7 +84,8 @@ export const getDashboardData = async (user: any, query: any) => {
     businessSnapshot: {
       totalTrips: parseInt(tripsCount.rows[0].count, 10) || 0,
       ownFleetTrips: parseInt(ownFleetTrips.rows[0].count, 10) || 0,
-      financialSummary
+      financialSummary,
+      partyCredits
     },
     needsAttention: {
       pendingPodTrips: parseInt(pendingTrips.rows[0].count, 10) || 0,

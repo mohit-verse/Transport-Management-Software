@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useParams, useNavigate, Link } from 'react-router-dom';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { invalidateFinancialQueries } from '../utils/querySync';
 import { 
   ArrowLeft, 
   Edit2, 
@@ -69,9 +70,12 @@ export default function PaymentDetail() {
   // Reverse mutation
   const reverseMutation = useMutation({
     mutationFn: (reason: string) => reversePayment(id!, reason),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['payment', id] });
-      queryClient.invalidateQueries({ queryKey: ['payments'] });
+    onSuccess: async () => {
+      await invalidateFinancialQueries(queryClient, {
+        paymentId: id,
+        partyId: payment?.party_id || undefined,
+        vehicleOwnerId: payment?.vehicle_owner_id || undefined,
+      });
       setShowReverseModal(false);
       setReversalReason('');
       setReverseError('');
@@ -84,9 +88,12 @@ export default function PaymentDetail() {
   // Reallocate mutation
   const reallocateMutation = useMutation({
     mutationFn: (payload: { allocations: any[]; reason?: string }) => reallocatePayment(id!, payload),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['payment', id] });
-      queryClient.invalidateQueries({ queryKey: ['payments'] });
+    onSuccess: async () => {
+      await invalidateFinancialQueries(queryClient, {
+        paymentId: id,
+        partyId: payment?.party_id || undefined,
+        vehicleOwnerId: payment?.vehicle_owner_id || undefined,
+      });
       setShowReallocateModal(false);
       setReallocateError('');
     },

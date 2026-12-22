@@ -1,0 +1,86 @@
+{
+  "componentCount": 3,
+  "screenCount": 4,
+  "components": [
+    {
+      "id": "650370562:13377",
+      "name": "Sidebar_Nav_Set",
+      "type": "COMPONENT_SET",
+      "width": 380,
+      "height": 976,
+      "variants": [
+        "State=Collapsed",
+        "State=Expanded"
+      ],
+      "instanceCount": 0,
+      "propCandidates": [
+        "color:State=Collapsed",
+        "color:State=Expanded"
+      ],
+      "usedOnScreens": []
+    },
+    {
+      "id": "650370562:13378",
+      "name": "State=Collapsed",
+      "type": "COMPONENT",
+      "width": 80,
+      "height": 976,
+      "variants": [],
+      "instanceCount": 0,
+      "propCandidates": [
+        "slot:C_Top",
+        "slot:C_Bottom"
+      ],
+      "usedOnScreens": []
+    },
+    {
+      "id": "650370562:13437",
+      "name": "State=Expanded",
+      "type": "COMPONENT",
+      "width": 260,
+      "height": 976,
+      "variants": [],
+      "instanceCount": 0,
+      "propCandidates": [
+        "slot:E_Top",
+        "slot:E_Bottom"
+      ],
+      "usedOnScreens": []
+    }
+  ],
+  "screens": [
+    {
+      "id": "650370562:12406",
+      "name": "Desktop_Main",
+      "width": 1440,
+      "height": 3000,
+      "componentRefs": [],
+      "topLevelSections": 0
+    },
+    {
+      "id": "650370562:13361",
+      "name": "Sidebar_Interaction_Specs",
+      "width": 814,
+      "height": 1195,
+      "componentRefs": [],
+      "topLevelSections": 0
+    },
+    {
+      "id": "650370562:13530",
+      "name": "Profile_Dropdown_Blur_Context",
+      "width": 1440,
+      "height": 1024,
+      "componentRefs": [],
+      "topLevelSections": 0
+    },
+    {
+      "id": "650370562:13571",
+      "name": "Desktop_Main_Hover_Expanded",
+      "width": 1440,
+      "height": 1024,
+      "componentRefs": [],
+      "topLevelSections": 0
+    }
+  ],
+  "sections": []
+}

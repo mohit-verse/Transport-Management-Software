@@ -1,0 +1,18 @@
+@theme {
+  --color-accent-start: #F8A888;
+  --color-accent-end: #E14F1F;
+  --color-accent-tint: #FDEEE8;
+  --color-black: #111111;
+  --color-black-soft: #1F1F1F;
+  --color-white: #FFFFFF;
+  --color-canvas: #F4F4F4;
+  --color-surface-muted: #F0F0F0;
+  --color-surface-subtle: #F7F7F7;
+  --color-border: #E4E4E4;
+  --color-border-strong: #CFCFCF;
+  --color-text-primary: #0A0A0A;
+  --color-text-secondary: #4A4A4A;
+  --color-text-muted: #595959;
+  --color-text-inverse: #FFFFFF;
+  --color-text-accent-dark: #B8390F;
+}

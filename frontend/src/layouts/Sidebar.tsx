@@ -86,6 +86,16 @@ export const Sidebar: React.FC<SidebarProps> = ({ isMobile, onClose }) => {
     }))
     .filter((group) => group.items.length > 0);
 
+  const handleDesktopNavClick = (e: React.MouseEvent<HTMLElement>) => {
+    if (isMobile) {
+      onClose?.();
+      return;
+    }
+    e.currentTarget.blur();
+    setFocused(false);
+    setHovered(false);
+  };
+
   const content = (
     <div className="flex h-full flex-1 flex-col overflow-hidden border-r border-gray-200 bg-white">
       <div className="flex flex-1 flex-col overflow-y-auto pt-4 pb-3 no-scrollbar">
@@ -137,11 +147,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ isMobile, onClose }) => {
                     to={item.href}
                     title={!expanded ? item.name : undefined}
                     aria-label={item.name}
-                    onClick={() => {
-                      if (isMobile && onClose) {
-                        onClose();
-                      }
-                    }}
+                    onClick={handleDesktopNavClick}
                     className={({ isActive }) =>
                       cn(
                         isActive
@@ -179,7 +185,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ isMobile, onClose }) => {
           <Link
             to="/settings/sync"
             title={!expanded ? 'Local DB Active' : undefined}
-            onClick={() => isMobile && onClose?.()}
+            onClick={handleDesktopNavClick}
             className={cn(
               'block rounded-lg border border-gray-200 bg-[#F9FAFB] hover:bg-gray-100 transition-colors',
               expanded ? 'p-2.5' : 'flex items-center justify-center p-2'
@@ -234,16 +240,43 @@ export const Sidebar: React.FC<SidebarProps> = ({ isMobile, onClose }) => {
   }
 
   // Collapsed spacer (w-16) keeps main content fixed with zero layout shift;
-  // actual rail overlays smoothly to w-64 on mouse hover or keyboard focus.
+  // actual rail overlays smoothly to w-64 on mouse hover or keyboard focus-visible.
   return (
     <div className="relative hidden md:flex md:w-16 md:flex-shrink-0">
       <aside
         onMouseEnter={() => setHovered(true)}
-        onMouseLeave={() => setHovered(false)}
-        onFocus={() => setFocused(true)}
+        onMouseLeave={() => {
+          setHovered(false);
+          const active = document.activeElement as HTMLElement | null;
+          let isKeyboardFocused = false;
+          try {
+            isKeyboardFocused = Boolean(active?.matches(':focus-visible'));
+          } catch {
+            isKeyboardFocused = false;
+          }
+          if (!isKeyboardFocused) {
+            setFocused(false);
+          }
+        }}
+        onFocus={(e) => {
+          try {
+            if ((e.target as HTMLElement).matches(':focus-visible')) {
+              setFocused(true);
+            }
+          } catch {
+            setFocused(true);
+          }
+        }}
         onBlur={(e) => {
           if (!e.currentTarget.contains(e.relatedTarget as Node | null)) {
             setFocused(false);
+          }
+        }}
+        onKeyDown={(e) => {
+          if (e.key === 'Escape') {
+            (document.activeElement as HTMLElement | null)?.blur?.();
+            setFocused(false);
+            setHovered(false);
           }
         }}
         className={cn(

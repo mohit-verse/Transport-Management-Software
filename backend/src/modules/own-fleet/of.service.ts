@@ -79,14 +79,14 @@ export const setMaintenance = async (id: string, isMaintenance: boolean, userId:
 };
 
 export const setSold = async (id: string, soldData: any, userId: string) => {
-  const res = await query(`UPDATE own_fleet_vehicles SET manual_state = 'SOLD_REMOVED', maintenance_notes = $2, updated_at = NOW() WHERE id = $1 RETURNING *`, [id, soldData.reason || null]);
+  const res = await query(`UPDATE own_fleet_vehicles SET manual_state = 'SOLD_REMOVED', maintenance_notes = $2, updated_at = NOW() WHERE id = $1 RETURNING *`, [id, soldData?.reason || null]);
   await createAudit({ entityType: 'OWN_FLEET_VEHICLE', entityId: id, action: 'SOLD_REMOVED', newState: res.rows[0], userId });
   return res.rows[0];
 };
 
 export const getVehicleTrips = async (id: string) => {
   const res = await query(`
-    SELECT * FROM trips WHERE own_fleet_vehicle_id = $1 ORDER BY created_at DESC
+    SELECT * FROM trips WHERE own_fleet_vehicle_id = $1 ORDER BY trip_date DESC, created_at DESC
   `, [id]);
   return res.rows;
 };
@@ -97,22 +97,46 @@ export const getVehicleExpenses = async (id: string) => {
     FROM own_fleet_expense_details e
     JOIN trips t ON t.id = e.trip_id
     WHERE t.own_fleet_vehicle_id = $1
-    ORDER BY e.created_at DESC
+    ORDER BY e.expense_date DESC, e.created_at DESC
   `;
   const paymentsQuery = `
-    SELECT pa.*, p.payment_date, p.payment_mode, p.amount as total_payment_amount, t.trip_number
+    SELECT
+      pa.id,
+      pa.payment_id,
+      p.payment_id AS payment_code,
+      pa.own_fleet_expense_detail_id,
+      pa.allocation_type,
+      pa.allocation_amount,
+      pa.allocation_status,
+      p.payment_date,
+      p.payment_mode,
+      p.payment_status,
+      p.amount AS total_payment_amount,
+      e.expense_category,
+      e.charge_name,
+      e.remark,
+      t.id AS trip_id,
+      t.trip_number
     FROM payment_allocations pa
     JOIN payments p ON p.id = pa.payment_id
-    JOIN trips t ON t.id = pa.trip_id
-    WHERE t.own_fleet_vehicle_id = $1 AND pa.category = 'OWN_FLEET_EXPENSE'
-    ORDER BY p.payment_date DESC
+    JOIN own_fleet_expense_details e ON e.id = pa.own_fleet_expense_detail_id
+    JOIN trips t ON t.id = e.trip_id
+    WHERE t.own_fleet_vehicle_id = $1
+      AND pa.allocation_type = 'OWN_FLEET_EXPENSE'
+      AND p.category = 'OWN_FLEET_EXPENSE'
+      AND pa.allocation_status = 'ACTIVE'
+      AND p.payment_status = 'ACTIVE'
+    ORDER BY p.payment_date DESC, pa.created_at DESC
   `;
-  
-  const expensesRes = await query(expensesQuery, [id]);
-  const paymentsRes = await query(paymentsQuery, [id]);
-  
+
+  const [expensesRes, paymentsRes] = await Promise.all([
+    query(expensesQuery, [id]),
+    query(paymentsQuery, [id]),
+  ]);
+
   return {
     expenses: expensesRes.rows,
-    paymentAllocations: paymentsRes.rows
+    paymentAllocations: paymentsRes.rows,
   };
 };
+

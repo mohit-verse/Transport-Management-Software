@@ -23,12 +23,15 @@ export const update = async (req: Request, res: Response, next: NextFunction) =>
 };
 
 export const maintenance = async (req: Request, res: Response, next: NextFunction) => {
-  try { res.json({ success: true, data: await service.setMaintenance((req.params.id as string), req.body.is_maintenance, req.user!.id) }); } 
-  catch (error) { next(error); }
+  try {
+    const isMaintenance = typeof req.body?.is_maintenance === 'boolean' ? req.body.is_maintenance : true;
+    const notes = typeof req.body?.notes === 'string' ? req.body.notes : undefined;
+    res.json({ success: true, data: await service.setMaintenance((req.params.id as string), isMaintenance, req.user!.id, notes) });
+  } catch (error) { next(error); }
 };
 
 export const sold = async (req: Request, res: Response, next: NextFunction) => {
-  try { res.json({ success: true, data: await service.setSold((req.params.id as string), req.body, req.user!.id) }); } 
+  try { res.json({ success: true, data: await service.setSold((req.params.id as string), req.body || {}, req.user!.id) }); }
   catch (error) { next(error); }
 };
 

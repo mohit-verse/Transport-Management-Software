@@ -236,10 +236,13 @@ export const updatePartyBillingConfig = async (id: string, billing_configuration
 export interface OwnFleetVehicle {
   id: string;
   vehicle_number: string;
-  vehicle_type: string;
-  capacity_tonnage: number;
-  purchase_date: string;
-  status: 'AVAILABLE' | 'IN_TRIP' | 'MAINTENANCE' | 'SOLD';
+  vehicle_type?: string | null;
+  capacity_tonnage?: number | null;
+  purchase_date?: string | null;
+  manual_state?: 'UNDER_MAINTENANCE' | 'SOLD_REMOVED' | null;
+  maintenance_notes?: string | null;
+  is_active?: boolean;
+  status: 'AVAILABLE' | 'IN_TRIP' | 'UNDER_MAINTENANCE' | 'SOLD_REMOVED';
   created_at: string;
   updated_at: string;
 }
@@ -264,13 +267,55 @@ export const updateOwnFleetVehicle = async (id: string, data: Partial<OwnFleetVe
   return response.data;
 };
 
-export const setOwnFleetMaintenance = async (id: string): Promise<{ success: boolean; data: OwnFleetVehicle }> => {
-  const response = await api.post(`/api/own-fleet/${id}/maintenance`);
+export interface OwnFleetExpenseDetail {
+  id: string;
+  trip_id: string;
+  trip_number?: string;
+  expense_category: string;
+  expense_date: string;
+  amount: string | number;
+  charge_name?: string | null;
+  remark?: string | null;
+  created_at: string;
+}
+
+export interface OwnFleetPaymentAllocation {
+  id: string;
+  payment_id: string;
+  payment_code?: string;
+  own_fleet_expense_detail_id: string;
+  allocation_type: string;
+  allocation_amount: string | number;
+  allocation_status: string;
+  payment_date: string;
+  payment_mode: string;
+  payment_status: string;
+  total_payment_amount: string | number;
+  expense_category?: string;
+  charge_name?: string | null;
+  remark?: string | null;
+  trip_id?: string;
+  trip_number?: string;
+}
+
+export interface OwnFleetExpensesResponse {
+  expenses: OwnFleetExpenseDetail[];
+  paymentAllocations: OwnFleetPaymentAllocation[];
+}
+
+export const setOwnFleetMaintenance = async (
+  id: string,
+  payload: { is_maintenance?: boolean; notes?: string } = { is_maintenance: true }
+): Promise<{ success: boolean; data: OwnFleetVehicle }> => {
+  const response = await api.post(`/api/own-fleet/${id}/maintenance`, payload);
   return response.data;
 };
 
-export const setOwnFleetSold = async (id: string): Promise<{ success: boolean; data: OwnFleetVehicle }> => {
-  const response = await api.post(`/api/own-fleet/${id}/sold`);
+export const setOwnFleetSold = async (
+  id: string,
+  payload: { reason?: string } = {}
+): Promise<{ success: boolean; data: OwnFleetVehicle }> => {
+  const response = await api.post(`/api/own-fleet/${id}/sold`, payload);
   return response.data;
 };
 
@@ -279,7 +324,7 @@ export const getOwnFleetTrips = async (id: string): Promise<{ success: boolean; 
   return response.data;
 };
 
-export const getOwnFleetExpenses = async (id: string): Promise<{ success: boolean; data: any[] }> => {
+export const getOwnFleetExpenses = async (id: string): Promise<{ success: boolean; data: OwnFleetExpensesResponse }> => {
   const response = await api.get(`/api/own-fleet/${id}/expenses`);
   return response.data;
 };

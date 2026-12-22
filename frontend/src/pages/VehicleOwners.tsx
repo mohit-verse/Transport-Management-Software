@@ -67,52 +67,92 @@ export default function VehicleOwners() {
                   <td colSpan={7} className="px-6 py-10 text-center text-[#6B7280]">No vehicle owners found</td>
                 </tr>
               ) : (
-                owners.map((owner: any) => (
-                  <tr
-                    key={owner.id}
-                    onClick={() =>
-                      navigate(`/vehicle-owners/${owner.id}`, {
-                        state: buildFromState(location.pathname, location.search, 'Vehicle Owners'),
-                      })
-                    }
-                    className="cursor-pointer transition-colors hover:bg-[#EFF6FF]/60"
-                  >
-                    <td className="whitespace-nowrap px-6 py-4 font-medium text-[#111827]">{owner.name}</td>
-                    <td className="whitespace-nowrap px-6 py-4 font-mono text-xs text-[#6B7280]">{owner.mobile_number}</td>
-                    <td className="px-6 py-4 font-mono text-xs text-[#374151]">
-                      {Array.isArray(owner.vehicles)
-                        ? owner.vehicles.map((v: any) => v.vehicle_number || v).join(', ')
-                        : owner.vehicles || '—'}
-                    </td>
-                    <td className="whitespace-nowrap px-6 py-4 text-right">
-                      {owner.outstanding !== undefined ? <AmountDisplay amount={owner.outstanding} /> : '—'}
-                    </td>
-                    <td className="whitespace-nowrap px-6 py-4 text-right">
-                      {owner.total_payable !== undefined ? <AmountDisplay amount={owner.total_payable} /> : '—'}
-                    </td>
-                    <td className="whitespace-nowrap px-6 py-4 text-right">
-                      {owner.amount_paid !== undefined ? <AmountDisplay amount={owner.amount_paid} /> : '—'}
-                    </td>
-                    <td className="whitespace-nowrap px-6 py-4 text-right">
-                      {user?.role !== 'CA' && (
-                        <button
-                          type="button"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            navigate(`/vehicle-owners/${owner.id}/edit`, {
-                              state: buildFromState(location.pathname, location.search, 'Vehicle Owners'),
-                            });
-                          }}
-                          title="Edit"
-                          aria-label={`Edit ${owner.name}`}
-                          className="inline-flex rounded-lg p-1.5 text-[#6B7280] transition-colors hover:bg-[#DBEAFE] hover:text-[#2563EB]"
-                        >
-                          <Pencil className="h-4 w-4" />
-                        </button>
-                      )}
-                    </td>
-                  </tr>
-                ))
+                owners.map((owner: any) => {
+                  const vehicleList: string[] = Array.isArray(owner.owned_vehicle_numbers) && owner.owned_vehicle_numbers.length > 0
+                    ? owner.owned_vehicle_numbers
+                    : Array.isArray(owner.vehicles)
+                    ? owner.vehicles.map((v: any) => (typeof v === 'string' ? v : v.vehicle_number)).filter(Boolean)
+                    : [];
+                  const totalPayable = Number(owner.total_payable ?? 0);
+                  const amountPaid = Number(owner.amount_paid ?? 0);
+                  const outstanding = Number(owner.outstanding ?? (totalPayable - amountPaid));
+
+                  return (
+                    <tr
+                      key={owner.id}
+                      tabIndex={0}
+                      onClick={() =>
+                        navigate(`/vehicle-owners/${owner.id}`, {
+                          state: buildFromState(location.pathname, location.search, 'Vehicle Owners'),
+                        })
+                      }
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter' || e.key === ' ') {
+                          e.preventDefault();
+                          navigate(`/vehicle-owners/${owner.id}`, {
+                            state: buildFromState(location.pathname, location.search, 'Vehicle Owners'),
+                          });
+                        }
+                      }}
+                      className="cursor-pointer transition-colors hover:bg-[#EFF6FF]/60 focus-visible:bg-[#EFF6FF]/80"
+                    >
+                      <td className="whitespace-nowrap px-6 py-4 font-medium text-[#111827]">{owner.name}</td>
+                      <td className="whitespace-nowrap px-6 py-4 font-mono text-xs text-[#6B7280]">{owner.mobile_number}</td>
+                      <td className="px-6 py-4">
+                        {vehicleList.length > 0 ? (
+                          <div className="flex flex-wrap items-center gap-1.5">
+                            <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-[#EFF6FF] px-1.5 text-[10px] font-bold text-[#1E40AF]">
+                              {vehicleList.length}
+                            </span>
+                            {vehicleList.slice(0, 3).map((num) => (
+                              <span key={num} className="rounded bg-[#F1F5F9] px-1.5 py-0.5 font-mono text-[11px] font-medium text-[#334155]">
+                                {num}
+                              </span>
+                            ))}
+                            {vehicleList.length > 3 && (
+                              <span className="text-[11px] text-[#6B7280]">+{vehicleList.length - 3} more</span>
+                            )}
+                          </div>
+                        ) : (
+                          <span className="text-xs text-[#94A3B8]">No vehicles</span>
+                        )}
+                      </td>
+                      <td className="whitespace-nowrap px-6 py-4 text-right">
+                        <AmountDisplay
+                          amount={outstanding}
+                          className={outstanding > 0 ? 'font-semibold text-[#DC2626]' : 'text-[#6B7280]'}
+                        />
+                      </td>
+                      <td className="whitespace-nowrap px-6 py-4 text-right">
+                        <AmountDisplay amount={totalPayable} className="font-medium text-[#111827]" />
+                      </td>
+                      <td className="whitespace-nowrap px-6 py-4 text-right">
+                        <AmountDisplay
+                          amount={amountPaid}
+                          className={amountPaid > 0 ? 'font-medium text-[#166534]' : 'text-[#6B7280]'}
+                        />
+                      </td>
+                      <td className="whitespace-nowrap px-6 py-4 text-right">
+                        {user?.role !== 'CA' && (
+                          <button
+                            type="button"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              navigate(`/vehicle-owners/${owner.id}/edit`, {
+                                state: buildFromState(location.pathname, location.search, 'Vehicle Owners'),
+                              });
+                            }}
+                            title="Edit"
+                            aria-label={`Edit ${owner.name}`}
+                            className="inline-flex rounded-lg p-1.5 text-[#6B7280] transition-colors hover:bg-[#DBEAFE] hover:text-[#2563EB]"
+                          >
+                            <Pencil className="h-4 w-4" />
+                          </button>
+                        )}
+                      </td>
+                    </tr>
+                  );
+                })
               )}
             </tbody>
           </table>

@@ -30,16 +30,73 @@ export const createOwner = async (data: any, userId: string, client?: PoolClient
 
 export const getOwners = async () => {
   const sql = `
-    SELECT 
+    WITH owner_vehicles AS (
+      SELECT
+        mv.vehicle_owner_id,
+        COALESCE(
+          JSON_AGG(
+            JSON_BUILD_OBJECT(
+              'id', mv.id,
+              'vehicle_number', mv.vehicle_number,
+              'vehicle_type', mv.vehicle_type
+            ) ORDER BY mv.vehicle_number ASC
+          ) FILTER (WHERE mv.is_active = true),
+          '[]'::json
+        ) AS vehicles,
+        COALESCE(
+          ARRAY_AGG(mv.vehicle_number ORDER BY mv.vehicle_number ASC)
+            FILTER (WHERE mv.is_active = true AND mv.vehicle_number IS NOT NULL),
+          '{}'
+        ) AS owned_vehicle_numbers,
+        COUNT(*) FILTER (WHERE mv.is_active = true)::int AS owned_vehicle_count
+      FROM market_vehicles mv
+      GROUP BY mv.vehicle_owner_id
+    ),
+    owner_payable AS (
+      SELECT
+        t.vehicle_owner_id,
+        COALESCE(SUM(tvof.payable_amount), 0) AS total_payable
+      FROM trip_vehicle_owner_financials tvof
+      JOIN trips t ON t.id = tvof.trip_id
+      WHERE t.vehicle_owner_id IS NOT NULL
+        AND t.status <> 'CANCELLED'
+      GROUP BY t.vehicle_owner_id
+    ),
+    owner_paid AS (
+      SELECT
+        COALESCE(pa.vehicle_owner_id, t.vehicle_owner_id) AS vehicle_owner_id,
+        COALESCE(SUM(pa.allocation_amount), 0) AS amount_paid
+      FROM payment_allocations pa
+      JOIN payments p ON p.id = pa.payment_id
+      LEFT JOIN trips t ON t.id = pa.trip_id AND pa.allocation_type = 'TRIP'
+      WHERE pa.allocation_status = 'ACTIVE'
+        AND p.payment_status = 'ACTIVE'
+        AND p.payment_type = 'OUTGOING'
+        AND COALESCE(pa.vehicle_owner_id, t.vehicle_owner_id) IS NOT NULL
+      GROUP BY COALESCE(pa.vehicle_owner_id, t.vehicle_owner_id)
+    )
+    SELECT
       vo.*,
-      COALESCE(ARRAY_AGG(mv.vehicle_number) FILTER (WHERE mv.is_active = true AND mv.vehicle_number IS NOT NULL), '{}') AS owned_vehicle_numbers
+      COALESCE(ov.vehicles, '[]'::json) AS vehicles,
+      COALESCE(ov.owned_vehicle_numbers, '{}') AS owned_vehicle_numbers,
+      COALESCE(ov.owned_vehicle_count, 0) AS owned_vehicle_count,
+      COALESCE(op.total_payable, 0) AS total_payable,
+      COALESCE(opd.amount_paid, 0) AS amount_paid,
+      (COALESCE(op.total_payable, 0) - COALESCE(opd.amount_paid, 0)) AS outstanding
     FROM vehicle_owners vo
-    LEFT JOIN market_vehicles mv ON mv.vehicle_owner_id = vo.id
-    GROUP BY vo.id
+    LEFT JOIN owner_vehicles ov ON ov.vehicle_owner_id = vo.id
+    LEFT JOIN owner_payable op ON op.vehicle_owner_id = vo.id
+    LEFT JOIN owner_paid opd ON opd.vehicle_owner_id = vo.id
     ORDER BY vo.created_at DESC
   `;
   const res = await query(sql);
-  return res.rows;
+  return res.rows.map((r: any) => ({
+    ...r,
+    total_payable: parseFloat(r.total_payable || '0'),
+    amount_paid: parseFloat(r.amount_paid || '0'),
+    outstanding: parseFloat(r.outstanding || '0'),
+    owned_vehicle_count: Number(r.owned_vehicle_count || 0),
+  }));
 };
 
 export const getOwnerById = async (id: string) => {

@@ -1,11 +1,14 @@
-import { useState } from 'react';
-import { useQuery } from '@tanstack/react-query';
+import { useMemo, useState } from 'react';
+import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { Link, useNavigate } from 'react-router-dom';
 import { Plus, Search, Eye, Filter, RotateCcw, Receipt } from 'lucide-react';
 import { PageContainer } from '../components/PageContainer';
 import { Button } from '../components/Button';
 import { AmountDisplay } from '../components/AmountDisplay';
 import { StatusBadge } from '../components/StatusBadge';
+import { TableSkeleton } from '../components/ui/Skeleton';
+import { Breadcrumb } from '../components/ui/Breadcrumb';
+import { useDebounce } from '../hooks/useDebounce';
 import { useAuthStore } from '../store/authStore';
 import { 
   getBills, 
@@ -14,6 +17,9 @@ import {
   type BillListParams 
 } from '../services/api';
 
+const toArray = <T,>(val: any): T[] =>
+  Array.isArray(val) ? val : Array.isArray(val?.data) ? val.data : [];
+
 export default function Bills() {
   const navigate = useNavigate();
   const { user } = useAuthStore();
@@ -21,6 +27,7 @@ export default function Bills() {
 
   // Filters state
   const [search, setSearch] = useState('');
+  const debouncedSearch = useDebounce(search, 300);
   const [partyId, setPartyId] = useState('');
   const [financialYearId, setFinancialYearId] = useState('');
   const [billStatus, setBillStatus] = useState<'' | 'GENERATED' | 'SUBMITTED' | 'PAID' | 'CANCELLED'>('');
@@ -31,8 +38,8 @@ export default function Bills() {
   const limit = 20;
 
   // Query parameters for bills
-  const queryParams: BillListParams = {
-    search: search.trim() || undefined,
+  const queryParams: BillListParams = useMemo(() => ({
+    search: debouncedSearch.trim() || undefined,
     party_id: partyId || undefined,
     financial_year_id: financialYearId || undefined,
     bill_status: billStatus || undefined,
@@ -43,23 +50,26 @@ export default function Bills() {
     limit,
     sort_by: 'created_at',
     sort_order: 'DESC'
-  };
+  }), [debouncedSearch, partyId, financialYearId, billStatus, billingMode, fromDate, toDate, page]);
 
   const { data, isLoading, isError, error, refetch } = useQuery({
     queryKey: ['bills', queryParams],
     queryFn: () => getBills(queryParams),
+    placeholderData: keepPreviousData,
   });
 
   // Query for parties dropdown
   const { data: partiesData } = useQuery({
     queryKey: ['parties'],
     queryFn: () => getParties(),
+    staleTime: 2 * 60_000,
   });
 
   // Query for financial years dropdown
   const { data: fyData } = useQuery({
     queryKey: ['financial-years'],
     queryFn: () => getFinancialYears(),
+    staleTime: 5 * 60_000,
   });
 
   const handleResetFilters = () => {
@@ -82,13 +92,14 @@ export default function Bills() {
     </Link>
   ) : null;
 
-  const bills = data?.data || [];
+  const bills = toArray<any>(data);
   const pagination = data?.pagination || { page: 1, limit: 20, total: 0, totalPages: 1 };
-  const parties = partiesData?.data || [];
-  const financialYears = fyData?.data || [];
+  const parties = toArray<any>(partiesData);
+  const financialYears = toArray<any>(fyData);
 
   return (
     <PageContainer title="Bills" actions={actions}>
+      <Breadcrumb items={[{ label: 'Dashboard', to: '/dashboard' }, { label: 'Bills' }]} />
       <div className="space-y-6">
         {/* Filters Card */}
         <div className="bg-white p-5 rounded-lg border border-gray-200 shadow-sm space-y-4">
@@ -216,10 +227,7 @@ export default function Bills() {
 
         {/* Content Section */}
         {isLoading ? (
-          <div className="bg-white p-12 text-center border border-gray-200 rounded-lg shadow-sm" role="status">
-            <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600 mx-auto mb-4" />
-            <p className="text-gray-500 text-sm">Loading bills...</p>
-          </div>
+          <TableSkeleton rows={6} cols={9} />
         ) : isError ? (
           <div className="bg-red-50 p-6 rounded-lg border border-red-200 text-center">
             <p className="text-red-700 text-sm font-medium">Failed to load bills</p>

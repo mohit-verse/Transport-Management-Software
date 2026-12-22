@@ -69,11 +69,13 @@ const TripDetails = () => {
     trip_id,
     trip_type,
     vehicle_relationship,
+    vehicle_type,
     trip_date,
     trip_status,
     status,
     origin,
     destination,
+    driver_name,
     driver_mobile_number,
     driver_mobile,
     lr_number,
@@ -96,7 +98,7 @@ const TripDetails = () => {
   const displayTripNo = trip_number || trip_id || id;
   const displayStatus = trip_status || status;
   const displayDriverMobile = driver_mobile_number || driver_mobile;
-  const backState = { from: `/trips/${id}`, fromLabel: displayTripNo };
+  const backState = { from: { pathname: `/trips/${id}`, label: String(displayTripNo) } };
 
   const partyFin = financials?.party;
   const ownerFin = financials?.vehicle_owner;
@@ -132,7 +134,7 @@ const TripDetails = () => {
               <div>
                 <span className="text-sm text-gray-500">Type / Vehicle</span>
                 <p className="font-medium">
-                  {[trip_type, vehicle_relationship === 'OWN_FLEET' ? 'Own Fleet' : vehicle_relationship === 'MARKET' ? 'Market Vehicle' : null]
+                  {[trip_type, vehicle_relationship === 'OWN_FLEET' ? 'Own Fleet' : vehicle_relationship === 'MARKET' ? 'Market Vehicle' : null, vehicle_type]
                     .filter(Boolean)
                     .join(' • ') || 'N/A'}
                 </p>
@@ -174,13 +176,18 @@ const TripDetails = () => {
           <CardHeader>Party</CardHeader>
           <CardContent>
             {party ? (
-              <button
-                type="button"
-                onClick={() => navigate(`/parties/${party.id}`, { state: backState })}
-                className="text-left font-medium text-[#2563EB] hover:underline"
-              >
-                {party.name}
-              </button>
+              <div className="space-y-1">
+                <button
+                  type="button"
+                  onClick={() => navigate(`/parties/${party.id}`, { state: backState })}
+                  className="text-left font-medium text-[#2563EB] hover:underline"
+                >
+                  {party.name}
+                </button>
+                {party.primary_mobile && (
+                  <p className="font-mono text-xs text-gray-500">{party.primary_mobile}</p>
+                )}
+              </div>
             ) : (
               <p className="text-gray-500">No party linked.</p>
             )}
@@ -225,6 +232,12 @@ const TripDetails = () => {
                 >
                   {own_fleet_vehicle.vehicle_number}
                 </button>
+              </div>
+            )}
+            {driver_name && (
+              <div className="mb-2">
+                <span className="text-sm text-gray-500 block">Driver Name</span>
+                <p className="font-medium">{driver_name}</p>
               </div>
             )}
             {displayDriverMobile && (

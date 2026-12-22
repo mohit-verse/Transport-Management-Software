@@ -41,6 +41,15 @@
   a[href] {
     cursor: pointer;
   }
+  :focus-visible {
+    outline: 2px solid #2563EB;
+    outline-offset: 2px;
+  }
+  input:focus-visible,
+  textarea:focus-visible,
+  select:focus-visible {
+    outline: none;
+  }
 
   /* Global scrollbar styling (Firefox only — avoids overriding ::-webkit-scrollbar in Chrome/Edge/WebView2 121+) */
   @supports not selector(::-webkit-scrollbar) {
@@ -99,7 +108,7 @@
 @keyframes srl-page-enter {
   from {
     opacity: 0;
-    transform: translateY(6px);
+    transform: translateY(4px);
   }
   to {
     opacity: 1;
@@ -119,7 +128,7 @@
 @keyframes srl-modal-pop {
   from {
     opacity: 0;
-    transform: translateY(10px) scale(0.97);
+    transform: translateY(8px) scale(0.98);
   }
   to {
     opacity: 1;
@@ -148,21 +157,19 @@
 }
 
 .animate-page-enter {
-  animation: srl-page-enter 0.2s cubic-bezier(0.22, 1, 0.36, 1) both;
-  will-change: transform, opacity;
+  animation: srl-page-enter 0.14s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 .animate-fade-in {
-  animation: srl-fade-in 0.16s ease-out both;
+  animation: srl-fade-in 0.14s ease-out both;
 }
 
 .animate-modal-pop {
-  animation: srl-modal-pop 0.2s cubic-bezier(0.22, 1, 0.36, 1) both;
-  will-change: transform, opacity;
+  animation: srl-modal-pop 0.18s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 .animate-dropdown-in {
-  animation: srl-dropdown-in 0.14s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: srl-dropdown-in 0.12s cubic-bezier(0.22, 1, 0.36, 1) both;
   transform-origin: top center;
 }
 
@@ -176,5 +183,5 @@
   background-color: rgba(15, 23, 42, 0.38);
   backdrop-filter: blur(6px);
   -webkit-backdrop-filter: blur(6px);
-  animation: srl-fade-in 0.16s ease-out both;
+  animation: srl-fade-in 0.14s ease-out both;
 }

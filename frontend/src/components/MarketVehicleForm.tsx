@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { getVehicleOwners } from '../services/api';
 import { CustomSelect } from './ui/CustomSelect';
+import { getVehicleTypeOptions } from '../utils/vehicleTypes';
 
 interface MarketVehicleFormProps {
   initialData?: any;
@@ -16,7 +17,7 @@ export const MarketVehicleForm: React.FC<MarketVehicleFormProps> = ({ initialDat
   const [vehicleOwnerId, setVehicleOwnerId] = useState(initialData?.vehicle_owner_id || '');
 
   const { data: ownersData, isLoading: ownersLoading, isError: ownersError } = useQuery({
-    queryKey: ['vehicle-owners'],
+    queryKey: ['vehicleOwners'],
     queryFn: getVehicleOwners,
   });
 
@@ -24,7 +25,7 @@ export const MarketVehicleForm: React.FC<MarketVehicleFormProps> = ({ initialDat
     e.preventDefault();
     await onSubmit({
       vehicle_number: vehicleNumber,
-      vehicle_type: vehicleType,
+      vehicle_type: vehicleType || undefined,
       vehicle_owner_id: vehicleOwnerId,
     });
   };
@@ -44,13 +45,14 @@ export const MarketVehicleForm: React.FC<MarketVehicleFormProps> = ({ initialDat
       </div>
 
       <div>
-        <label htmlFor="vehicleType" className="block text-sm font-medium text-gray-700">Vehicle Type</label>
-        <input
+        <CustomSelect
           id="vehicleType"
-          type="text"
+          label="Vehicle Type (Optional)"
+          searchable
+          placeholder="Select vehicle type / size..."
           value={vehicleType}
-          onChange={(e) => setVehicleType(e.target.value)}
-          className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 p-2 border"
+          onChange={setVehicleType}
+          options={getVehicleTypeOptions(vehicleType)}
         />
       </div>
 
@@ -68,7 +70,7 @@ export const MarketVehicleForm: React.FC<MarketVehicleFormProps> = ({ initialDat
             placeholder="Select an owner"
             value={vehicleOwnerId}
             onChange={setVehicleOwnerId}
-            options={(ownersData?.data || []).map((owner) => ({
+            options={(Array.isArray(ownersData) ? ownersData : Array.isArray(ownersData?.data) ? ownersData.data : []).map((owner: any) => ({
               value: owner.id,
               label: owner.name,
               sublabel: owner.mobile_number,

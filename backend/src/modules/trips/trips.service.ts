@@ -128,11 +128,11 @@ export const createTrip = async (data: any, userId: string) => {
     const tSql = `
       INSERT INTO trips (
         trip_number, trip_type, vehicle_relationship, party_id, vehicle_owner_id,
-        market_vehicle_id, own_fleet_vehicle_id, driver_mobile_number, trip_date,
+        market_vehicle_id, own_fleet_vehicle_id, vehicle_type, driver_name, driver_mobile_number, trip_date,
         loading_date, unloading_date, lr_number, invoice_number,
         status, origin, destination, created_by
       )
-      VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17) RETURNING *
+      VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19) RETURNING *
     `;
     const tParams = [
       tripNumber,
@@ -142,6 +142,8 @@ export const createTrip = async (data: any, userId: string) => {
       data.vehicle_relationship === 'MARKET' ? data.vehicle_owner_id : null,
       data.vehicle_relationship === 'MARKET' ? data.market_vehicle_id : null,
       data.vehicle_relationship === 'OWN_FLEET' ? data.own_fleet_vehicle_id : null,
+      normalizeOptional(data.vehicle_type) ?? null,
+      normalizeOptional(data.driver_name) ?? null,
       normalizeOptional(data.driver_mobile_number) ?? normalizeOptional(data.driver_mobile) ?? null,
       data.trip_date,
       loadingDate,
@@ -203,10 +205,16 @@ export const getTripById = async (id: string) => {
     SELECT t.*, 
       p.name as party_name,
       p.party_type as party_type,
+      p.primary_mobile as party_mobile,
+      p.city as party_city,
+      p.state as party_state,
+      p.gstin as party_gstin,
       mv.vehicle_number as market_vehicle_number,
+      mv.vehicle_type as market_vehicle_type,
       vo.name as vehicle_owner_name,
       vo.mobile_number as vehicle_owner_mobile,
-      ofv.vehicle_number as own_fleet_vehicle_number
+      ofv.vehicle_number as own_fleet_vehicle_number,
+      ofv.vehicle_type as own_fleet_vehicle_type
     FROM trips t
     LEFT JOIN parties p ON t.party_id = p.id
     LEFT JOIN market_vehicles mv ON t.market_vehicle_id = mv.id
@@ -255,6 +263,8 @@ export const getTripById = async (id: string) => {
 
   const partyFin = partyFinancialsRes.rows[0] || null;
   const ownerFin = ownerFinancialsRes.rows[0] || null;
+  const effectiveVehicleType =
+    trip.vehicle_type || trip.market_vehicle_type || trip.own_fleet_vehicle_type || null;
 
   return {
     ...trip,
@@ -262,12 +272,29 @@ export const getTripById = async (id: string) => {
     trip_status: trip.status,
     driver_mobile: trip.driver_mobile_number,
     vehicle_number: trip.market_vehicle_number || trip.own_fleet_vehicle_number || null,
+    vehicle_type: effectiveVehicleType,
     route_from: trip.origin,
     route_to: trip.destination,
-    party: trip.party_id ? { id: trip.party_id, name: trip.party_name, party_type: trip.party_type } : null,
-    market_vehicle: trip.market_vehicle_id ? { id: trip.market_vehicle_id, vehicle_number: trip.market_vehicle_number } : null,
-    vehicle_owner: trip.vehicle_owner_id ? { id: trip.vehicle_owner_id, owner_name: trip.vehicle_owner_name, name: trip.vehicle_owner_name, mobile_number: trip.vehicle_owner_mobile } : null,
-    own_fleet_vehicle: trip.own_fleet_vehicle_id ? { id: trip.own_fleet_vehicle_id, vehicle_number: trip.own_fleet_vehicle_number } : null,
+    party: trip.party_id
+      ? {
+          id: trip.party_id,
+          name: trip.party_name,
+          party_type: trip.party_type,
+          primary_mobile: trip.party_mobile,
+          city: trip.party_city,
+          state: trip.party_state,
+          gstin: trip.party_gstin,
+        }
+      : null,
+    market_vehicle: trip.market_vehicle_id
+      ? { id: trip.market_vehicle_id, vehicle_number: trip.market_vehicle_number, vehicle_type: trip.market_vehicle_type }
+      : null,
+    vehicle_owner: trip.vehicle_owner_id
+      ? { id: trip.vehicle_owner_id, owner_name: trip.vehicle_owner_name, name: trip.vehicle_owner_name, mobile_number: trip.vehicle_owner_mobile }
+      : null,
+    own_fleet_vehicle: trip.own_fleet_vehicle_id
+      ? { id: trip.own_fleet_vehicle_id, vehicle_number: trip.own_fleet_vehicle_number, vehicle_type: trip.own_fleet_vehicle_type }
+      : null,
     destinations: destinationsRes.rows.map((d: any) => {
       const destCharges = unloadingChargesRes.rows.filter((uc: any) => uc.trip_destination_id === d.id);
       const partyCharge = destCharges.find((uc: any) => uc.side === 'PARTY')?.amount ?? null;
@@ -311,6 +338,7 @@ export const getTrips = async (filters: { search?: any; status?: any } = {}) => 
       t.trip_number ILIKE $${idx}
       OR COALESCE(t.origin, '') ILIKE $${idx}
       OR COALESCE(t.destination, '') ILIKE $${idx}
+      OR COALESCE(t.driver_name, '') ILIKE $${idx}
       OR COALESCE(t.driver_mobile_number, '') ILIKE $${idx}
       OR COALESCE(t.lr_number, '') ILIKE $${idx}
       OR COALESCE(t.invoice_number, '') ILIKE $${idx}
@@ -325,12 +353,16 @@ export const getTrips = async (filters: { search?: any; status?: any } = {}) => 
   const res = await query(
     `SELECT t.*,
        p.name AS party_name,
+       p.primary_mobile AS party_mobile,
        vo.name AS vehicle_owner_name,
+       vo.mobile_number AS vehicle_owner_mobile,
        COALESCE(mv.vehicle_number, ofv.vehicle_number) AS vehicle_number,
+       COALESCE(t.vehicle_type, mv.vehicle_type, ofv.vehicle_type) AS vehicle_type,
        t.driver_mobile_number AS driver_mobile,
        t.origin AS route_from,
        t.destination AS route_to,
        t.status AS trip_status,
+       pf.freight_amount,
        pf.receivable_amount,
        vf.payable_amount
      FROM trips t
@@ -430,7 +462,7 @@ export const updateCoreTrip = async (id: string, data: any, userId: string) => {
     const updates: string[] = [];
     const values: any[] = [];
     const allowedFields = [
-      'driver_mobile_number', 'lr_number', 'invoice_number', 'trip_date',
+      'driver_name', 'driver_mobile_number', 'vehicle_type', 'lr_number', 'invoice_number', 'trip_date',
       'loading_date', 'unloading_date', 'origin', 'destination',
     ];
 

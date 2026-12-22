@@ -1,12 +1,18 @@
-import { useState } from 'react';
-import { useQuery } from '@tanstack/react-query';
+import { useMemo, useState } from 'react';
+import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { Link, useNavigate } from 'react-router-dom';
 import { Plus, Search, Eye, Filter, RotateCcw, ArrowDownLeft, ArrowUpRight } from 'lucide-react';
 import { PageContainer } from '../components/PageContainer';
 import { Button } from '../components/Button';
 import { AmountDisplay } from '../components/AmountDisplay';
+import { TableSkeleton } from '../components/ui/Skeleton';
+import { Breadcrumb } from '../components/ui/Breadcrumb';
+import { useDebounce } from '../hooks/useDebounce';
 import { useAuthStore } from '../store/authStore';
 import { getPayments, type PaymentListParams } from '../services/api';
+
+const toArray = <T,>(val: any): T[] =>
+  Array.isArray(val) ? val : Array.isArray(val?.data) ? val.data : [];
 
 export default function Payments() {
   const navigate = useNavigate();
@@ -15,6 +21,7 @@ export default function Payments() {
 
   // Filters state
   const [search, setSearch] = useState('');
+  const debouncedSearch = useDebounce(search, 300);
   const [fromDate, setFromDate] = useState('');
   const [toDate, setToDate] = useState('');
   const [paymentType, setPaymentType] = useState<'' | 'INCOMING' | 'OUTGOING'>('');
@@ -25,8 +32,8 @@ export default function Payments() {
   const limit = 20;
 
   // Query parameters
-  const queryParams: PaymentListParams = {
-    search: search.trim() || undefined,
+  const queryParams: PaymentListParams = useMemo(() => ({
+    search: debouncedSearch.trim() || undefined,
     from_date: fromDate || undefined,
     to_date: toDate || undefined,
     payment_type: paymentType || undefined,
@@ -37,11 +44,12 @@ export default function Payments() {
     limit,
     sort_by: 'payment_date',
     sort_order: 'DESC'
-  };
+  }), [debouncedSearch, fromDate, toDate, paymentType, category, paymentMode, paymentStatus, page]);
 
   const { data, isLoading, isError, error } = useQuery({
     queryKey: ['payments', queryParams],
     queryFn: () => getPayments(queryParams),
+    placeholderData: keepPreviousData,
   });
 
   const handleResetFilters = () => {
@@ -64,11 +72,11 @@ export default function Payments() {
     </Link>
   ) : null;
 
-  const payments = data?.data || [];
+  const payments = toArray<any>(data);
   const pagination = data?.pagination || { page: 1, limit: 20, total: 0, totalPages: 1 };
 
   const formatCategoryName = (cat: string) => {
-    return cat.replace(/_/g, ' ').toLowerCase().replace(/\b\w/g, (c) => c.toUpperCase());
+    return String(cat || '').replace(/_/g, ' ').toLowerCase().replace(/\b\w/g, (c) => c.toUpperCase());
   };
 
   const formatPaymentMode = (mode: string) => {
@@ -82,6 +90,7 @@ export default function Payments() {
 
   return (
     <PageContainer title="Payments" actions={actions}>
+      <Breadcrumb items={[{ label: 'Dashboard', to: '/dashboard' }, { label: 'Payments' }]} />
       <div className="space-y-6">
         {/* Filters Card */}
         <div className="bg-white p-5 rounded-lg border border-gray-200 shadow-sm space-y-4">
@@ -210,9 +219,7 @@ export default function Payments() {
 
         {/* Content Section */}
         {isLoading ? (
-          <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-12 text-center text-gray-500">
-            Loading payments...
-          </div>
+          <TableSkeleton rows={6} cols={8} />
         ) : isError ? (
           <div className="bg-white rounded-lg shadow-sm border border-red-200 p-8 text-center text-red-600">
             Error loading payments: {(error as any)?.message || 'Failed to fetch payments'}

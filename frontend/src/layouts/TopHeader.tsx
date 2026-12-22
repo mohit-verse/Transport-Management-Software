@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Menu, Search, Bell, Cloud, CloudOff } from 'lucide-react';
-import api from '../services/api';
+import api, { getFinancialYears } from '../services/api';
 import { useAuthStore } from '../store/authStore';
 import { GlobalSearchModal } from '../components/GlobalSearchModal';
 import { CloudSyncPopover, type SyncStatusSummary } from '../components/CloudSyncPopover';
@@ -32,18 +32,22 @@ export const TopHeader: React.FC<TopHeaderProps> = ({ onToggleMobileMenu }) => {
     refetchInterval: 60000,
   });
 
-  const { data: fyList } = useQuery<Array<{ id: string; code: string; is_active: boolean }>>({
+  // Always store the canonical { success, data } envelope under ['financial-years']
+  // to prevent shape collisions with Bills, CreateBill, Reports, and NumberingSeriesManager.
+  const { data: fyResponse } = useQuery({
     queryKey: ['financial-years'],
-    queryFn: async () => {
-      const res = await api.get('/api/financial-years');
-      return res.data.data || [];
-    },
+    queryFn: getFinancialYears,
     enabled: canFetchRealApis,
     retry: false,
     staleTime: 5 * 60 * 1000,
   });
 
-  const activeFy = fyList?.find((f) => f.is_active)?.code || fyList?.[0]?.code || null;
+  const fyList = Array.isArray(fyResponse)
+    ? fyResponse
+    : Array.isArray(fyResponse?.data)
+    ? fyResponse.data
+    : [];
+  const activeFy = fyList.find((f: any) => f.is_active)?.code || fyList[0]?.code || null;
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {

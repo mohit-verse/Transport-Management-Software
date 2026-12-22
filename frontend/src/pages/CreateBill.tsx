@@ -29,12 +29,16 @@ export default function CreateBill() {
   const [billDate, setBillDate] = useState(() => new Date().toISOString().split('T')[0]);
   const [formError, setFormError] = useState('');
 
+  const toArray = <T,>(val: any): T[] =>
+    Array.isArray(val) ? val : Array.isArray(val?.data) ? val.data : [];
+
   // 1. Fetch Parties
   const { data: partiesData } = useQuery({
     queryKey: ['parties'],
     queryFn: () => getParties(),
+    staleTime: 2 * 60_000,
   });
-  const parties = partiesData?.data || [];
+  const parties = toArray<any>(partiesData);
   const selectedParty = parties.find((p: any) => p.id === selectedPartyId);
 
   // When party changes, check if party has a locked billing mode in billing_configuration
@@ -60,14 +64,15 @@ export default function CreateBill() {
     queryFn: () => getEligibleTrips(selectedPartyId),
     enabled: !!selectedPartyId,
   });
-  const eligibleTrips = eligibleTripsData?.data || [];
+  const eligibleTrips = toArray<EligibleTrip>(eligibleTripsData);
 
   // 3. Fetch Financial Years
   const { data: fyData } = useQuery({
     queryKey: ['financial-years'],
     queryFn: () => getFinancialYears(),
+    staleTime: 5 * 60_000,
   });
-  const financialYears = fyData?.data || [];
+  const financialYears = toArray<any>(fyData);
 
   // Auto-select active Financial Year if none selected
   useEffect(() => {
@@ -85,7 +90,7 @@ export default function CreateBill() {
     queryFn: () => getNumberingSeries(selectedPartyId, selectedFyId),
     enabled: !!selectedPartyId && !!selectedFyId,
   });
-  const numberingSeriesList: NumberingSeries[] = seriesData?.data || [];
+  const numberingSeriesList: NumberingSeries[] = toArray<NumberingSeries>(seriesData);
 
   // Auto-select numbering series if only one available
   useEffect(() => {

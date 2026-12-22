@@ -48,6 +48,7 @@ export const createTripSchema = z.object({
       driver_name: optionalTrimmedString,
       driver_mobile: optionalTrimmedString,
       driver_mobile_number: optionalTrimmedString,
+      vehicle_type: optionalTrimmedString,
       lr_number: optionalTrimmedString,
       invoice_number: optionalTrimmedString,
       loading_date: optionalTrimmedString,
@@ -107,7 +108,9 @@ export const createTripSchema = z.object({
 
 export const updateCoreTripSchema = z.object({
   body: z.object({
+    driver_name: optionalTrimmedString,
     driver_mobile_number: optionalTrimmedString,
+    vehicle_type: optionalTrimmedString,
     lr_number: optionalTrimmedString,
     invoice_number: optionalTrimmedString,
     trip_date: z.preprocess(

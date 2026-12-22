@@ -6,10 +6,14 @@ import { PoolClient } from 'pg';
 
 export const createVehicle = async (data: any, userId: string) => {
   const sql = `
-    INSERT INTO own_fleet_vehicles (vehicle_number, maintenance_notes)
-    VALUES ($1, $2) RETURNING *
+    INSERT INTO own_fleet_vehicles (vehicle_number, vehicle_type, maintenance_notes)
+    VALUES ($1, $2, $3) RETURNING *
   `;
-  const res = await query(sql, [data.vehicle_number, data.maintenance_notes || null]);
+  const res = await query(sql, [
+    data.vehicle_number.trim().toUpperCase(),
+    data.vehicle_type?.trim() || null,
+    data.maintenance_notes || null,
+  ]);
   const v = res.rows[0];
 
   await createAudit({ entityType: 'OWN_FLEET_VEHICLE', entityId: v.id, action: 'CREATE', newState: v, userId });
@@ -49,7 +53,7 @@ export const getVehicleById = async (id: string) => {
 
 export const updateVehicle = async (id: string, data: any, userId: string) => {
   const existing = await getVehicleById(id);
-  const allowedCols = ['vehicle_number', 'maintenance_notes'];
+  const allowedCols = ['vehicle_number', 'vehicle_type', 'maintenance_notes'];
   const fields = Object.keys(data).filter(k => allowedCols.includes(k) && data[k] !== undefined);
   if (fields.length === 0) return existing;
 

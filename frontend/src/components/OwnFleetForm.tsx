@@ -1,5 +1,7 @@
 import React, { useState } from 'react';
 import { DatePicker } from './ui/DatePicker';
+import { CustomSelect } from './ui/CustomSelect';
+import { getVehicleTypeOptions } from '../utils/vehicleTypes';
 
 interface OwnFleetFormProps {
   initialData?: any;
@@ -45,16 +47,14 @@ export const OwnFleetForm: React.FC<OwnFleetFormProps> = ({ initialData, onSubmi
       </div>
 
       <div>
-        <label htmlFor="vehicleType" className="mb-1 block text-xs font-medium text-[#374151]">
-          Vehicle Type
-        </label>
-        <input
+        <CustomSelect
           id="vehicleType"
-          type="text"
-          placeholder="e.g. 12 Wheeler, Container"
+          label="Vehicle Type (Optional)"
+          searchable
+          placeholder="Select vehicle type / size..."
           value={vehicleType}
-          onChange={(e) => setVehicleType(e.target.value)}
-          className="h-10 w-full rounded-lg border border-gray-300 bg-white px-3 text-sm text-[#111827] placeholder:text-[#94A3B8] focus:border-[#2563EB] focus:outline-none focus:ring-2 focus:ring-[#2563EB]/15"
+          onChange={setVehicleType}
+          options={getVehicleTypeOptions(vehicleType)}
         />
       </div>
 

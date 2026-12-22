@@ -139,9 +139,9 @@ export const NumberingSeriesManager: React.FC = () => {
     });
   };
 
-  const seriesList = seriesData?.data || [];
-  const parties = partiesData?.data || [];
-  const financialYears = fyData?.data || [];
+  const seriesList = Array.isArray(seriesData) ? seriesData : Array.isArray(seriesData?.data) ? seriesData.data : [];
+  const parties = Array.isArray(partiesData) ? partiesData : Array.isArray(partiesData?.data) ? partiesData.data : [];
+  const financialYears = Array.isArray(fyData) ? fyData : Array.isArray(fyData?.data) ? fyData.data : [];
 
   return (
     <div className="space-y-6">

@@ -85,8 +85,14 @@ export default function MarketVehicles() {
                     <td className="whitespace-nowrap px-6 py-4 font-mono font-semibold text-[#111827]">
                       {vehicle.vehicle_number}
                     </td>
-                    <td className="whitespace-nowrap px-6 py-4 text-[#6B7280]">
-                      {vehicle.vehicle_type || 'N/A'}
+                    <td className="whitespace-nowrap px-6 py-4">
+                      {vehicle.vehicle_type ? (
+                        <span className="inline-flex items-center rounded-full bg-[#EFF6FF] px-2.5 py-0.5 text-xs font-semibold text-[#1E40AF]">
+                          {vehicle.vehicle_type}
+                        </span>
+                      ) : (
+                        <span className="text-xs text-[#94A3B8]">—</span>
+                      )}
                     </td>
                     <td className="whitespace-nowrap px-6 py-4 text-[#111827]">
                       <Link

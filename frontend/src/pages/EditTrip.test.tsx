@@ -9,7 +9,11 @@ vi.mock('../services/api', () => ({
   default: {
     get: vi.fn(),
     patch: vi.fn(),
-  }
+  },
+  getParties: vi.fn().mockResolvedValue({ success: true, data: [] }),
+  getMarketVehicles: vi.fn().mockResolvedValue({ success: true, data: [] }),
+  getOwnFleetVehicles: vi.fn().mockResolvedValue({ success: true, data: [] }),
+  getVehicleOwners: vi.fn().mockResolvedValue({ success: true, data: [] }),
 }));
 
 vi.mock('react-router-dom', async () => {

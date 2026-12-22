@@ -77,8 +77,12 @@ export const Reports: React.FC = () => {
   const { data: fyData } = useQuery({
     queryKey: ['financial-years'],
     queryFn: getFinancialYears,
+    staleTime: 5 * 60_000,
   });
-  const financialYears = useMemo(() => fyData?.data || [], [fyData]);
+  const financialYears = useMemo(
+    () => (Array.isArray(fyData) ? fyData : Array.isArray(fyData?.data) ? fyData.data : []),
+    [fyData]
+  );
 
   // Default to active Financial Year
   const activeFy = useMemo(() => {
@@ -94,10 +98,14 @@ export const Reports: React.FC = () => {
 
   // Fetch Parties for party filter
   const { data: partiesData } = useQuery({
-    queryKey: ['parties-for-reports'],
+    queryKey: ['parties'],
     queryFn: getParties,
+    staleTime: 2 * 60_000,
   });
-  const parties = useMemo(() => partiesData?.data || [], [partiesData]);
+  const parties = useMemo(
+    () => (Array.isArray(partiesData) ? partiesData : Array.isArray(partiesData?.data) ? partiesData.data : []),
+    [partiesData]
+  );
 
   // Unambiguous Date Resolution
   // If filterMode === 'FY', fromDate and toDate strictly track currentFy's start and end date.

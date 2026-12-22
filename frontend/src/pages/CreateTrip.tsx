@@ -92,7 +92,7 @@ const CreateTrip: React.FC = () => {
             const mvRes = await api.post('/api/market-vehicles', {
               vehicle_number: normalizedNo,
               vehicle_owner_id: ownerId,
-              vehicle_type: data.new_market_vehicle.vehicle_type || undefined,
+              vehicle_type: data.vehicle_type || data.new_market_vehicle.vehicle_type || undefined,
             });
             marketVehicleId = mvRes.data.data.id;
             createdCacheRef.current.mvKey = mvKey;
@@ -126,6 +126,8 @@ const CreateTrip: React.FC = () => {
         vehicle_owner_id: data.vehicle_relationship === 'MARKET' ? ownerId : null,
         market_vehicle_id: data.vehicle_relationship === 'MARKET' ? marketVehicleId : null,
         own_fleet_vehicle_id: data.vehicle_relationship === 'OWN_FLEET' ? ownFleetVehicleId : null,
+        vehicle_type: data.vehicle_type?.trim() || null,
+        driver_name: data.driver_name?.trim() || null,
         driver_mobile_number: data.driver_mobile_number?.trim() || null,
         loading_date: data.loading_date || null,
         unloading_date: data.unloading_date || null,

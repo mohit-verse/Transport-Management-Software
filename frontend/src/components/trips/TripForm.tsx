@@ -1,12 +1,16 @@
 import React, { useState, useMemo } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { Plus, Trash2 } from 'lucide-react';
-import api from '../../services/api';
+import { Lock, Plus, Trash2 } from 'lucide-react';
+import { getMarketVehicles, getOwnFleetVehicles, getParties, getVehicleOwners } from '../../services/api';
+import { DEFAULT_VEHICLE_TYPE, getVehicleTypeOptions } from '../../utils/vehicleTypes';
 import { Button } from '../Button';
 import { Input } from '../Input';
 import { CustomSelect } from '../ui/CustomSelect';
 import { DatePicker } from '../ui/DatePicker';
 import { SearchableCombobox } from '../ui/SearchableCombobox';
+
+const toArray = <T,>(val: any): T[] =>
+  Array.isArray(val) ? val : Array.isArray(val?.data) ? val.data : [];
 
 export interface NewPartyDraft {
   name: string;
@@ -39,12 +43,15 @@ export interface TripFormData {
   new_party?: NewPartyDraft | null;
   vehicle_owner_id: string;
   vehicle_owner_name?: string;
+  vehicle_owner_mobile?: string;
   new_vehicle_owner?: NewOwnerDraft | null;
   market_vehicle_id: string;
   market_vehicle_number?: string;
   new_market_vehicle?: NewMarketVehicleDraft | null;
   own_fleet_vehicle_id: string;
   own_fleet_vehicle_number?: string;
+  vehicle_type?: string;
+  driver_name: string;
   driver_mobile_number: string;
   trip_date: string;
   loading_date: string;
@@ -113,12 +120,15 @@ export const TripForm: React.FC<TripFormProps> = ({
     new_party: null,
     vehicle_owner_id: initialData?.vehicle_owner_id || '',
     vehicle_owner_name: initialData?.vehicle_owner_name || '',
+    vehicle_owner_mobile: initialData?.vehicle_owner_mobile || '',
     new_vehicle_owner: null,
     market_vehicle_id: initialData?.market_vehicle_id || '',
     market_vehicle_number: initialData?.market_vehicle_number || '',
     new_market_vehicle: null,
     own_fleet_vehicle_id: initialData?.own_fleet_vehicle_id || '',
     own_fleet_vehicle_number: initialData?.own_fleet_vehicle_number || '',
+    vehicle_type: initialData?.vehicle_type || (isEditMode ? '' : DEFAULT_VEHICLE_TYPE),
+    driver_name: initialData?.driver_name || '',
     driver_mobile_number: initialData?.driver_mobile_number || '',
     trip_date: initialData?.trip_date || new Date().toISOString().split('T')[0],
     loading_date: initialData?.loading_date || '',
@@ -144,41 +154,113 @@ export const TripForm: React.FC<TripFormProps> = ({
   const [extraStops, setExtraStops] = useState<ExtraStopState[]>(initialExtras);
   const [validationError, setValidationError] = useState('');
 
-  const { data: parties = [] } = useQuery({
+  // Always use canonical { success, data } API helpers so cache shapes never collide with list pages
+  const { data: partiesRes } = useQuery({
     queryKey: ['parties'],
-    queryFn: async () => {
-      const res = await api.get('/api/parties');
-      return Array.isArray(res.data?.data) ? res.data.data : [];
-    },
+    queryFn: getParties,
+    staleTime: 2 * 60_000,
   });
+  const parties = useMemo(() => toArray<any>(partiesRes), [partiesRes]);
 
-  const { data: marketVehicles = [] } = useQuery({
+  const { data: mvRes } = useQuery({
     queryKey: ['market-vehicles'],
-    queryFn: async () => {
-      const res = await api.get('/api/market-vehicles');
-      return Array.isArray(res.data?.data) ? res.data.data : [];
-    },
+    queryFn: getMarketVehicles,
+    staleTime: 2 * 60_000,
   });
+  const marketVehicles = useMemo(() => toArray<any>(mvRes), [mvRes]);
 
-  const { data: ownFleet = [] } = useQuery({
+  const { data: ofRes } = useQuery({
     queryKey: ['own-fleet'],
-    queryFn: async () => {
-      const res = await api.get('/api/own-fleet');
-      return Array.isArray(res.data?.data) ? res.data.data : [];
-    },
+    queryFn: getOwnFleetVehicles,
+    staleTime: 2 * 60_000,
   });
+  const ownFleet = useMemo(() => toArray<any>(ofRes), [ofRes]);
 
-  const { data: vehicleOwners = [] } = useQuery({
+  const { data: ownersRes } = useQuery({
     queryKey: ['vehicleOwners'],
-    queryFn: async () => {
-      const res = await api.get('/api/vehicle-owners');
-      return Array.isArray(res.data?.data) ? res.data.data : [];
-    },
+    queryFn: getVehicleOwners,
+    staleTime: 2 * 60_000,
   });
+  const vehicleOwners = useMemo(() => toArray<any>(ownersRes), [ownersRes]);
 
-  const filteredMarketVehicles = formData.vehicle_owner_id
-    ? marketVehicles.filter((mv: any) => mv.vehicle_owner_id === formData.vehicle_owner_id)
-    : marketVehicles;
+  const selectedParty = useMemo(
+    () => parties.find((p: any) => p.id === formData.party_id) || null,
+    [parties, formData.party_id]
+  );
+
+  const selectedMarketVehicle = useMemo(
+    () => marketVehicles.find((mv: any) => mv.id === formData.market_vehicle_id) || null,
+    [marketVehicles, formData.market_vehicle_id]
+  );
+
+  const selectedOwnFleetVehicle = useMemo(
+    () => ownFleet.find((of: any) => of.id === formData.own_fleet_vehicle_id) || null,
+    [ownFleet, formData.own_fleet_vehicle_id]
+  );
+
+  const selectedOwner = useMemo(
+    () => vehicleOwners.find((vo: any) => vo.id === formData.vehicle_owner_id) || null,
+    [vehicleOwners, formData.vehicle_owner_id]
+  );
+
+  const isOwnerLocked = Boolean(
+    !isEditMode && formData.vehicle_relationship === 'MARKET' && selectedMarketVehicle?.vehicle_owner_id
+  );
+  const linkedVehicleType =
+    formData.vehicle_relationship === 'MARKET'
+      ? selectedMarketVehicle?.vehicle_type || ''
+      : selectedOwnFleetVehicle?.vehicle_type || '';
+  const isVehicleTypeLocked = Boolean(!isEditMode && linkedVehicleType);
+
+  const resolvedOwnerName =
+    formData.new_vehicle_owner?.name ||
+    selectedOwner?.name ||
+    selectedMarketVehicle?.owner_name ||
+    formData.vehicle_owner_name ||
+    '';
+  const resolvedOwnerMobile =
+    selectedOwner?.mobile_number ||
+    selectedMarketVehicle?.owner_mobile_number ||
+    formData.vehicle_owner_mobile ||
+    '';
+
+  const partyOptions = useMemo(
+    () =>
+      parties.map((p: any) => ({
+        id: p.id,
+        label: p.name,
+        sublabel: `${p.party_type} • ${p.primary_mobile || ''}`,
+      })),
+    [parties]
+  );
+
+  const ownerOptions = useMemo(
+    () =>
+      vehicleOwners.map((vo: any) => ({
+        id: vo.id,
+        label: vo.name,
+        sublabel: vo.mobile_number || '',
+      })),
+    [vehicleOwners]
+  );
+
+  const filteredMarketVehicles = useMemo(
+    () =>
+      formData.vehicle_owner_id
+        ? marketVehicles.filter((mv: any) => mv.vehicle_owner_id === formData.vehicle_owner_id)
+        : marketVehicles,
+    [marketVehicles, formData.vehicle_owner_id]
+  );
+
+  const marketVehicleOptions = useMemo(
+    () =>
+      filteredMarketVehicles.map((mv: any) => ({
+        id: mv.id,
+        label: mv.vehicle_number,
+        sublabel: [mv.owner_name, mv.vehicle_type].filter(Boolean).join(' • '),
+      })),
+    [filteredMarketVehicles]
+  );
 
   const estimatedReceivable = useMemo(() => {
     const f = Number(formData.freight_amount) || 0;
@@ -415,7 +497,7 @@ export const TripForm: React.FC<TripFormProps> = ({
         )}
       </section>
 
-      {/* Party & Vehicle with instant quick-search + inline Create New */}
+      {/* Party & Vehicle with instant quick-search, inline Create New, and automatic linked lookup */}
       <section>
         <h3 className="mb-4 border-b border-gray-100 pb-2 text-base font-semibold text-[#111827]">
           Party &amp; Vehicle
@@ -432,11 +514,7 @@ export const TripForm: React.FC<TripFormProps> = ({
               displayText={formData.new_party?.name || formData.party_name}
               isCreating={Boolean(formData.new_party)}
               createBadgeLabel="Will create in Parties master"
-              options={parties.map((p: any) => ({
-                id: p.id,
-                label: p.name,
-                sublabel: `${p.party_type} • ${p.primary_mobile || ''}`,
-              }))}
+              options={partyOptions}
               onSelect={(id, opt) =>
                 setFormData((prev) => ({ ...prev, party_id: id, party_name: opt.label, new_party: null }))
               }
@@ -454,6 +532,30 @@ export const TripForm: React.FC<TripFormProps> = ({
               }
               onClear={() => setFormData((prev) => ({ ...prev, party_id: '', party_name: '', new_party: null }))}
             />
+            {selectedParty && !formData.new_party && (
+              <div className="animate-fade-in mt-2 flex flex-wrap items-center gap-x-4 gap-y-1.5 rounded-lg border border-gray-200 bg-[#F8FAFC] px-3 py-2 text-xs text-[#374151]">
+                <span className="inline-flex items-center gap-1 font-medium text-[#6B7280]">
+                  <Lock className="h-3 w-3 text-[#94A3B8]" />
+                  Linked:
+                </span>
+                <span>
+                  Mobile: <strong className="font-mono text-[#111827]">{selectedParty.primary_mobile || '—'}</strong>
+                </span>
+                <span>
+                  Type: <strong className="text-[#111827]">{selectedParty.party_type === 'COMPANY' ? 'Company' : 'Market Party'}</strong>
+                </span>
+                {(selectedParty.city || selectedParty.state) && (
+                  <span>
+                    Location: <strong className="text-[#111827]">{[selectedParty.city, selectedParty.state].filter(Boolean).join(', ')}</strong>
+                  </span>
+                )}
+                {selectedParty.gstin && (
+                  <span>
+                    GSTIN: <strong className="font-mono text-[#111827]">{selectedParty.gstin}</strong>
+                  </span>
+                )}
+              </div>
+            )}
             {formData.new_party && !isEditMode && (
               <div className="animate-dropdown-in mt-2 grid grid-cols-1 gap-2 rounded-lg border border-[#BFDBFE] bg-[#EFF6FF]/60 p-3 sm:grid-cols-2">
                 <Input
@@ -494,54 +596,151 @@ export const TripForm: React.FC<TripFormProps> = ({
             <>
               <div>
                 <SearchableCombobox
-                  id="vehicle_owner_id"
-                  label="Vehicle Owner"
+                  id="market_vehicle_id"
+                  label="Market Vehicle"
                   required
                   disabled={isEditMode}
-                  placeholder="Search owner or type new name..."
-                  value={formData.vehicle_owner_id}
-                  displayText={formData.new_vehicle_owner?.name || formData.vehicle_owner_name}
-                  isCreating={Boolean(formData.new_vehicle_owner)}
-                  createBadgeLabel="Will create in Owners master"
-                  options={vehicleOwners.map((vo: any) => ({
-                    id: vo.id,
-                    label: vo.name,
-                    sublabel: vo.mobile_number || '',
-                  }))}
-                  onSelect={(id, opt) =>
-                    setFormData((prev) => {
-                      const currentMv = marketVehicles.find((mv: any) => mv.id === prev.market_vehicle_id);
-                      const keepMv = currentMv && currentMv.vehicle_owner_id === id;
-                      return {
-                        ...prev,
-                        vehicle_owner_id: id,
-                        vehicle_owner_name: opt.label,
-                        new_vehicle_owner: null,
-                        ...(keepMv ? {} : { market_vehicle_id: '', market_vehicle_number: '' }),
-                      };
-                    })
-                  }
+                  placeholder="Search vehicle no. or type new..."
+                  value={formData.market_vehicle_id}
+                  displayText={formData.new_market_vehicle?.vehicle_number || formData.market_vehicle_number}
+                  isCreating={Boolean(formData.new_market_vehicle)}
+                  createBadgeLabel="Will create in Market Vehicles"
+                  options={marketVehicleOptions}
+                  onSelect={(id, opt) => {
+                    const selectedMv = marketVehicles.find((mv: any) => mv.id === id);
+                    setFormData((prev) => ({
+                      ...prev,
+                      market_vehicle_id: id,
+                      market_vehicle_number: opt.label,
+                      new_market_vehicle: null,
+                      // Auto-populate linked Owner Name, Owner Mobile & Vehicle Type
+                      ...(selectedMv?.vehicle_owner_id
+                        ? {
+                            vehicle_owner_id: selectedMv.vehicle_owner_id,
+                            vehicle_owner_name: selectedMv.owner_name || '',
+                            vehicle_owner_mobile: selectedMv.owner_mobile_number || '',
+                            new_vehicle_owner: null,
+                          }
+                        : {}),
+                      vehicle_type: selectedMv?.vehicle_type || prev.vehicle_type || DEFAULT_VEHICLE_TYPE,
+                    }));
+                  }}
                   onCreateNew={(typed) =>
                     setFormData((prev) => ({
                       ...prev,
-                      vehicle_owner_id: '',
-                      vehicle_owner_name: '',
                       market_vehicle_id: '',
                       market_vehicle_number: '',
-                      new_vehicle_owner: { name: typed, mobile_number: '' },
+                      new_market_vehicle: { vehicle_number: typed.toUpperCase() },
                     }))
                   }
                   onClear={() =>
                     setFormData((prev) => ({
                       ...prev,
-                      vehicle_owner_id: '',
-                      vehicle_owner_name: '',
-                      new_vehicle_owner: null,
                       market_vehicle_id: '',
                       market_vehicle_number: '',
+                      new_market_vehicle: null,
+                      vehicle_owner_id: '',
+                      vehicle_owner_name: '',
+                      vehicle_owner_mobile: '',
+                      vehicle_type: DEFAULT_VEHICLE_TYPE,
                     }))
                   }
                 />
+              </div>
+
+              <div>
+                <div className="mb-1 flex items-center justify-between">
+                  <span className="text-xs font-medium text-[#374151]">
+                    Vehicle Type <span className="text-[#94A3B8]">(Optional)</span>
+                  </span>
+                  {isVehicleTypeLocked && (
+                    <span className="inline-flex items-center gap-1 rounded-full bg-[#F1F5F9] px-2 py-0.5 text-[10px] font-semibold text-[#475569]">
+                      <Lock className="h-2.5 w-2.5" /> Locked from vehicle
+                    </span>
+                  )}
+                </div>
+                <CustomSelect
+                  id="vehicle_type"
+                  name="vehicle_type"
+                  searchable
+                  disabled={isVehicleTypeLocked}
+                  placeholder="Select vehicle size / type"
+                  value={formData.vehicle_type || ''}
+                  onChange={(val) => setFormData((prev) => ({ ...prev, vehicle_type: val }))}
+                  options={getVehicleTypeOptions(formData.vehicle_type)}
+                />
+              </div>
+
+              <div>
+                {isOwnerLocked ? (
+                  <div>
+                    <div className="mb-1 flex items-center justify-between">
+                      <label htmlFor="vehicle_owner_id" className="text-xs font-medium text-[#374151]">
+                        Vehicle Owner
+                      </label>
+                      <span className="inline-flex items-center gap-1 rounded-full bg-[#F1F5F9] px-2 py-0.5 text-[10px] font-semibold text-[#475569]">
+                        <Lock className="h-2.5 w-2.5" /> Linked from vehicle
+                      </span>
+                    </div>
+                    <input
+                      id="vehicle_owner_id"
+                      type="text"
+                      readOnly
+                      value={resolvedOwnerName}
+                      className="h-10 w-full cursor-not-allowed rounded-lg border border-gray-200 bg-[#F3F4F6] px-3 text-sm font-medium text-[#374151]"
+                    />
+                  </div>
+                ) : (
+                  <SearchableCombobox
+                    id="vehicle_owner_id"
+                    label="Vehicle Owner"
+                    required
+                    disabled={isEditMode}
+                    placeholder="Search owner or type new name..."
+                    value={formData.vehicle_owner_id}
+                    displayText={resolvedOwnerName}
+                    isCreating={Boolean(formData.new_vehicle_owner)}
+                    createBadgeLabel="Will create in Owners master"
+                    options={ownerOptions}
+                    onSelect={(id, opt) => {
+                      const foundOwner = vehicleOwners.find((vo: any) => vo.id === id);
+                      setFormData((prev) => {
+                        const currentMv = marketVehicles.find((mv: any) => mv.id === prev.market_vehicle_id);
+                        const keepMv = currentMv && currentMv.vehicle_owner_id === id;
+                        return {
+                          ...prev,
+                          vehicle_owner_id: id,
+                          vehicle_owner_name: opt.label,
+                          vehicle_owner_mobile: foundOwner?.mobile_number || '',
+                          new_vehicle_owner: null,
+                          ...(keepMv ? {} : { market_vehicle_id: '', market_vehicle_number: '' }),
+                        };
+                      });
+                    }}
+                    onCreateNew={(typed) =>
+                      setFormData((prev) => ({
+                        ...prev,
+                        vehicle_owner_id: '',
+                        vehicle_owner_name: '',
+                        vehicle_owner_mobile: '',
+                        market_vehicle_id: '',
+                        market_vehicle_number: '',
+                        new_vehicle_owner: { name: typed, mobile_number: '' },
+                      }))
+                    }
+                    onClear={() =>
+                      setFormData((prev) => ({
+                        ...prev,
+                        vehicle_owner_id: '',
+                        vehicle_owner_name: '',
+                        vehicle_owner_mobile: '',
+                        new_vehicle_owner: null,
+                        market_vehicle_id: '',
+                        market_vehicle_number: '',
+                      }))
+                    }
+                  />
+                )}
                 {formData.new_vehicle_owner && !isEditMode && (
                   <div className="animate-dropdown-in mt-2 rounded-lg border border-[#BFDBFE] bg-[#EFF6FF]/60 p-3">
                     <Input
@@ -563,80 +762,74 @@ export const TripForm: React.FC<TripFormProps> = ({
                 )}
               </div>
 
+              {(isOwnerLocked || resolvedOwnerMobile) && (
+                <div>
+                  <div className="mb-1 flex items-center justify-between">
+                    <label htmlFor="vehicle_owner_mobile" className="text-xs font-medium text-[#374151]">
+                      Owner Mobile Number
+                    </label>
+                    <span className="inline-flex items-center gap-1 rounded-full bg-[#F1F5F9] px-2 py-0.5 text-[10px] font-semibold text-[#475569]">
+                      <Lock className="h-2.5 w-2.5" /> Read-only
+                    </span>
+                  </div>
+                  <input
+                    id="vehicle_owner_mobile"
+                    type="text"
+                    readOnly
+                    value={resolvedOwnerMobile || '—'}
+                    className="h-10 w-full cursor-not-allowed rounded-lg border border-gray-200 bg-[#F3F4F6] px-3 font-mono text-sm text-[#374151]"
+                  />
+                </div>
+              )}
+            </>
+          ) : (
+            <>
               <div>
-                <SearchableCombobox
-                  id="market_vehicle_id"
-                  label="Market Vehicle"
+                <CustomSelect
+                  id="own_fleet_vehicle_id"
+                  name="own_fleet_vehicle_id"
+                  label="Own Fleet Vehicle"
                   required
+                  searchable
                   disabled={isEditMode}
-                  placeholder="Search vehicle no. or type new..."
-                  value={formData.market_vehicle_id}
-                  displayText={formData.new_market_vehicle?.vehicle_number || formData.market_vehicle_number}
-                  isCreating={Boolean(formData.new_market_vehicle)}
-                  createBadgeLabel="Will create in Market Vehicles"
-                  options={filteredMarketVehicles.map((mv: any) => ({
-                    id: mv.id,
-                    label: mv.vehicle_number,
-                    sublabel: mv.owner_name || mv.vehicle_type || '',
-                  }))}
-                  onSelect={(id, opt) => {
-                    const selectedMv = marketVehicles.find((mv: any) => mv.id === id);
+                  placeholder="Select Own Fleet Vehicle"
+                  value={formData.own_fleet_vehicle_id}
+                  onChange={(val) => {
+                    const found = ownFleet.find((of: any) => of.id === val);
                     setFormData((prev) => ({
                       ...prev,
-                      market_vehicle_id: id,
-                      market_vehicle_number: opt.label,
-                      new_market_vehicle: null,
-                      // Auto-select the vehicle's owner if not yet selected
-                      ...(selectedMv?.vehicle_owner_id && prev.vehicle_owner_id !== selectedMv.vehicle_owner_id
-                        ? {
-                            vehicle_owner_id: selectedMv.vehicle_owner_id,
-                            vehicle_owner_name: selectedMv.owner_name || '',
-                            new_vehicle_owner: null,
-                          }
-                        : {}),
+                      own_fleet_vehicle_id: val,
+                      own_fleet_vehicle_number: found?.vehicle_number || '',
+                      vehicle_type: found?.vehicle_type || prev.vehicle_type || DEFAULT_VEHICLE_TYPE,
                     }));
                   }}
-                  onCreateNew={(typed) =>
-                    setFormData((prev) => ({
-                      ...prev,
-                      market_vehicle_id: '',
-                      market_vehicle_number: '',
-                      new_market_vehicle: { vehicle_number: typed.toUpperCase() },
-                    }))
-                  }
-                  onClear={() =>
-                    setFormData((prev) => ({
-                      ...prev,
-                      market_vehicle_id: '',
-                      market_vehicle_number: '',
-                      new_market_vehicle: null,
-                    }))
-                  }
+                  options={ownFleetOptions}
+                />
+              </div>
+
+              <div>
+                <div className="mb-1 flex items-center justify-between">
+                  <span className="text-xs font-medium text-[#374151]">
+                    Vehicle Type <span className="text-[#94A3B8]">(Optional)</span>
+                  </span>
+                  {isVehicleTypeLocked && (
+                    <span className="inline-flex items-center gap-1 rounded-full bg-[#F1F5F9] px-2 py-0.5 text-[10px] font-semibold text-[#475569]">
+                      <Lock className="h-2.5 w-2.5" /> Locked from vehicle
+                    </span>
+                  )}
+                </div>
+                <CustomSelect
+                  id="vehicle_type"
+                  name="vehicle_type"
+                  searchable
+                  disabled={isVehicleTypeLocked}
+                  placeholder="Select vehicle size / type"
+                  value={formData.vehicle_type || ''}
+                  onChange={(val) => setFormData((prev) => ({ ...prev, vehicle_type: val }))}
+                  options={getVehicleTypeOptions(formData.vehicle_type)}
                 />
               </div>
             </>
-          ) : (
-            <div>
-              <CustomSelect
-                id="own_fleet_vehicle_id"
-                name="own_fleet_vehicle_id"
-                label="Own Fleet Vehicle"
-                required
-                searchable
-                disabled={isEditMode}
-                placeholder="Select Own Fleet Vehicle"
-                value={formData.own_fleet_vehicle_id}
-                onChange={(val) => {
-                  const found = ownFleet.find((of: any) => of.id === val);
-                  setFormData((prev) => ({
-                    ...prev,
-                    own_fleet_vehicle_id: val,
-                    own_fleet_vehicle_number: found?.vehicle_number || '',
-                  }));
-                }}
-                options={ownFleetOptions}
-              />
-            </div>
           )}
         </div>
       </section>
@@ -671,6 +864,13 @@ export const TripForm: React.FC<TripFormProps> = ({
             onChange={(val) => setFormData((prev) => ({ ...prev, unloading_date: val }))}
           />
           <Input
+            label="Driver Name"
+            name="driver_name"
+            placeholder="Editable driver name"
+            value={formData.driver_name}
+            onChange={handleChange}
+          />
+          <Input
             label="Driver Mobile"
             name="driver_mobile_number"
             type="tel"
@@ -700,7 +900,7 @@ export const TripForm: React.FC<TripFormProps> = ({
             onChange={handleChange}
             required
           />
-          <div className="lg:col-span-2">
+          <div>
             <label htmlFor="destination" className="mb-1 block text-xs font-medium text-[#374151]">
               Primary Destination <span className="text-[#DC2626]">*</span>
             </label>

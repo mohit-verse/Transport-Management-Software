@@ -78,7 +78,7 @@ export default function CreatePayment() {
   });
 
   const { data: ownersData } = useQuery({
-    queryKey: ['vehicle-owners'],
+    queryKey: ['vehicleOwners'],
     queryFn: () => getVehicleOwners(),
   });
 

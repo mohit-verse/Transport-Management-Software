@@ -32,6 +32,8 @@ const EditTrip: React.FC = () => {
     mutationFn: async (formData: TripFormData) => {
       // 1. Update Core (preserving existing destination IDs & distances)
       const corePayload = {
+        vehicle_type: formData.vehicle_type?.trim() || null,
+        driver_name: formData.driver_name?.trim() || null,
         driver_mobile_number: formData.driver_mobile_number?.trim() || null,
         lr_number: formData.lr_number?.trim() || null,
         invoice_number: formData.invoice_number?.trim() || null,
@@ -140,10 +142,13 @@ const EditTrip: React.FC = () => {
     party_name: trip.party?.name || trip.party_name || '',
     vehicle_owner_id: trip.vehicle_owner_id || '',
     vehicle_owner_name: trip.vehicle_owner?.owner_name || trip.vehicle_owner?.name || trip.vehicle_owner_name || '',
+    vehicle_owner_mobile: trip.vehicle_owner?.mobile_number || trip.vehicle_owner_mobile || '',
     market_vehicle_id: trip.market_vehicle_id || '',
     market_vehicle_number: trip.market_vehicle?.vehicle_number || trip.market_vehicle_number || '',
     own_fleet_vehicle_id: trip.own_fleet_vehicle_id || '',
     own_fleet_vehicle_number: trip.own_fleet_vehicle?.vehicle_number || trip.own_fleet_vehicle_number || '',
+    vehicle_type: trip.vehicle_type || trip.market_vehicle?.vehicle_type || trip.own_fleet_vehicle?.vehicle_type || '',
+    driver_name: trip.driver_name || '',
     driver_mobile_number: trip.driver_mobile_number || trip.driver_mobile || '',
     trip_date: trip.trip_date ? String(trip.trip_date).split('T')[0] : '',
     loading_date: trip.loading_date ? String(trip.loading_date).split('T')[0] : '',

@@ -55,7 +55,7 @@ describe('EditMarketVehicle', () => {
 
     await waitFor(() => {
       expect(screen.getByDisplayValue('RJ01AA1111')).toBeInTheDocument();
-      expect(screen.getByDisplayValue('Truck')).toBeInTheDocument();
+      expect(screen.getByText('Truck')).toBeInTheDocument();
     });
   });
 });

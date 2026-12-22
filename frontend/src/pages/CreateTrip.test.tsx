@@ -10,8 +10,14 @@ vi.mock('../services/api', () => ({
     get: vi.fn(),
     post: vi.fn(),
     patch: vi.fn(),
-  }
+  },
+  getParties: vi.fn(),
+  getMarketVehicles: vi.fn(),
+  getOwnFleetVehicles: vi.fn(),
+  getVehicleOwners: vi.fn(),
 }));
+
+import { getParties, getMarketVehicles, getOwnFleetVehicles, getVehicleOwners } from '../services/api';
 
 describe('CreateTrip', () => {
   let queryClient: QueryClient;
@@ -21,27 +27,37 @@ describe('CreateTrip', () => {
     queryClient = new QueryClient({
       defaultOptions: { queries: { retry: false } }
     });
+    const partiesPayload = {
+      success: true,
+      data: [{ id: 'party-1', name: 'Acme Logistics', party_type: 'MARKET_PARTY', primary_mobile: '9876543210', city: 'Jaipur', state: 'Rajasthan' }],
+    };
+    const ownersPayload = {
+      success: true,
+      data: [{ id: 'owner-1', name: 'Ramesh Sharma', mobile_number: '9988776655' }],
+    };
+    const mvPayload = {
+      success: true,
+      data: [{ id: 'mv-1', vehicle_number: 'RJ14GA1111', vehicle_type: '32 ft MXL', vehicle_owner_id: 'owner-1', owner_name: 'Ramesh Sharma', owner_mobile_number: '9988776655' }],
+    };
+    const ofPayload = {
+      success: true,
+      data: [
+        { id: 'of-avail', vehicle_number: 'RJ14OF0001', vehicle_type: '20 ft', status: 'AVAILABLE' },
+        { id: 'of-maint', vehicle_number: 'RJ14OF0002', status: 'UNDER_MAINTENANCE' },
+        { id: 'of-busy', vehicle_number: 'RJ14OF0003', status: 'IN_TRIP' },
+      ],
+    };
+
+    vi.mocked(getParties).mockResolvedValue(partiesPayload as any);
+    vi.mocked(getVehicleOwners).mockResolvedValue(ownersPayload as any);
+    vi.mocked(getMarketVehicles).mockResolvedValue(mvPayload as any);
+    vi.mocked(getOwnFleetVehicles).mockResolvedValue(ofPayload as any);
+
     (api.get as any).mockImplementation((url: string) => {
-      if (url === '/api/parties') {
-        return Promise.resolve({ data: { data: [{ id: 'party-1', name: 'Acme Logistics', party_type: 'MARKET_PARTY', primary_mobile: '9876543210' }] } });
-      }
-      if (url === '/api/vehicle-owners') {
-        return Promise.resolve({ data: { data: [{ id: 'owner-1', name: 'Ramesh Sharma', mobile_number: '9988776655' }] } });
-      }
-      if (url === '/api/market-vehicles') {
-        return Promise.resolve({ data: { data: [{ id: 'mv-1', vehicle_number: 'RJ14GA1111', vehicle_owner_id: 'owner-1', owner_name: 'Ramesh Sharma' }] } });
-      }
-      if (url === '/api/own-fleet') {
-        return Promise.resolve({
-          data: {
-            data: [
-              { id: 'of-avail', vehicle_number: 'RJ14OF0001', status: 'AVAILABLE' },
-              { id: 'of-maint', vehicle_number: 'RJ14OF0002', status: 'UNDER_MAINTENANCE' },
-              { id: 'of-busy', vehicle_number: 'RJ14OF0003', status: 'IN_TRIP' },
-            ]
-          }
-        });
-      }
+      if (url === '/api/parties') return Promise.resolve({ data: partiesPayload });
+      if (url === '/api/vehicle-owners') return Promise.resolve({ data: ownersPayload });
+      if (url === '/api/market-vehicles') return Promise.resolve({ data: mvPayload });
+      if (url === '/api/own-fleet') return Promise.resolve({ data: ofPayload });
       return Promise.resolve({ data: { data: [] } });
     });
   });
@@ -69,7 +85,12 @@ describe('CreateTrip', () => {
     await screen.findByText('Acme');
     fireEvent.keyDown(partyInput, { key: 'Enter' });
 
-    // Selecting Market Vehicle first auto-fills its owner
+    // Party linked read-only strip should appear
+    await waitFor(() => {
+      expect(screen.getByText('9876543210')).toBeInTheDocument();
+    });
+
+    // Selecting Market Vehicle first auto-fills & locks Owner, Owner Mobile, and Vehicle Type
     const mvInput = screen.getByLabelText(/Market Vehicle/i);
     fireEvent.focus(mvInput);
     fireEvent.change(mvInput, { target: { value: 'RJ14' } });
@@ -77,8 +98,18 @@ describe('CreateTrip', () => {
     fireEvent.keyDown(mvInput, { key: 'Enter' });
 
     await waitFor(() => {
-      expect(screen.getByLabelText(/Vehicle Owner/i)).toHaveValue('Ramesh Sharma');
+      const ownerInput = screen.getByLabelText(/Vehicle Owner/i);
+      expect(ownerInput).toHaveValue('Ramesh Sharma');
+      expect(ownerInput).toHaveAttribute('readonly');
+      const ownerMobileInput = screen.getByLabelText(/Owner Mobile Number/i);
+      expect(ownerMobileInput).toHaveValue('9988776655');
+      expect(ownerMobileInput).toHaveAttribute('readonly');
     });
+
+    // Driver Name remains editable
+    const driverNameInput = screen.getByLabelText(/Driver Name/i);
+    expect(driverNameInput).not.toHaveAttribute('readonly');
+    fireEvent.change(driverNameInput, { target: { value: 'Mahesh Yadav' } });
 
     // Origin, Destination + inline multi-point + Add destination button
     fireEvent.change(screen.getByLabelText(/Primary Origin/i), { target: { value: 'Jaipur' } });
@@ -100,6 +131,8 @@ describe('CreateTrip', () => {
           party_id: 'party-1',
           vehicle_owner_id: 'owner-1',
           market_vehicle_id: 'mv-1',
+          vehicle_type: '32 ft MXL',
+          driver_name: 'Mahesh Yadav',
           freight_amount: 25000,
           tds_amount: 500,
           owner_freight_amount: 21000,

@@ -4,6 +4,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { AuthProvider } from './contexts/AuthContext';
 import { AppLayout } from './layouts/AppLayout';
 import { AuthLayout } from './layouts/AuthLayout';
+import { ErrorBoundary } from './components/ui/ErrorBoundary';
 import { useAuthStore, type UserRole } from './store/authStore';
 import * as Pages from './pages/Placeholders';
 import DashboardPage from './pages/Dashboard';
@@ -63,9 +64,10 @@ const ProtectedRoute = ({ children, allowedRoles }: { children: React.ReactNode,
 
 function App() {
   return (
-    <QueryClientProvider client={queryClient}>
-      <Router>
-        <AuthProvider>
+    <ErrorBoundary>
+      <QueryClientProvider client={queryClient}>
+        <Router>
+          <AuthProvider>
           <Routes>
             <Route element={<AuthLayout />}>
               <Route path="/login" element={<Pages.LoginPage />} />
@@ -124,6 +126,7 @@ function App() {
         </AuthProvider>
       </Router>
     </QueryClientProvider>
+    </ErrorBoundary>
   );
 }
 

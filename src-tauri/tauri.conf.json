@@ -4,9 +4,15 @@
   "version": "1.0.0",
   "identifier": "in.ssrl.transport",
   "build": {
-    "beforeDevCommand": "npm --prefix frontend run dev",
+    "beforeDevCommand": {
+      "script": "npm run dev",
+      "cwd": "../frontend"
+    },
     "devUrl": "http://localhost:5173",
-    "beforeBuildCommand": "npm --prefix frontend run build && npm --prefix backend run build",
+    "beforeBuildCommand": {
+      "script": "npm --prefix frontend run build && npm --prefix backend run build",
+      "cwd": ".."
+    },
     "frontendDist": "../frontend/dist"
   },
   "app": {

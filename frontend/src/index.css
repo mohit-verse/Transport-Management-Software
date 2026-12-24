@@ -154,10 +154,10 @@
   flex-direction: column;
   line-height: 1em;
   will-change: transform;
+  backface-visibility: hidden;
 }
 
 .srl-odometer-roll {
-  animation-name: srl-odo-roll;
   animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
   animation-fill-mode: both;
 }
@@ -171,56 +171,58 @@
   flex-shrink: 0;
 }
 
-@keyframes srl-odo-roll {
-  from {
-    transform: translate3d(0, 0%, 0);
-  }
-  to {
-    transform: translate3d(0, var(--odo-to, 0%), 0);
-  }
-}
+@keyframes srl-odo-1  { from { transform: translateY(0%); } to { transform: translateY(-9.0909%); } }
+@keyframes srl-odo-2  { from { transform: translateY(0%); } to { transform: translateY(-18.1818%); } }
+@keyframes srl-odo-3  { from { transform: translateY(0%); } to { transform: translateY(-27.2727%); } }
+@keyframes srl-odo-4  { from { transform: translateY(0%); } to { transform: translateY(-36.3636%); } }
+@keyframes srl-odo-5  { from { transform: translateY(0%); } to { transform: translateY(-45.4545%); } }
+@keyframes srl-odo-6  { from { transform: translateY(0%); } to { transform: translateY(-54.5455%); } }
+@keyframes srl-odo-7  { from { transform: translateY(0%); } to { transform: translateY(-63.6364%); } }
+@keyframes srl-odo-8  { from { transform: translateY(0%); } to { transform: translateY(-72.7273%); } }
+@keyframes srl-odo-9  { from { transform: translateY(0%); } to { transform: translateY(-81.8182%); } }
+@keyframes srl-odo-10 { from { transform: translateY(0%); } to { transform: translateY(-90.9091%); } }
 
 @keyframes srl-page-enter {
   from {
     opacity: 0;
-    transform: translate3d(0, 14px, 0) scale(0.994);
+    transform: translateY(16px) scale(0.992);
   }
   to {
     opacity: 1;
-    transform: translate3d(0, 0, 0) scale(1);
+    transform: translateY(0px) scale(1);
   }
 }
 
 @keyframes srl-header-enter {
   from {
     opacity: 0;
-    transform: translate3d(0, 10px, 0);
+    transform: translateY(10px);
   }
   to {
     opacity: 1;
-    transform: translate3d(0, 0, 0);
+    transform: translateY(0px);
   }
 }
 
 @keyframes srl-body-enter {
   from {
     opacity: 0;
-    transform: translate3d(0, 18px, 0);
+    transform: translateY(18px);
   }
   to {
     opacity: 1;
-    transform: translate3d(0, 0, 0);
+    transform: translateY(0px);
   }
 }
 
 @keyframes srl-tab-enter {
   from {
     opacity: 0;
-    transform: translate3d(0, 10px, 0);
+    transform: translateY(10px);
   }
   to {
     opacity: 1;
-    transform: translate3d(0, 0, 0);
+    transform: translateY(0px);
   }
 }
 
@@ -251,22 +253,22 @@
 @keyframes srl-modal-pop {
   from {
     opacity: 0;
-    transform: translate3d(0, 8px, 0) scale(0.985);
+    transform: translateY(10px) scale(0.985);
   }
   to {
     opacity: 1;
-    transform: translate3d(0, 0, 0) scale(1);
+    transform: translateY(0px) scale(1);
   }
 }
 
 @keyframes srl-dropdown-in {
   from {
     opacity: 0;
-    transform: translate3d(0, -6px, 0) scale(0.985);
+    transform: translateY(-6px) scale(0.985);
   }
   to {
     opacity: 1;
-    transform: translate3d(0, 0, 0) scale(1);
+    transform: translateY(0px) scale(1);
   }
 }
 

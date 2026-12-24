@@ -20,14 +20,14 @@ interface OdometerNumberProps {
 }
 
 /**
- * Pure-CSS-keyframe 60 FPS odometer rolling number display.
- * Starts at 0 on the very first paint frame with zero rAF race conditions,
- * and uses GPU-composited translate3d percentage transforms so every digit aligns precisely.
+ * Pure-CSS static-keyframe 60 FPS odometer rolling number display.
+ * Uses dedicated static @keyframes srl-odo-0..srl-odo-10 (no CSS var() interpolation)
+ * so every browser and Tauri WebView2 rolls cleanly from 0 on frame 0.
  */
 export const OdometerNumber: React.FC<OdometerNumberProps> = ({
   value,
   className,
-  durationMs = 920,
+  durationMs = 950,
   staggerMs = 45,
   baseDelayMs = 120,
   animate = true,
@@ -64,14 +64,12 @@ export const OdometerNumber: React.FC<OdometerNumberProps> = ({
               <span
                 className={cn('srl-odometer-strip', animate && 'srl-odometer-roll')}
                 data-target={target}
-                style={
-                  {
-                    '--odo-to': toPct,
-                    transform: `translate3d(0, ${toPct}, 0)`,
-                    animationDuration: animate ? `${durationMs}ms` : undefined,
-                    animationDelay: animate ? `${delay}ms` : undefined,
-                  } as React.CSSProperties
-                }
+                style={{
+                  transform: `translateY(${toPct})`,
+                  animationName: animate && target > 0 ? `srl-odo-${target}` : 'none',
+                  animationDuration: animate && target > 0 ? `${durationMs}ms` : undefined,
+                  animationDelay: animate && target > 0 ? `${delay}ms` : undefined,
+                }}
               >
                 {DIGITS.map((d, dIdx) => (
                   <span key={dIdx} className="srl-odometer-digit">

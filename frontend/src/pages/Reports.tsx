@@ -863,7 +863,7 @@ export const Reports: React.FC = () => {
         {/* VIEW 1: FINANCIAL OVERVIEW                                            */}
         {/* ==================================================================== */}
         {activeTab === 'overview' && (
-          <div className="space-y-6">
+          <div className="animate-tab-enter space-y-6">
             {isSummaryLoading ? (
               <div className="p-12 text-center text-gray-500">Loading Financial Overview...</div>
             ) : isSummaryError ? (
@@ -1000,7 +1000,7 @@ export const Reports: React.FC = () => {
         {/* VIEW 2: PROFIT & LOSS                                                */}
         {/* ==================================================================== */}
         {activeTab === 'pnl' && (
-          <div className="space-y-6">
+          <div className="animate-tab-enter space-y-6">
             {isPnlLoading ? (
               <div className="p-12 text-center text-gray-500">Loading Profit & Loss Statement...</div>
             ) : isPnlError ? (
@@ -1117,7 +1117,7 @@ export const Reports: React.FC = () => {
         {/* VIEW 3: INCOMING PAYMENTS                                            */}
         {/* ==================================================================== */}
         {activeTab === 'incoming' && (
-          <div className="space-y-4">
+          <div className="animate-tab-enter space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-4">
               <div>
                 <h3 className="text-base font-semibold text-gray-900">Incoming Payments Ledger</h3>
@@ -1260,7 +1260,7 @@ export const Reports: React.FC = () => {
         {/* VIEW 4: OUTGOING PAYMENTS                                            */}
         {/* ==================================================================== */}
         {activeTab === 'outgoing' && (
-          <div className="space-y-4">
+          <div className="animate-tab-enter space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-4">
               <div>
                 <h3 className="text-base font-semibold text-gray-900">Outgoing Payments Ledger</h3>
@@ -1403,7 +1403,7 @@ export const Reports: React.FC = () => {
         {/* VIEW 5: PAYMENT MODES                                                */}
         {/* ==================================================================== */}
         {activeTab === 'modes' && (
-          <div className="space-y-4">
+          <div className="animate-tab-enter space-y-4">
             <div className="flex items-center justify-between">
               <div>
                 <h3 className="text-base font-semibold text-gray-900">Payment Modes Breakdown</h3>
@@ -1484,7 +1484,7 @@ export const Reports: React.FC = () => {
         {/* VIEW 6: PARTY CREDITS                                                */}
         {/* ==================================================================== */}
         {activeTab === 'credits' && (
-          <div className="space-y-6">
+          <div className="animate-tab-enter space-y-6">
             <div className="flex items-center justify-between">
               <div>
                 <h3 className="text-base font-semibold text-gray-900">Party Credits Summary</h3>
@@ -1570,7 +1570,7 @@ export const Reports: React.FC = () => {
         {/* VIEW 7: TDS REPORT                                                   */}
         {/* ==================================================================== */}
         {activeTab === 'tds' && (
-          <div className="space-y-4">
+          <div className="animate-tab-enter space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-4">
               <div>
                 <h3 className="text-base font-semibold text-gray-900">TDS Deduction Ledger</h3>
@@ -1721,7 +1721,7 @@ export const Reports: React.FC = () => {
         {/* VIEW 8: BILL RECONCILIATION                                          */}
         {/* ==================================================================== */}
         {activeTab === 'bill-recon' && (
-          <div className="space-y-4">
+          <div className="animate-tab-enter space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-4">
               <div>
                 <h3 className="text-base font-semibold text-gray-900">Bill Payment Reconciliation</h3>

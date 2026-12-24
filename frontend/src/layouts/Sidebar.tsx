@@ -141,7 +141,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ isMobile, onClose }) => {
           <span className="flex items-center gap-2.5 min-w-0">
             <item.icon
               className={cn(
-                'h-[17px] w-[17px] flex-shrink-0',
+                'h-[17px] w-[17px] flex-shrink-0 transition-transform duration-150 group-hover:scale-105',
                 isActive ? 'text-white' : 'text-[#4A4A4A] group-hover:text-[#0A0A0A]'
               )}
               aria-hidden="true"

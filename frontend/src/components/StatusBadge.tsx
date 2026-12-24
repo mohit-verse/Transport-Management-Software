@@ -89,7 +89,7 @@ export const StatusBadge = ({ status, label, className }: StatusBadgeProps) => {
   return (
     <span
       className={cn(
-        'inline-flex items-center rounded-full px-2.5 py-0.5 font-mono text-[11px] font-semibold tracking-tight whitespace-nowrap',
+        'inline-flex items-center rounded-full px-2.5 py-0.5 font-mono text-[11px] font-semibold tracking-tight whitespace-nowrap transition-[background-color,color,border-color,transform] duration-150',
         getStyle(),
         className
       )}

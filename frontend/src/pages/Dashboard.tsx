@@ -229,7 +229,7 @@ export const DashboardPage: React.FC = () => {
             {/* Middle 2x2 KPI Bento */}
             <div className="grid grid-cols-2 gap-3 rounded-3xl border border-[#E4E4E4] bg-white p-4 lg:col-span-4">
               {/* Top-left Hero Gradient Tile: Total Trips */}
-              <div className="flex flex-col justify-between rounded-[20px] srl-gradient p-4">
+              <div className="srl-card-hover flex flex-col justify-between rounded-[20px] srl-gradient p-4">
                 <div className="flex items-center justify-between">
                   <span className="text-xs font-semibold text-[#0A0A0A]">Total Trips</span>
                   <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#111111] text-white">
@@ -248,7 +248,7 @@ export const DashboardPage: React.FC = () => {
               </div>
 
               {/* Top-right: Total Payables */}
-              <div className="flex flex-col justify-between rounded-[20px] border border-[#E4E4E4] bg-[#F7F7F7] p-4">
+              <div className="srl-card-hover flex flex-col justify-between rounded-[20px] border border-[#E4E4E4] bg-[#F7F7F7] p-4">
                 <div className="flex items-center justify-between">
                   <span className="text-xs font-semibold text-[#4A4A4A]">Total Payables</span>
                   <span className="flex h-7 w-7 items-center justify-center rounded-lg border border-[#E4E4E4] bg-white text-[#0A0A0A]">
@@ -262,7 +262,7 @@ export const DashboardPage: React.FC = () => {
               </div>
 
               {/* Bottom-left: Net P&L */}
-              <div className="flex flex-col justify-between rounded-[20px] border border-[#E4E4E4] bg-[#F7F7F7] p-4">
+              <div className="srl-card-hover flex flex-col justify-between rounded-[20px] border border-[#E4E4E4] bg-[#F7F7F7] p-4">
                 <div className="flex items-center justify-between">
                   <span className="text-xs font-semibold text-[#4A4A4A]">Net P&amp;L (Pay)</span>
                   <span className="flex h-7 w-7 items-center justify-center rounded-lg border border-[#E4E4E4] bg-white text-[#0A0A0A]">
@@ -278,7 +278,7 @@ export const DashboardPage: React.FC = () => {
               {/* Bottom-right: Own Fleet Trips */}
               <Link
                 to="/own-fleet"
-                className="flex flex-col justify-between rounded-[20px] border border-[#E4E4E4] bg-[#F7F7F7] p-4 transition-colors hover:bg-[#F0F0F0]"
+                className="srl-card-hover flex flex-col justify-between rounded-[20px] border border-[#E4E4E4] bg-[#F7F7F7] p-4 hover:bg-[#F0F0F0]"
               >
                 <div className="flex items-center justify-between">
                   <span className="text-xs font-semibold text-[#4A4A4A]">Own Fleet Trips</span>
@@ -347,10 +347,10 @@ export const DashboardPage: React.FC = () => {
               <h2 className="text-base font-bold text-[#0A0A0A]">Needs Attention</h2>
               <span className="text-xs text-[#595959]">Operational alerts &amp; pending settlements</span>
             </div>
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            <div className="srl-stagger grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
               <Link
                 to="/trips"
-                className="flex flex-col justify-between gap-2 rounded-[20px] bg-[#111111] p-4 transition-opacity hover:opacity-95"
+                className="srl-card-hover flex flex-col justify-between gap-2 rounded-[20px] bg-[#111111] p-4 hover:opacity-95"
               >
                 <div className="flex items-center justify-between">
                   <span className="text-xs font-semibold text-white">Pending PODs</span>
@@ -366,7 +366,7 @@ export const DashboardPage: React.FC = () => {
 
               <Link
                 to="/bills"
-                className="flex flex-col justify-between gap-2 rounded-[20px] border border-[#E4E4E4] bg-white p-4 transition-colors hover:bg-[#F7F7F7]"
+                className="srl-card-hover flex flex-col justify-between gap-2 rounded-[20px] border border-[#E4E4E4] bg-white p-4 hover:bg-[#F7F7F7]"
               >
                 <div className="flex items-center justify-between">
                   <span className="text-xs font-semibold text-[#4A4A4A]">Unpaid Bills</span>
@@ -382,7 +382,7 @@ export const DashboardPage: React.FC = () => {
 
               <Link
                 to="/own-fleet"
-                className="flex flex-col justify-between gap-2 rounded-[20px] border border-[#E4E4E4] bg-white p-4 transition-colors hover:bg-[#F7F7F7]"
+                className="srl-card-hover flex flex-col justify-between gap-2 rounded-[20px] border border-[#E4E4E4] bg-white p-4 hover:bg-[#F7F7F7]"
               >
                 <div className="flex items-center justify-between">
                   <span className="text-xs font-semibold text-[#4A4A4A]">Own Fleet</span>
@@ -398,7 +398,7 @@ export const DashboardPage: React.FC = () => {
 
               <Link
                 to="/documents"
-                className="flex flex-col justify-between gap-2 rounded-[20px] border border-[#E4E4E4] bg-white p-4 transition-colors hover:bg-[#F7F7F7]"
+                className="srl-card-hover flex flex-col justify-between gap-2 rounded-[20px] border border-[#E4E4E4] bg-white p-4 hover:bg-[#F7F7F7]"
               >
                 <div className="flex items-center justify-between">
                   <span className="text-xs font-semibold text-[#4A4A4A]">Documents Index</span>

@@ -183,7 +183,7 @@ export default function BillingSettings() {
 
       {/* TEMPLATES TAB CONTENT */}
       {activeTab === 'templates' && (
-        <div className="space-y-6">
+        <div className="animate-tab-enter space-y-6">
           {/* Top action row */}
           <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 bg-white p-4 rounded-lg border border-gray-200 shadow-sm">
             <div>
@@ -443,7 +443,7 @@ export default function BillingSettings() {
 
       {/* NUMBERING SERIES TAB CONTENT */}
       {activeTab === 'numbering' && (
-        <div className="space-y-6">
+        <div className="animate-tab-enter space-y-6">
           <NumberingSeriesManager />
         </div>
       )}

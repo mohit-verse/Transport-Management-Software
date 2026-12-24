@@ -1,51 +1,38 @@
-import React, { useEffect, useState } from 'react';
+import React from 'react';
 import { cn } from '../utils/utils';
 
 // Extra '0' at index 10 lets trailing zeros spin a crisp full lap on load/navigation
 const DIGITS = ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9', '0'];
+const STEP_PCT = 100 / DIGITS.length;
 
 interface OdometerNumberProps {
   /** Formatted string or number to display with rolling digit columns (e.g. "₹50,000", 15, "42%"). */
   value: string | number;
   className?: string;
-  /** Transition duration in milliseconds for each rolling digit column. */
+  /** Animation duration in milliseconds for each rolling digit column. */
   durationMs?: number;
   /** Stagger delay in milliseconds between consecutive digit columns. */
   staggerMs?: number;
+  /** Base delay in milliseconds before digits begin rolling (syncs cleanly with page entrance). */
+  baseDelayMs?: number;
   /** Disable rolling animation when set to false. */
   animate?: boolean;
 }
 
 /**
- * GPU-composited 60 FPS odometer rolling number display.
- * Uses translate3d transforms on digit strips so layout never thrashes on load or route change.
+ * Pure-CSS-keyframe 60 FPS odometer rolling number display.
+ * Starts at 0 on the very first paint frame with zero rAF race conditions,
+ * and uses GPU-composited translate3d percentage transforms so every digit aligns precisely.
  */
 export const OdometerNumber: React.FC<OdometerNumberProps> = ({
   value,
   className,
-  durationMs = 720,
-  staggerMs = 34,
+  durationMs = 920,
+  staggerMs = 45,
+  baseDelayMs = 120,
   animate = true,
 }) => {
   const text = typeof value === 'number' ? String(Math.round(value)) : value;
-  const [settled, setSettled] = useState(!animate);
-
-  useEffect(() => {
-    if (!animate) {
-      setSettled(true);
-      return;
-    }
-    let innerFrame = 0;
-    const outerFrame = requestAnimationFrame(() => {
-      innerFrame = requestAnimationFrame(() => {
-        setSettled(true);
-      });
-    });
-    return () => {
-      cancelAnimationFrame(outerFrame);
-      if (innerFrame) cancelAnimationFrame(innerFrame);
-    };
-  }, [animate]);
 
   let digitIndex = 0;
   let seenNonZero = false;
@@ -68,18 +55,23 @@ export const OdometerNumber: React.FC<OdometerNumberProps> = ({
           const currentDigitIndex = digitIndex++;
           const numDigit = Number(char);
           // Roll trailing zeros in non-zero numbers a full lap (0 -> 10) for authentic odometer feel
-          const target = settled ? (numDigit === 0 && seenNonZero ? 10 : numDigit) : 0;
-          const delay = Math.min(currentDigitIndex * staggerMs, 240);
+          const target = numDigit === 0 && seenNonZero ? 10 : numDigit;
+          const toPct = `-${(target * STEP_PCT).toFixed(4)}%`;
+          const delay = baseDelayMs + Math.min(currentDigitIndex * staggerMs, 320);
 
           return (
-            <span key={`d-${text.length - idx}`} className="srl-odometer-window">
+            <span key={`d-${text.length - idx}-${target}`} className="srl-odometer-window">
               <span
-                className="srl-odometer-strip"
-                style={{
-                  transform: `translate3d(0, -${target}em, 0)`,
-                  transitionDuration: `${durationMs}ms`,
-                  transitionDelay: `${delay}ms`,
-                }}
+                className={cn('srl-odometer-strip', animate && 'srl-odometer-roll')}
+                data-target={target}
+                style={
+                  {
+                    '--odo-to': toPct,
+                    transform: `translate3d(0, ${toPct}, 0)`,
+                    animationDuration: animate ? `${durationMs}ms` : undefined,
+                    animationDelay: animate ? `${delay}ms` : undefined,
+                  } as React.CSSProperties
+                }
               >
                 {DIGITS.map((d, dIdx) => (
                   <span key={dIdx} className="srl-odometer-digit">

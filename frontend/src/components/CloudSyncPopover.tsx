@@ -94,7 +94,7 @@ export const CloudSyncPopover: React.FC<CloudSyncPopoverProps> = ({ data, onClos
     <div
       role="dialog"
       aria-label="Local DB and Cloud Sync status"
-      className="animate-dropdown-in absolute right-0 z-50 mt-2.5 w-[360px] max-w-[90vw] rounded-3xl border border-[#E4E4E4] bg-white p-5 shadow-[0_24px_64px_rgba(0,0,0,0.18)]"
+      className="animate-dropdown-in w-[360px] max-w-[calc(100vw-24px)] rounded-3xl border border-[#E4E4E4] bg-white p-5 shadow-[0_24px_64px_rgba(0,0,0,0.18)]"
     >
       <div className="mb-3.5 flex items-center justify-between">
         <div className="flex items-center gap-2 text-sm font-bold text-[#0A0A0A]">

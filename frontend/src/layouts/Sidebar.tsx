@@ -368,7 +368,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ isMobile, onClose }) => {
         }
       }}
       className={cn(
-        'fixed left-6 top-6 bottom-6 z-40 hidden md:flex flex-col transition-all duration-[250ms] ease-[cubic-bezier(0.33,1,0.68,1)]',
+        'fixed left-6 top-6 bottom-6 z-40 hidden md:flex flex-col transition-[width] duration-[220ms] ease-[cubic-bezier(0.22,1,0.36,1)]',
         expanded ? 'w-[260px]' : 'w-20'
       )}
     >

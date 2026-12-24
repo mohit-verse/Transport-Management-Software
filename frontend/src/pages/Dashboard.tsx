@@ -17,6 +17,7 @@ import api from '../services/api';
 import { useAuthStore } from '../store/authStore';
 import { PageContainer } from '../components/PageContainer';
 import { AmountDisplay } from '../components/AmountDisplay';
+import { OdometerNumber } from '../components/OdometerNumber';
 import { StatusBadge, type StatusType } from '../components/StatusBadge';
 import { DatePicker } from '../components/ui/DatePicker';
 import { DetailSkeleton } from '../components/ui/Skeleton';
@@ -138,7 +139,7 @@ export const DashboardPage: React.FC = () => {
           </Link>
           <Link
             to="/bills/new"
-            className="inline-flex h-10 items-center gap-1.5 rounded-full srl-gradient px-4 text-xs font-semibold text-[#0A0A0A] transition-all hover:brightness-95"
+            className="inline-flex h-10 items-center gap-1.5 rounded-full srl-gradient px-4 text-xs font-semibold text-[#0A0A0A] transition-opacity hover:opacity-90"
           >
             <Receipt className="h-3.5 w-3.5" aria-hidden="true" />
             <span>Generate Bill</span>
@@ -236,7 +237,7 @@ export const DashboardPage: React.FC = () => {
                   </span>
                 </div>
                 <div className="font-mono text-2xl font-bold text-[#0A0A0A]">
-                  {Math.round(data.businessSnapshot.totalTrips)}
+                  <OdometerNumber value={String(Math.round(data.businessSnapshot.totalTrips))} />
                 </div>
                 <div className="flex items-center gap-1.5">
                   <span className="rounded-full bg-[#111111] px-2 py-0.5 font-mono text-[10px] font-semibold text-white">
@@ -286,7 +287,7 @@ export const DashboardPage: React.FC = () => {
                   </span>
                 </div>
                 <div className="font-mono text-2xl font-bold text-[#0A0A0A]">
-                  {Math.round(data.businessSnapshot.ownFleetTrips)}
+                  <OdometerNumber value={String(Math.round(data.businessSnapshot.ownFleetTrips))} />
                 </div>
                 <span className="text-[11px] text-[#595959]">SRL-owned trucks</span>
               </Link>
@@ -302,26 +303,30 @@ export const DashboardPage: React.FC = () => {
               <div className="space-y-4 rounded-2xl border border-[#E4E4E4] bg-[#F7F7F7] p-4">
                 <div>
                   <div className="mb-1.5 flex items-center justify-between text-xs">
-                    <span className="font-semibold text-[#0A0A0A]">Incoming ({incomingPct}%)</span>
+                    <span className="font-semibold text-[#0A0A0A]">
+                      Incoming (<OdometerNumber value={`${incomingPct}%`} />)
+                    </span>
                     <AmountDisplay amount={incoming} className="text-xs" />
                   </div>
                   <div className="h-3 w-full overflow-hidden rounded-full bg-[#E4E4E4]">
                     <div
-                      className="h-full rounded-full srl-gradient transition-all duration-300"
-                      style={{ width: `${Math.max(incomingPct, 6)}%` }}
+                      className="h-full w-full origin-left rounded-full srl-gradient transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)]"
+                      style={{ transform: `scaleX(${Math.max(incomingPct, 6) / 100})` }}
                     />
                   </div>
                 </div>
 
                 <div>
                   <div className="mb-1.5 flex items-center justify-between text-xs">
-                    <span className="font-semibold text-[#0A0A0A]">Outgoing ({outgoingPct}%)</span>
+                    <span className="font-semibold text-[#0A0A0A]">
+                      Outgoing (<OdometerNumber value={`${outgoingPct}%`} />)
+                    </span>
                     <AmountDisplay amount={outgoing} className="text-xs" />
                   </div>
                   <div className="h-3 w-full overflow-hidden rounded-full bg-[#E4E4E4]">
                     <div
-                      className="h-full rounded-full bg-[#111111] transition-all duration-300"
-                      style={{ width: `${Math.max(outgoingPct, 6)}%` }}
+                      className="h-full w-full origin-left rounded-full bg-[#111111] transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)]"
+                      style={{ transform: `scaleX(${Math.max(outgoingPct, 6) / 100})` }}
                     />
                   </div>
                 </div>
@@ -353,7 +358,7 @@ export const DashboardPage: React.FC = () => {
                 </div>
                 <div className="flex items-end justify-between">
                   <span className="font-mono text-[26px] font-bold text-white">
-                    {Math.round(data.needsAttention.pendingPodTrips)}
+                    <OdometerNumber value={String(Math.round(data.needsAttention.pendingPodTrips))} />
                   </span>
                   <span className="text-[11px] text-[#F8A888]">Awaiting POD</span>
                 </div>
@@ -369,7 +374,7 @@ export const DashboardPage: React.FC = () => {
                 </div>
                 <div className="flex items-end justify-between">
                   <span className="font-mono text-[26px] font-bold text-[#0A0A0A]">
-                    {Math.round(data.needsAttention.unpaidBills)}
+                    <OdometerNumber value={String(Math.round(data.needsAttention.unpaidBills))} />
                   </span>
                   <span className="text-[11px] text-[#595959]">Generated / Submitted</span>
                 </div>
@@ -385,7 +390,7 @@ export const DashboardPage: React.FC = () => {
                 </div>
                 <div className="flex items-end justify-between">
                   <span className="font-mono text-[26px] font-bold text-[#0A0A0A]">
-                    {Math.round(data.businessSnapshot.ownFleetTrips)}
+                    <OdometerNumber value={String(Math.round(data.businessSnapshot.ownFleetTrips))} />
                   </span>
                   <span className="text-[11px] text-[#595959]">Fleet trips</span>
                 </div>

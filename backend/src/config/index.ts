@@ -45,7 +45,7 @@ export const parseEnv = (rawEnv: NodeJS.ProcessEnv) => {
 const _env = parseEnv(process.env);
 
 if (!_env.success) {
-  console.error('❌ Invalid environment variables:', _env.error.format());
+  console.error('❌ Invalid environment variables:', z.treeifyError(_env.error));
   process.exit(1);
 }
 

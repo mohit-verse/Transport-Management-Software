@@ -5,7 +5,6 @@ import { useAuthStore } from '../store/authStore';
 import { useUIStore } from '../store/uiStore';
 import { ErrorBoundary } from '../components/ui/ErrorBoundary';
 import { GlobalSearchModal } from '../components/GlobalSearchModal';
-import { cn } from '../utils/utils';
 
 export const AppLayout: React.FC = () => {
   const token = useAuthStore((state) => state.token);
@@ -22,7 +21,6 @@ export const AppLayout: React.FC = () => {
   const setMobileMenuOpen = useUIStore((s) => s.setMobileMenuOpen);
 
   const isSearchOpen = activeOverlays.includes('global-search');
-  const isBlurred = sidebarHovered || profileDropdownOpen || activeOverlays.length > 0;
 
   // Global Ctrl+K / Cmd+K shortcut for Global Search
   useEffect(() => {
@@ -87,15 +85,15 @@ export const AppLayout: React.FC = () => {
         <Sidebar />
       </ErrorBoundary>
 
-      {/* Apple-style frosted blur backdrop when Sidebar expands on hover (z-35, below Sidebar z-40) */}
+      {/* Minimal darkened scrim when Sidebar expands on hover (z-35, below Sidebar z-40) */}
       {sidebarHovered && !profileDropdownOpen && activeOverlays.length === 0 && (
         <div
-          className="fixed inset-0 z-[35] hidden md:block srl-glass-backdrop pointer-events-none"
+          className="fixed inset-0 z-[35] hidden md:block srl-sidebar-scrim pointer-events-none"
           aria-hidden="true"
         />
       )}
 
-      {/* Apple-style frosted blur backdrop when Profile Dropdown or Popover is open (z-45, above Sidebar z-40) */}
+      {/* Minimal darkened scrim when Profile Dropdown or Popover is open (z-45, above Sidebar z-40) */}
       {(profileDropdownOpen || activeOverlays.includes('cloud-sync-popover')) && (
         <div
           className="fixed inset-0 z-[45] srl-glass-backdrop"
@@ -123,13 +121,11 @@ export const AppLayout: React.FC = () => {
       )}
 
       {/* Main Content Area — No Top Navbar; offset 124px for detached floating rail */}
-      <main
-        className={cn(
-          'relative z-0 flex-1 min-w-0 overflow-y-auto focus:outline-none md:pl-[124px] transition-[filter] duration-[250ms] ease-[cubic-bezier(0.33,1,0.68,1)]',
-          isBlurred && 'srl-content-blurred'
-        )}
-      >
-        <div className="animate-page-enter mx-auto h-full max-w-[1320px] px-4 py-6 sm:px-6 md:px-5">
+      <main className="relative flex-1 min-w-0 overflow-y-auto focus:outline-none md:pl-[124px]">
+        <div
+          key={location.pathname}
+          className="animate-page-enter mx-auto h-full max-w-[1320px] px-4 py-6 sm:px-6 md:px-5"
+        >
           <ErrorBoundary resetKey={location.pathname}>
             <Outlet />
           </ErrorBoundary>

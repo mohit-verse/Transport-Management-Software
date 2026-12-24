@@ -1,4 +1,5 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, useCallback } from 'react';
+import { createPortal } from 'react-dom';
 import { Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { Search, ChevronDown, Sliders, UserCog, LogOut } from 'lucide-react';
@@ -6,6 +7,11 @@ import api from '../services/api';
 import { useAuthStore } from '../store/authStore';
 import { useUIStore } from '../store/uiStore';
 import { CloudSyncPopover, type SyncStatusSummary } from '../components/CloudSyncPopover';
+
+interface PopoverCoords {
+  top: number;
+  right: number;
+}
 
 export const FloatingUtilityCluster: React.FC = () => {
   const user = useAuthStore((state) => state.user);
@@ -17,8 +23,13 @@ export const FloatingUtilityCluster: React.FC = () => {
   const setOverlayOpen = useUIStore((s) => s.setOverlayOpen);
 
   const [isSyncOpen, setIsSyncOpen] = useState(false);
+  const [syncCoords, setSyncCoords] = useState<PopoverCoords | null>(null);
+  const [profileCoords, setProfileCoords] = useState<PopoverCoords | null>(null);
+
   const syncRef = useRef<HTMLDivElement>(null);
+  const syncMenuRef = useRef<HTMLDivElement>(null);
   const profileRef = useRef<HTMLDivElement>(null);
+  const profileMenuRef = useRef<HTMLDivElement>(null);
 
   const canFetchRealApis = Boolean(token && token !== 'fake-jwt-token');
 
@@ -34,18 +45,74 @@ export const FloatingUtilityCluster: React.FC = () => {
     refetchInterval: 60000,
   });
 
+  const measureAnchor = useCallback((el: HTMLElement | null): PopoverCoords | null => {
+    if (!el) return null;
+    const rect = el.getBoundingClientRect();
+    return {
+      top: Math.round(rect.bottom + 10),
+      right: Math.max(12, Math.round(window.innerWidth - rect.right)),
+    };
+  }, []);
+
   useEffect(() => {
     setOverlayOpen('cloud-sync-popover', isSyncOpen);
     return () => setOverlayOpen('cloud-sync-popover', false);
   }, [isSyncOpen, setOverlayOpen]);
 
   useEffect(() => {
+    return () => {
+      setProfileOpen(false);
+    };
+  }, [setProfileOpen]);
+
+  useEffect(() => {
+    if (!isSyncOpen) {
+      setSyncCoords(null);
+      return;
+    }
+    const update = () => setSyncCoords(measureAnchor(syncRef.current));
+    update();
+    window.addEventListener('resize', update);
+    window.addEventListener('scroll', update, true);
+    return () => {
+      window.removeEventListener('resize', update);
+      window.removeEventListener('scroll', update, true);
+    };
+  }, [isSyncOpen, measureAnchor]);
+
+  useEffect(() => {
+    if (!profileOpen) {
+      setProfileCoords(null);
+      return;
+    }
+    const update = () => setProfileCoords(measureAnchor(profileRef.current));
+    update();
+    window.addEventListener('resize', update);
+    window.addEventListener('scroll', update, true);
+    return () => {
+      window.removeEventListener('resize', update);
+      window.removeEventListener('scroll', update, true);
+    };
+  }, [profileOpen, measureAnchor]);
+
+  useEffect(() => {
     if (!isSyncOpen && !profileOpen) return;
     const onClickOutside = (e: MouseEvent) => {
-      if (isSyncOpen && syncRef.current && !syncRef.current.contains(e.target as Node)) {
+      const target = e.target as Node;
+      if (
+        isSyncOpen &&
+        syncRef.current &&
+        !syncRef.current.contains(target) &&
+        !(syncMenuRef.current && syncMenuRef.current.contains(target))
+      ) {
         setIsSyncOpen(false);
       }
-      if (profileOpen && profileRef.current && !profileRef.current.contains(e.target as Node)) {
+      if (
+        profileOpen &&
+        profileRef.current &&
+        !profileRef.current.contains(target) &&
+        !(profileMenuRef.current && profileMenuRef.current.contains(target))
+      ) {
         setProfileOpen(false);
       }
     };
@@ -95,7 +162,7 @@ export const FloatingUtilityCluster: React.FC = () => {
         </kbd>
       </button>
 
-      {/* Cloud Synced Chip + Popover */}
+      {/* Cloud Synced Chip + Portaled Popover */}
       <div className="relative" ref={syncRef}>
         <button
           type="button"
@@ -103,6 +170,7 @@ export const FloatingUtilityCluster: React.FC = () => {
             setProfileOpen(false);
             setIsSyncOpen((v) => !v);
           }}
+          aria-expanded={isSyncOpen}
           className="inline-flex h-11 items-center gap-2 rounded-full border border-[#E4E4E4] bg-white px-4 text-xs font-semibold text-[#0A0A0A] shadow-2xs transition-colors hover:border-[#CFCFCF]"
           title="Local PostgreSQL + Cloudflare Sync"
         >
@@ -115,14 +183,21 @@ export const FloatingUtilityCluster: React.FC = () => {
           <span className="hidden sm:inline">{syncLabel}</span>
         </button>
 
-        {isSyncOpen && (
-          <div className="relative z-50">
-            <CloudSyncPopover data={syncData} onClose={() => setIsSyncOpen(false)} />
-          </div>
-        )}
+        {isSyncOpen &&
+          syncCoords &&
+          createPortal(
+            <div
+              ref={syncMenuRef}
+              style={{ top: `${syncCoords.top}px`, right: `${syncCoords.right}px` }}
+              className="fixed z-50"
+            >
+              <CloudSyncPopover data={syncData} onClose={() => setIsSyncOpen(false)} />
+            </div>,
+            document.body
+          )}
       </div>
 
-      {/* Top-Right Profile Dropdown Trigger */}
+      {/* Top-Right Profile Dropdown Trigger + Portaled Menu */}
       <div className="relative" ref={profileRef}>
         <button
           type="button"
@@ -151,65 +226,70 @@ export const FloatingUtilityCluster: React.FC = () => {
           />
         </button>
 
-        {profileOpen && (
-          <div
-            role="menu"
-            className="animate-dropdown-in absolute right-0 z-50 mt-2.5 w-[300px] rounded-3xl border border-[#E4E4E4] bg-white p-2.5 shadow-[0_24px_60px_rgba(0,0,0,0.16)]"
-          >
-            <div className="px-3 py-1.5 font-mono text-[10px] font-bold uppercase tracking-wider text-[#595959]">
-              Account &amp; Administration
-            </div>
-
-            {user?.role === 'OWNER' && (
-              <>
-                <Link
-                  to="/settings/billing"
-                  role="menuitem"
-                  onClick={() => setProfileOpen(false)}
-                  className="mt-1 flex items-center gap-3 rounded-2xl px-3 py-2.5 transition-colors hover:bg-[#FDEEE8]"
-                >
-                  <span className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-xl srl-gradient text-[#0A0A0A]">
-                    <Sliders className="h-4 w-4" aria-hidden="true" />
-                  </span>
-                  <div className="min-w-0 leading-tight">
-                    <div className="text-[13px] font-semibold text-[#0A0A0A]">Billing Settings</div>
-                    <div className="text-[11px] text-[#4A4A4A]">Bill Designer, templates, FY series</div>
-                  </div>
-                </Link>
-
-                <Link
-                  to="/settings/users"
-                  role="menuitem"
-                  onClick={() => setProfileOpen(false)}
-                  className="mt-0.5 flex items-center gap-3 rounded-2xl px-3 py-2.5 transition-colors hover:bg-[#F7F7F7]"
-                >
-                  <span className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-xl bg-[#F0F0F0] text-[#0A0A0A]">
-                    <UserCog className="h-4 w-4" aria-hidden="true" />
-                  </span>
-                  <div className="min-w-0 leading-tight">
-                    <div className="text-[13px] font-semibold text-[#0A0A0A]">Users &amp; Roles</div>
-                    <div className="text-[11px] text-[#4A4A4A]">Owner, Staff &amp; CA access control</div>
-                  </div>
-                </Link>
-              </>
-            )}
-
-            <div className="my-2 h-px bg-[#E4E4E4]" />
-
-            <button
-              type="button"
-              role="menuitem"
-              onClick={() => {
-                setProfileOpen(false);
-                logout();
-              }}
-              className="flex w-full items-center gap-3 rounded-2xl px-3 py-2.5 text-left text-[13px] font-semibold text-[#B8390F] transition-colors hover:bg-[#FDEEE8]"
+        {profileOpen &&
+          profileCoords &&
+          createPortal(
+            <div
+              ref={profileMenuRef}
+              role="menu"
+              style={{ top: `${profileCoords.top}px`, right: `${profileCoords.right}px` }}
+              className="animate-dropdown-in fixed z-50 w-[300px] max-w-[calc(100vw-24px)] rounded-3xl border border-[#E4E4E4] bg-white p-2.5 shadow-[0_24px_60px_rgba(0,0,0,0.18)]"
             >
-              <LogOut className="h-4 w-4" aria-hidden="true" />
-              <span>Sign Out</span>
-            </button>
-          </div>
-        )}
+              <div className="px-3 py-1.5 font-mono text-[10px] font-bold uppercase tracking-wider text-[#595959]">
+                Account &amp; Administration
+              </div>
+
+              {user?.role === 'OWNER' && (
+                <>
+                  <Link
+                    to="/settings/billing"
+                    role="menuitem"
+                    onClick={() => setProfileOpen(false)}
+                    className="mt-1 flex items-center gap-3 rounded-2xl px-3 py-2.5 transition-colors hover:bg-[#FDEEE8]"
+                  >
+                    <span className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-xl srl-gradient text-[#0A0A0A]">
+                      <Sliders className="h-4 w-4" aria-hidden="true" />
+                    </span>
+                    <div className="min-w-0 leading-tight">
+                      <div className="text-[13px] font-semibold text-[#0A0A0A]">Billing Settings</div>
+                      <div className="text-[11px] text-[#4A4A4A]">Bill Designer, templates, FY series</div>
+                    </div>
+                  </Link>
+
+                  <Link
+                    to="/settings/users"
+                    role="menuitem"
+                    onClick={() => setProfileOpen(false)}
+                    className="mt-0.5 flex items-center gap-3 rounded-2xl px-3 py-2.5 transition-colors hover:bg-[#F7F7F7]"
+                  >
+                    <span className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-xl bg-[#F0F0F0] text-[#0A0A0A]">
+                      <UserCog className="h-4 w-4" aria-hidden="true" />
+                    </span>
+                    <div className="min-w-0 leading-tight">
+                      <div className="text-[13px] font-semibold text-[#0A0A0A]">Users &amp; Roles</div>
+                      <div className="text-[11px] text-[#4A4A4A]">Owner, Staff &amp; CA access control</div>
+                    </div>
+                  </Link>
+                </>
+              )}
+
+              <div className="my-2 h-px bg-[#E4E4E4]" />
+
+              <button
+                type="button"
+                role="menuitem"
+                onClick={() => {
+                  setProfileOpen(false);
+                  logout();
+                }}
+                className="flex w-full items-center gap-3 rounded-2xl px-3 py-2.5 text-left text-[13px] font-semibold text-[#B8390F] transition-colors hover:bg-[#FDEEE8]"
+              >
+                <LogOut className="h-4 w-4" aria-hidden="true" />
+                <span>Sign Out</span>
+              </button>
+            </div>,
+            document.body
+          )}
       </div>
     </div>
   );

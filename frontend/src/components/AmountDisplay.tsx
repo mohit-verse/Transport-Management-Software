@@ -1,12 +1,18 @@
 import React from 'react';
 import { cn } from '../utils/utils';
+import { OdometerNumber } from './OdometerNumber';
 
 interface AmountDisplayProps {
   amount: number | string;
   className?: string;
+  animate?: boolean;
 }
 
-export const AmountDisplay: React.FC<AmountDisplayProps> = ({ amount, className }) => {
+export const AmountDisplay: React.FC<AmountDisplayProps> = ({
+  amount,
+  className,
+  animate = true,
+}) => {
   const num = typeof amount === 'number' ? amount : (parseFloat(String(amount)) || 0);
   const rounded = Math.round(num);
   const isNegative = rounded < 0;
@@ -16,16 +22,18 @@ export const AmountDisplay: React.FC<AmountDisplayProps> = ({ amount, className 
     minimumFractionDigits: 0,
     maximumFractionDigits: 0,
   }).format(Math.abs(rounded));
+  const displayValue = `${isNegative ? '-' : ''}${formattedAmount}`;
 
   return (
-    <span
+    <OdometerNumber
+      value={displayValue}
+      animate={animate}
       className={cn(
         'font-mono font-semibold tabular-nums',
         isNegative ? 'text-[#B8390F]' : 'text-[#0A0A0A]',
         className
       )}
-    >
-      {isNegative ? '-' : ''}{formattedAmount}
-    </span>
+    />
   );
 };
+

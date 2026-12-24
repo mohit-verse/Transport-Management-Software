@@ -9,7 +9,7 @@ export const createOwnerSchema = z.object({
     city: z.string().optional(),
     state: z.string().optional(),
     pan_number: z.string().optional(),
-    bank_details: z.record(z.any()).optional(),
+    bank_details: z.record(z.string(), z.any()).optional(),
   })
 });
 
@@ -21,6 +21,6 @@ export const updateOwnerSchema = z.object({
     city: z.string().optional(),
     state: z.string().optional(),
     pan_number: z.string().optional(),
-    bank_details: z.record(z.any()).optional(),
+    bank_details: z.record(z.string(), z.any()).optional(),
   })
 });

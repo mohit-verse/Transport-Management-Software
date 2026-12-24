@@ -29,7 +29,7 @@ describe('LoginPage', () => {
     useAuthStore.setState({ user: null, token: null });
   });
 
-  it('renders login form inputs and dev quick buttons in development mode', () => {
+  it('renders login form inputs without development quick login buttons', () => {
     render(
       <MemoryRouter>
         <LoginPage />
@@ -39,34 +39,10 @@ describe('LoginPage', () => {
     expect(screen.getByLabelText(/Mobile Number/i)).toBeInTheDocument();
     expect(screen.getByLabelText(/Password/i)).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /^Sign In$/i })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /^Owner$/i })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /^Staff$/i })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /^CA$/i })).toBeInTheDocument();
-  });
-
-  it('isolates dev quick buttons when import.meta.env.DEV is false', () => {
-    const originalDev = import.meta.env.DEV;
-    try {
-      // Simulate production environment
-      (import.meta.env as any).DEV = false;
-
-      render(
-        <MemoryRouter>
-          <LoginPage />
-        </MemoryRouter>
-      );
-
-      expect(screen.queryByText(/Or development quick login/i)).not.toBeInTheDocument();
-      expect(screen.queryByRole('button', { name: /^Owner$/i })).not.toBeInTheDocument();
-      expect(screen.queryByRole('button', { name: /^Staff$/i })).not.toBeInTheDocument();
-      expect(screen.queryByRole('button', { name: /^CA$/i })).not.toBeInTheDocument();
-      // Regular login must still be present
-      expect(screen.getByLabelText(/Mobile Number/i)).toBeInTheDocument();
-      expect(screen.getByLabelText(/Password/i)).toBeInTheDocument();
-      expect(screen.getByRole('button', { name: /^Sign In$/i })).toBeInTheDocument();
-    } finally {
-      (import.meta.env as any).DEV = originalDev;
-    }
+    expect(screen.queryByText(/Or development quick login/i)).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /^Owner$/i })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /^Staff$/i })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /^CA$/i })).not.toBeInTheDocument();
   });
 
   it('validates mobile number input before submitting', async () => {
@@ -127,19 +103,6 @@ describe('LoginPage', () => {
       expect(useAuthStore.getState().user?.role).toBe('OWNER');
       expect(useAuthStore.getState().token).toBe('real-jwt-token');
     });
-  });
-
-  it('supports quick login for dev testing', () => {
-    render(
-      <MemoryRouter>
-        <LoginPage />
-      </MemoryRouter>
-    );
-
-    fireEvent.click(screen.getByRole('button', { name: /^CA$/i }));
-
-    expect(mockNavigate).toHaveBeenCalledWith('/dashboard');
-    expect(useAuthStore.getState().user?.role).toBe('CA');
   });
 
   describe('resolveBaseUrl helper', () => {

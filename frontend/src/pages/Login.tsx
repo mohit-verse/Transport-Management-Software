@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { useAuthStore, type UserRole } from '../store/authStore';
+import { useAuthStore } from '../store/authStore';
 import { login, getMe } from '../services/api';
 import { Input } from '../components/Input';
 import { Button } from '../components/Button';
@@ -63,19 +63,6 @@ export const LoginPage: React.FC = () => {
     }
   };
 
-  const handleQuickLogin = (role: UserRole) => {
-    setAuth(
-      {
-        id: '1',
-        name: `Test ${role}`,
-        email: 'test@example.com',
-        role,
-      },
-      'fake-jwt-token'
-    );
-    navigate('/dashboard');
-  };
-
   return (
     <div className="space-y-6">
       <form onSubmit={handleSubmit} className="space-y-4">
@@ -116,48 +103,9 @@ export const LoginPage: React.FC = () => {
           {loading ? 'Signing in...' : 'Sign In'}
         </Button>
       </form>
-
-      {import.meta.env.DEV && (
-        <>
-          <div className="relative my-4">
-            <div className="absolute inset-0 flex items-center">
-              <div className="w-full border-t border-gray-300" />
-            </div>
-            <div className="relative flex justify-center text-sm">
-              <span className="px-2 bg-white text-gray-500">Or development quick login</span>
-            </div>
-          </div>
-
-          <div className="grid grid-cols-3 gap-2">
-            <Button
-              type="button"
-              variant="secondary"
-              size="sm"
-              onClick={() => handleQuickLogin('OWNER')}
-            >
-              Owner
-            </Button>
-            <Button
-              type="button"
-              variant="secondary"
-              size="sm"
-              onClick={() => handleQuickLogin('STAFF')}
-            >
-              Staff
-            </Button>
-            <Button
-              type="button"
-              variant="secondary"
-              size="sm"
-              onClick={() => handleQuickLogin('CA')}
-            >
-              CA
-            </Button>
-          </div>
-        </>
-      )}
     </div>
   );
 };
 
 export default LoginPage;
+

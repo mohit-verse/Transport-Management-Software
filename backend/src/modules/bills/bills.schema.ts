@@ -9,8 +9,8 @@ export const generateBillSchema = z.object({
     bill_date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Must be YYYY-MM-DD'),
     trip_ids: z.array(z.string().uuid()).min(1),
     template_id: z.string().uuid().optional().nullable(),
-    template_snapshot: z.record(z.any()),
-    resolved_dynamic_fields: z.record(z.any()).optional().nullable()
+    template_snapshot: z.record(z.string(), z.any()),
+    resolved_dynamic_fields: z.record(z.string(), z.any()).optional().nullable()
   })
 });
 
@@ -30,10 +30,10 @@ export const cancelBillSchema = z.object({
 export const createVersionSchema = z.object({
   body: z.object({
     template_id: z.string().uuid().optional().nullable(),
-    template_snapshot: z.record(z.any()).optional().nullable(),
-    header_snapshot: z.record(z.any()).optional().nullable(),
-    totals_snapshot: z.record(z.any()).optional().nullable(),
-    resolved_dynamic_fields: z.record(z.any()).optional().nullable(),
+    template_snapshot: z.record(z.string(), z.any()).optional().nullable(),
+    header_snapshot: z.record(z.string(), z.any()).optional().nullable(),
+    totals_snapshot: z.record(z.string(), z.any()).optional().nullable(),
+    resolved_dynamic_fields: z.record(z.string(), z.any()).optional().nullable(),
     items: z.array(z.object({
       trip_id: z.string().uuid().optional().nullable(),
       sequence_no: z.number().int().positive(),

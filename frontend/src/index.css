@@ -132,30 +132,47 @@
 
 .srl-glass-backdrop,
 .srl-modal-backdrop {
-  background: linear-gradient(
-    135deg,
-    rgba(251, 243, 239, 0.42) 0%,
-    rgba(245, 244, 244, 0.42) 52%,
-    rgba(248, 230, 222, 0.42) 100%
-  );
-  backdrop-filter: blur(24px);
-  -webkit-backdrop-filter: blur(24px);
-  animation: srl-fade-in 0.2s cubic-bezier(0.33, 1, 0.68, 1) both;
+  background-color: rgba(10, 10, 10, 0.24);
+  animation: srl-fade-in 180ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
-.srl-content-blurred {
-  filter: blur(10px);
-  transition: filter 250ms cubic-bezier(0.33, 1, 0.68, 1);
+.srl-sidebar-scrim {
+  background-color: rgba(10, 10, 10, 0.16);
+  animation: srl-fade-in 180ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.srl-odometer-window {
+  display: inline-block;
+  height: 1em;
+  line-height: 1em;
+  overflow: hidden;
+  vertical-align: -0.1em;
+}
+
+.srl-odometer-strip {
+  display: flex;
+  flex-direction: column;
+  line-height: 1em;
+  transform: translate3d(0, 0, 0);
+  transition-property: transform;
+  transition-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.srl-odometer-digit {
+  display: block;
+  height: 1em;
+  line-height: 1em;
+  text-align: center;
 }
 
 @keyframes srl-page-enter {
   from {
     opacity: 0;
-    transform: translateY(4px);
+    transform: translate3d(0, 6px, 0);
   }
   to {
     opacity: 1;
-    transform: translateY(0);
+    transform: translate3d(0, 0, 0);
   }
 }
 
@@ -171,22 +188,22 @@
 @keyframes srl-modal-pop {
   from {
     opacity: 0;
-    transform: translateY(8px) scale(0.98);
+    transform: translate3d(0, 8px, 0) scale(0.985);
   }
   to {
     opacity: 1;
-    transform: translateY(0) scale(1);
+    transform: translate3d(0, 0, 0) scale(1);
   }
 }
 
 @keyframes srl-dropdown-in {
   from {
     opacity: 0;
-    transform: translateY(-4px) scale(0.985);
+    transform: translate3d(0, -6px, 0) scale(0.985);
   }
   to {
     opacity: 1;
-    transform: translateY(0) scale(1);
+    transform: translate3d(0, 0, 0) scale(1);
   }
 }
 
@@ -200,19 +217,19 @@
 }
 
 .animate-page-enter {
-  animation: srl-page-enter 0.14s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: srl-page-enter 200ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 .animate-fade-in {
-  animation: srl-fade-in 0.14s ease-out both;
+  animation: srl-fade-in 160ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 .animate-modal-pop {
-  animation: srl-modal-pop 0.2s cubic-bezier(0.33, 1, 0.68, 1) both;
+  animation: srl-modal-pop 200ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 .animate-dropdown-in {
-  animation: srl-dropdown-in 0.16s cubic-bezier(0.33, 1, 0.68, 1) both;
+  animation: srl-dropdown-in 160ms cubic-bezier(0.22, 1, 0.36, 1) both;
   transform-origin: top right;
 }
 
@@ -221,3 +238,19 @@
   background-size: 200% 100%;
   animation: srl-shimmer 1.35s ease-in-out infinite;
 }
+
+@media (prefers-reduced-motion: reduce) {
+  .srl-odometer-strip {
+    transition-duration: 0ms !important;
+  }
+  .animate-page-enter,
+  .animate-fade-in,
+  .animate-modal-pop,
+  .animate-dropdown-in,
+  .srl-glass-backdrop,
+  .srl-modal-backdrop,
+  .srl-sidebar-scrim {
+    animation: none !important;
+  }
+}
+

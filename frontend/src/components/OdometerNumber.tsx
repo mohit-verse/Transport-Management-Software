@@ -27,9 +27,9 @@ interface OdometerNumberProps {
 export const OdometerNumber: React.FC<OdometerNumberProps> = ({
   value,
   className,
-  durationMs = 950,
-  staggerMs = 45,
-  baseDelayMs = 120,
+  durationMs = 1100,
+  staggerMs = 55,
+  baseDelayMs = 60,
   animate = true,
 }) => {
   const text = typeof value === 'number' ? String(Math.round(value)) : value;

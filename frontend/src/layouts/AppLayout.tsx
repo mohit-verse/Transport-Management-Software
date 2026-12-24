@@ -129,7 +129,7 @@ export const AppLayout: React.FC = () => {
       {/* Subtle top-edge coral-orange route sweep bar on every page navigation */}
       <div
         key={`route-bar-${location.pathname}`}
-        className="srl-route-bar pointer-events-none fixed left-0 right-0 top-0 z-[60] h-[2px] srl-gradient"
+        className="srl-route-bar pointer-events-none fixed left-0 right-0 top-0 z-[60] h-[3px] srl-gradient"
         aria-hidden="true"
       />
 

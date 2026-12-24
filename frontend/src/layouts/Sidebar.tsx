@@ -107,7 +107,10 @@ export const Sidebar: React.FC<SidebarProps> = ({ isMobile, onClose }) => {
       return;
     }
     e.currentTarget.blur();
-    collapseNow();
+    setFocused(false);
+    if (!hovered) {
+      setSidebarHovered(false);
+    }
   };
 
   const renderNavLink = (item: NavItem) => (

@@ -13,7 +13,7 @@ describe('Sidebar hover and click collapse behavior', () => {
     useUIStore.setState({ sidebarHovered: false });
   });
 
-  it('starts collapsed as detached 80px rail, expands to 260px on hover, and collapses immediately on click', () => {
+  it('starts collapsed as detached 80px rail, expands on hover, stays expanded after click while hovered, and collapses on mouse leave', () => {
     render(
       <MemoryRouter initialEntries={['/dashboard']}>
         <Sidebar />
@@ -38,6 +38,11 @@ describe('Sidebar hover and click collapse behavior', () => {
     const tripsLink = screen.getByRole('link', { name: 'Trips' });
     fireEvent.focus(tripsLink);
     fireEvent.click(tripsLink);
+
+    // Should stay expanded while cursor is still hovering on the sidebar
+    expect(aside).toHaveClass('w-[260px]');
+    expect(useUIStore.getState().sidebarHovered).toBe(true);
+
     fireEvent.mouseLeave(aside);
 
     expect(aside).toHaveClass('w-20');

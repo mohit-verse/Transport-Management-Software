@@ -57,7 +57,8 @@ fn main() {
         .on_window_event(|window, event| {
             if let tauri::WindowEvent::Destroyed = event {
                 let state = window.state::<BackendProcess>();
-                if let Some(mut child) = state.0.lock().unwrap().take() {
+                let maybe_child = state.0.lock().unwrap().take();
+                if let Some(mut child) = maybe_child {
                     let _ = child.kill();
                 }
             }

@@ -75,7 +75,7 @@ describe('TripDetails Page', () => {
     expect(screen.getAllByText('Mumbai').length).toBeGreaterThan(0);
     expect(screen.getByText('Delhi')).toBeInTheDocument();
     expect(screen.getByText('Acme Corp')).toBeInTheDocument();
-    expect(screen.getAllByText('50000').length).toBeGreaterThan(0); // freight
+    expect(screen.getAllByText('₹50,000', { selector: '.sr-only' }).length).toBeGreaterThan(0); // freight
     expect(screen.getByText('Pune')).toBeInTheDocument(); // destination to
     expect(screen.getByText('invoice.pdf')).toBeInTheDocument();
   });

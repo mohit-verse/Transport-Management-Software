@@ -12,6 +12,7 @@ import {
   ArrowUpRight 
 } from 'lucide-react';
 import { PageContainer } from '../components/PageContainer';
+import { AmountDisplay } from '../components/AmountDisplay';
 import { Button } from '../components/Button';
 import { 
   createPayment, 
@@ -659,11 +660,11 @@ export default function CreatePayment() {
             <div className="space-y-1 text-xs">
               <div>
                 <span className="text-gray-500">Payment Amount: </span>
-                <span className="font-semibold text-gray-900">₹{parsedAmount.toFixed(2)}</span>
+                <AmountDisplay amount={parsedAmount} className="font-semibold text-gray-900" />
               </div>
               <div>
                 <span className="text-gray-500">Total Allocated: </span>
-                <span className="font-semibold text-gray-900">₹{totalAllocated.toFixed(2)}</span>
+                <AmountDisplay amount={totalAllocated} className="font-semibold text-gray-900" />
               </div>
             </div>
 
@@ -681,7 +682,7 @@ export default function CreatePayment() {
                 <>
                   <AlertCircle className="w-4 h-4 text-amber-700" />
                   <span>
-                    Remaining: ₹{remainingToAllocate.toFixed(2)}{' '}
+                    Remaining: <AmountDisplay amount={remainingToAllocate} className="text-xs font-semibold" />{' '}
                     {remainingToAllocate < 0 ? '(Over-allocated!)' : '(Must be zero)'}
                   </span>
                 </>

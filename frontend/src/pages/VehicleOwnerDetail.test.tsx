@@ -62,9 +62,9 @@ describe('VehicleOwnerDetail', () => {
 
     await waitFor(() => {
       expect(screen.getByText('John Owner')).toBeInTheDocument();
-      expect(screen.getByText('₹5000')).toBeInTheDocument(); // total payable
-      expect(screen.getByText('₹2000')).toBeInTheDocument(); // amount paid
-      expect(screen.getByText('₹3000')).toBeInTheDocument(); // outstanding
+      expect(screen.getByText('₹5,000', { selector: '.sr-only' })).toBeInTheDocument(); // total payable
+      expect(screen.getByText('₹2,000', { selector: '.sr-only' })).toBeInTheDocument(); // amount paid
+      expect(screen.getByText('₹3,000', { selector: '.sr-only' })).toBeInTheDocument(); // outstanding
       expect(screen.getByText('RJ14TE1234')).toBeInTheDocument(); // vehicle
     });
   });

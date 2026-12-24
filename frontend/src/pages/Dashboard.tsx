@@ -170,7 +170,7 @@ export const DashboardPage: React.FC = () => {
           Error loading dashboard data: {error instanceof Error ? error.message : 'Unknown error'}
         </div>
       ) : data ? (
-        <div className="space-y-6">
+        <div className="srl-stagger space-y-6">
           {/* Hero Bento Row */}
           <section className="grid grid-cols-1 gap-4 lg:grid-cols-12">
             {/* Left Hero Card: Total Receivables + Financial Position */}

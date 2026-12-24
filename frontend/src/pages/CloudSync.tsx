@@ -16,6 +16,7 @@ import { PageContainer } from '../components/PageContainer';
 import { Card, CardHeader, CardContent } from '../components/Card';
 import { Button } from '../components/Button';
 import { StatusBadge } from '../components/StatusBadge';
+import { OdometerNumber } from '../components/OdometerNumber';
 import { Breadcrumb } from '../components/ui/Breadcrumb';
 import { DetailSkeleton } from '../components/ui/Skeleton';
 
@@ -222,7 +223,7 @@ export default function CloudSync() {
                   <StatusBadge status="success" label={data?.localDb?.status || 'CONNECTED'} />
                 </div>
                 <div className="font-mono text-xl font-bold text-[#111827]">
-                  {formatBytes(data?.localDb?.sizeBytes || 0)}
+                  <OdometerNumber value={formatBytes(data?.localDb?.sizeBytes || 0)} />
                 </div>
                 <p className="mt-1 text-xs text-[#6B7280]">Live local database ({data?.localDb?.database || 'srl_db'})</p>
               </CardContent>
@@ -240,7 +241,7 @@ export default function CloudSync() {
                   />
                 </div>
                 <div className="font-mono text-xl font-bold text-[#111827]">
-                  {data?.pendingOutboxCount ?? 0} events
+                  <OdometerNumber value={data?.pendingOutboxCount ?? 0} /> events
                 </div>
                 <p className="mt-1 text-xs text-[#6B7280]">Queued changes awaiting cloud sync</p>
               </CardContent>

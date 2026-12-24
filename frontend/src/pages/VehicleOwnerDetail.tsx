@@ -8,6 +8,7 @@ import {
   getVehicleOwnerPayments
 } from '../services/api';
 import { PageContainer } from '../components/PageContainer';
+import { AmountDisplay } from '../components/AmountDisplay';
 import { Button } from '../components/Button';
 import { useAuthStore } from '../store/authStore';
 
@@ -121,15 +122,15 @@ export default function VehicleOwnerDetail() {
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <div className="p-4 bg-gray-50 rounded-lg">
               <p className="text-sm text-gray-500">Total Payable</p>
-              <p className="text-xl font-semibold">₹{financials.total_payable || 0}</p>
+              <p className="text-xl font-semibold"><AmountDisplay amount={financials.total_payable || 0} /></p>
             </div>
             <div className="p-4 bg-gray-50 rounded-lg">
               <p className="text-sm text-gray-500">Amount Paid</p>
-              <p className="text-xl font-semibold text-green-600">₹{financials.amount_paid || 0}</p>
+              <p className="text-xl font-semibold"><AmountDisplay amount={financials.amount_paid || 0} className="text-green-600" /></p>
             </div>
             <div className="p-4 bg-gray-50 rounded-lg">
               <p className="text-sm text-gray-500">Outstanding</p>
-              <p className="text-xl font-semibold text-red-600">₹{financials.outstanding || 0}</p>
+              <p className="text-xl font-semibold"><AmountDisplay amount={financials.outstanding || 0} className="text-red-600" /></p>
             </div>
           </div>
         </section>
@@ -212,7 +213,7 @@ export default function VehicleOwnerDetail() {
                   payments.map((p: any, i: number) => (
                     <tr key={i}>
                       <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">{p.date}</td>
-                      <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">₹{p.amount}</td>
+                      <td className="px-6 py-4 whitespace-nowrap text-sm"><AmountDisplay amount={p.amount} /></td>
                       <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{p.payment_mode}</td>
                       <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{p.reference_number}</td>
                     </tr>

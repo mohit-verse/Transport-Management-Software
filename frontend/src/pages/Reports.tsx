@@ -3,6 +3,7 @@ import { useQuery } from '@tanstack/react-query';
 import { Link } from 'react-router-dom';
 import { PageContainer } from '../components/PageContainer';
 import { AmountDisplay } from '../components/AmountDisplay';
+import { OdometerNumber } from '../components/OdometerNumber';
 import { StatusBadge } from '../components/StatusBadge';
 import { Button } from '../components/Button';
 import { useAuthStore } from '../store/authStore';
@@ -980,7 +981,7 @@ export const Reports: React.FC = () => {
                             </div>
                             <div className="flex justify-between pt-1 border-t border-gray-200">
                               <span className="text-gray-500">Count:</span>
-                              <span className="font-mono text-gray-800">{m.payment_count}</span>
+                              <span className="font-mono text-gray-800"><OdometerNumber value={m.payment_count} /></span>
                             </div>
                           </div>
                         </div>
@@ -1460,7 +1461,7 @@ export const Reports: React.FC = () => {
                               <AmountDisplay amount={net} />
                             </td>
                             <td className="px-4 py-3 text-center font-mono text-gray-600">
-                              {m.payment_count}
+                              <OdometerNumber value={m.payment_count} />
                             </td>
                           </tr>
                         );

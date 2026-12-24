@@ -197,8 +197,10 @@ export default function PartyDetail() {
             <AmountDisplay amount={creditAvailable} className="text-[#166534]" />
           </div>
           {creditGenerated > 0 && (
-            <div className="mt-1 text-[11px] text-[#166534]/80">
-              Gen: ₹{creditGenerated.toLocaleString('en-IN')} &bull; Used: ₹{creditUtilized.toLocaleString('en-IN')}
+            <div className="mt-1 flex flex-wrap items-center gap-1.5 text-[11px] text-[#166534]/80">
+              <span>Gen: <AmountDisplay amount={creditGenerated} className="text-[11px] text-[#166534]" /></span>
+              <span>&bull;</span>
+              <span>Used: <AmountDisplay amount={creditUtilized} className="text-[11px] text-[#166534]" /></span>
             </div>
           )}
         </div>
@@ -517,7 +519,7 @@ export default function PartyDetail() {
                       <td className="px-4 py-2.5 text-right">
                         {Number(p.credit_generated || 0) > 0 ? (
                           <span className="inline-flex items-center rounded-full bg-[#DCFCE7] px-2.5 py-0.5 font-mono text-xs font-semibold text-[#166534]">
-                            +₹{Math.round(Number(p.credit_generated)).toLocaleString('en-IN')}
+                            +<AmountDisplay amount={p.credit_generated} className="text-xs text-[#166534]" />
                           </span>
                         ) : (
                           <span className="text-xs text-[#94A3B8]">—</span>

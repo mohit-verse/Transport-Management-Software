@@ -5,6 +5,7 @@ import api from '../services/api';
 import { PageContainer } from '../components/PageContainer';
 import { Button } from '../components/Button';
 import { Card, CardHeader, CardContent } from '../components/Card';
+import { AmountDisplay } from '../components/AmountDisplay';
 import { Breadcrumb } from '../components/ui/Breadcrumb';
 import { DetailSkeleton } from '../components/ui/Skeleton';
 
@@ -314,10 +315,10 @@ const TripDetails = () => {
                 <h3 className="font-semibold mb-2">Party Financials</h3>
                 {partyFin ? (
                   <dl className="space-y-1.5 text-sm">
-                    <div className="flex justify-between"><dt className="text-gray-600">Freight Amount</dt><dd className="font-mono">{Number(partyFin.freight_amount || 0)}</dd></div>
-                    <div className="flex justify-between"><dt className="text-gray-600">Detention Amount</dt><dd className="font-mono">{Number(partyFin.detention_amount || 0)}</dd></div>
-                    <div className="flex justify-between"><dt className="text-gray-600">TDS Amount</dt><dd className="font-mono">{Number(partyFin.tds_amount || 0)}</dd></div>
-                    <div className="flex justify-between border-t pt-1.5"><dt className="font-semibold">Net Receivable</dt><dd className="font-mono font-bold text-[#1E40AF]">{Number(partyReceivable)}</dd></div>
+                    <div className="flex justify-between"><dt className="text-gray-600">Freight Amount</dt><dd><AmountDisplay amount={Number(partyFin.freight_amount || 0)} /></dd></div>
+                    <div className="flex justify-between"><dt className="text-gray-600">Detention Amount</dt><dd><AmountDisplay amount={Number(partyFin.detention_amount || 0)} /></dd></div>
+                    <div className="flex justify-between"><dt className="text-gray-600">TDS Amount</dt><dd><AmountDisplay amount={Number(partyFin.tds_amount || 0)} /></dd></div>
+                    <div className="flex justify-between border-t pt-1.5"><dt className="font-semibold">Net Receivable</dt><dd><AmountDisplay amount={Number(partyReceivable)} className="font-bold text-[#1E40AF]" /></dd></div>
                   </dl>
                 ) : (
                   <p className="text-gray-500">No party financials.</p>
@@ -329,9 +330,9 @@ const TripDetails = () => {
                   <h3 className="font-semibold mb-2">Vehicle Owner Financials</h3>
                   {ownerFin ? (
                     <dl className="space-y-1.5 text-sm">
-                      <div className="flex justify-between"><dt className="text-gray-600">Freight Amount</dt><dd className="font-mono">{Number(ownerFin.freight_amount || 0)}</dd></div>
-                      <div className="flex justify-between"><dt className="text-gray-600">Detention Amount</dt><dd className="font-mono">{Number(ownerFin.detention_amount || 0)}</dd></div>
-                      <div className="flex justify-between border-t pt-1.5"><dt className="font-semibold">Net Payable</dt><dd className="font-mono font-bold text-[#92400E]">{Number(ownerPayable)}</dd></div>
+                      <div className="flex justify-between"><dt className="text-gray-600">Freight Amount</dt><dd><AmountDisplay amount={Number(ownerFin.freight_amount || 0)} /></dd></div>
+                      <div className="flex justify-between"><dt className="text-gray-600">Detention Amount</dt><dd><AmountDisplay amount={Number(ownerFin.detention_amount || 0)} /></dd></div>
+                      <div className="flex justify-between border-t pt-1.5"><dt className="font-semibold">Net Payable</dt><dd><AmountDisplay amount={Number(ownerPayable)} className="font-bold text-[#92400E]" /></dd></div>
                     </dl>
                   ) : (
                     <p className="text-gray-500">No owner financials.</p>

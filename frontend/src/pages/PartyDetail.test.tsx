@@ -113,6 +113,6 @@ describe('PartyDetail Page', () => {
     expect(screen.getByText('TDS Information')).toBeInTheDocument();
     expect(screen.getAllByText('₹4,000').length).toBeGreaterThan(0);
     expect(screen.getAllByText('PAY-2026-0099').length).toBeGreaterThan(0);
-    expect(screen.getByText('+₹5,000')).toBeInTheDocument();
+    expect(screen.getAllByText('₹5,000', { selector: '.sr-only' }).length).toBeGreaterThan(0);
   });
 });

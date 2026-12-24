@@ -77,7 +77,9 @@ describe('CreatePayment Page', () => {
     // Without complete allocation, button should be disabled
     const submitBtn = screen.getByRole('button', { name: 'Record Payment' });
     expect(submitBtn).toBeDisabled();
-    expect(screen.getByText(/Remaining: ₹50000.00/)).toBeInTheDocument();
+    const remainingEl = screen.getByText(/Remaining:/i);
+    expect(remainingEl).toBeInTheDocument();
+    expect(remainingEl.querySelector('.sr-only')?.textContent).toBe('₹50,000');
   });
 
   it('enables submit when allocation satisfies completeness invariant and submits', async () => {

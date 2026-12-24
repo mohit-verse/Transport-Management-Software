@@ -64,14 +64,14 @@ export const PageContainer: React.FC<PageContainerProps> = ({
 
   return (
     <div className={cn('flex h-full flex-col', className)}>
-      <header className="mb-6 flex flex-col gap-4">
+      <header className="animate-header-enter mb-6 flex flex-col gap-4">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div className="flex min-w-0 items-center gap-3">
             <button
               type="button"
               onClick={() => setMobileMenuOpen(true)}
               aria-label="Open sidebar"
-              className="inline-flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-full border border-[#E4E4E4] bg-white text-[#0A0A0A] shadow-2xs md:hidden"
+              className="inline-flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-full border border-[#E4E4E4] bg-white text-[#0A0A0A] shadow-2xs transition-transform active:scale-95 md:hidden"
             >
               <Menu className="h-5 w-5" aria-hidden="true" />
             </button>
@@ -82,7 +82,7 @@ export const PageContainer: React.FC<PageContainerProps> = ({
                 onClick={handleBack}
                 aria-label="Go back"
                 title="Back (Esc)"
-                className="inline-flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-full border border-[#E4E4E4] bg-white text-[#4A4A4A] shadow-2xs transition-colors hover:border-[#CFCFCF] hover:text-[#0A0A0A]"
+                className="inline-flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-full border border-[#E4E4E4] bg-white text-[#4A4A4A] shadow-2xs transition-colors hover:border-[#CFCFCF] hover:text-[#0A0A0A] active:scale-95"
               >
                 <ArrowLeft className="h-4 w-4" aria-hidden="true" />
               </button>
@@ -103,7 +103,7 @@ export const PageContainer: React.FC<PageContainerProps> = ({
           <div className="flex flex-wrap items-center justify-end gap-2.5">{actions}</div>
         )}
       </header>
-      <div className="flex-1">{children}</div>
+      <div className="animate-body-enter flex-1">{children}</div>
     </div>
   );
 };

@@ -8,6 +8,7 @@ import { Card, CardHeader, CardContent } from '../components/Card';
 import { Button } from '../components/Button';
 import { Input } from '../components/Input';
 import { StatusBadge } from '../components/StatusBadge';
+import { OdometerNumber } from '../components/OdometerNumber';
 import { Breadcrumb } from '../components/ui/Breadcrumb';
 import { DatePicker } from '../components/ui/DatePicker';
 import { CustomSelect } from '../components/ui/CustomSelect';
@@ -222,17 +223,17 @@ export default function SystemSettings() {
                 <div className="flex items-center justify-between">
                   <span className="text-[#6B7280]">Database</span>
                   <span className="font-mono font-semibold text-[#111827]">
-                    {data?.database?.database_name} ({formatBytes(data?.database?.size_bytes || 0)})
+                    {data?.database?.database_name} (<OdometerNumber value={formatBytes(data?.database?.size_bytes || 0)} />)
                   </span>
                 </div>
                 <div className="flex items-center justify-between">
                   <span className="text-[#6B7280]">Schema Tables</span>
-                  <span className="font-mono font-semibold text-[#111827]">{data?.database?.tables_count}</span>
+                  <span className="font-mono font-semibold text-[#111827]"><OdometerNumber value={data?.database?.tables_count ?? 0} /></span>
                 </div>
                 <div className="grid grid-cols-3 gap-2 rounded-lg border border-gray-200 bg-[#F9FAFB] p-3 text-center">
-                  <div><div className="font-mono text-sm font-bold text-[#111827]">{data?.database?.trips_count ?? 0}</div><div className="text-[10px] text-[#6B7280]">Trips</div></div>
-                  <div><div className="font-mono text-sm font-bold text-[#111827]">{data?.database?.payments_count ?? 0}</div><div className="text-[10px] text-[#6B7280]">Payments</div></div>
-                  <div><div className="font-mono text-sm font-bold text-[#111827]">{data?.database?.bills_count ?? 0}</div><div className="text-[10px] text-[#6B7280]">Bills</div></div>
+                  <div><div className="font-mono text-sm font-bold text-[#111827]"><OdometerNumber value={data?.database?.trips_count ?? 0} /></div><div className="text-[10px] text-[#6B7280]">Trips</div></div>
+                  <div><div className="font-mono text-sm font-bold text-[#111827]"><OdometerNumber value={data?.database?.payments_count ?? 0} /></div><div className="text-[10px] text-[#6B7280]">Payments</div></div>
+                  <div><div className="font-mono text-sm font-bold text-[#111827]"><OdometerNumber value={data?.database?.bills_count ?? 0} /></div><div className="text-[10px] text-[#6B7280]">Bills</div></div>
                 </div>
                 <div className="flex items-center justify-between pt-1">
                   <span className="flex items-center gap-1 text-[#6B7280]"><HardDrive className="h-3.5 w-3.5" /> Storage</span>

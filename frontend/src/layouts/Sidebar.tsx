@@ -119,7 +119,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ isMobile, onClose }) => {
       onClick={handleDesktopNavClick}
       className={({ isActive }) =>
         cn(
-          'group flex items-center transition-all duration-150',
+          'group flex items-center transition-[background-color,color,transform] duration-150 active:scale-[0.98]',
           expanded
             ? cn(
                 'h-9 w-full justify-between rounded-xl px-3 text-[13px]',

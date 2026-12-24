@@ -23,6 +23,7 @@ import {
 import { PageContainer } from '../components/PageContainer';
 import { Button } from '../components/Button';
 import { Card, CardHeader, CardContent } from '../components/Card';
+import { OdometerNumber } from '../components/OdometerNumber';
 import { useAuthStore } from '../store/authStore';
 import {
   getDocuments,
@@ -294,7 +295,7 @@ export default function Documents() {
                 <span className="text-sm font-medium text-gray-600">Expired Fleet Documents</span>
                 <ShieldAlert className="w-5 h-5 text-red-600" />
               </div>
-              <p className="text-2xl font-bold text-red-700 mt-2">{expiredDocs.length}</p>
+              <p className="text-2xl font-bold text-red-700 mt-2"><OdometerNumber value={expiredDocs.length} /></p>
               <p className="text-xs text-gray-500 mt-1">Requires immediate renewal / attention</p>
             </div>
 
@@ -310,7 +311,7 @@ export default function Documents() {
                 <span className="text-sm font-medium text-gray-600">Expiring Soon (30 Days)</span>
                 <Clock className="w-5 h-5 text-amber-600" />
               </div>
-              <p className="text-2xl font-bold text-amber-700 mt-2">{expiringSoonDocs.length}</p>
+              <p className="text-2xl font-bold text-amber-700 mt-2"><OdometerNumber value={expiringSoonDocs.length} /></p>
               <p className="text-xs text-gray-500 mt-1">Due for renewal within 30 days</p>
             </div>
 
@@ -326,7 +327,7 @@ export default function Documents() {
                 <span className="text-sm font-medium text-gray-600">Active / Valid Fleet Docs</span>
                 <CheckCircle className="w-5 h-5 text-green-600" />
               </div>
-              <p className="text-2xl font-bold text-green-700 mt-2">{activeDocs.length}</p>
+              <p className="text-2xl font-bold text-green-700 mt-2"><OdometerNumber value={activeDocs.length} /></p>
               <p className="text-xs text-gray-500 mt-1">Compliant and up to date</p>
             </div>
           </div>

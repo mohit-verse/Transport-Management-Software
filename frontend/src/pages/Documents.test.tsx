@@ -132,8 +132,8 @@ describe('Documents & Storage Management Page (Phase 4N)', () => {
     expect(screen.getAllByText('No Expiry').length).toBe(2);
 
     // Check size formatting
-    expect(screen.getByText(/1.00 MB/)).toBeInTheDocument();
-    expect(screen.getByText(/512.0 KB/)).toBeInTheDocument();
+    expect(screen.getByText(/1 MB/)).toBeInTheDocument();
+    expect(screen.getByText(/512 KB/)).toBeInTheDocument();
   });
 
   it('displays compliance expiry alert counts and allows quick filtering', async () => {

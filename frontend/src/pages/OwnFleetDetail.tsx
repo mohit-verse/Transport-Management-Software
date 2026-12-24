@@ -29,7 +29,7 @@ const STATUS_BADGE_MAP: Record<string, { label: string; className: string }> = {
 const formatCurrency = (val: string | number | null | undefined) => {
   const num = Number(val ?? 0);
   if (!Number.isFinite(num)) return '₹0.00';
-  return `₹${num.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+  return `₹${Math.round(num).toLocaleString('en-IN', { minimumFractionDigits: 0, maximumFractionDigits: 0 })}`;
 };
 
 export default function OwnFleetDetail() {

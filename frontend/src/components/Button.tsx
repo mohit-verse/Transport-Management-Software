@@ -2,7 +2,7 @@ import React from 'react';
 import { cn } from '../utils/utils';
 
 interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
-  variant?: 'primary' | 'secondary' | 'danger' | 'ghost';
+  variant?: 'primary' | 'gradient' | 'secondary' | 'outline' | 'danger' | 'ghost';
   size?: 'sm' | 'md' | 'lg';
 }
 
@@ -12,15 +12,17 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
       <button
         ref={ref}
         className={cn(
-          'inline-flex items-center justify-center rounded-md font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 disabled:opacity-50 disabled:pointer-events-none ring-offset-white',
+          'inline-flex items-center justify-center rounded-full font-semibold transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E14F1F] focus-visible:ring-offset-2 disabled:opacity-50 disabled:pointer-events-none ring-offset-white',
           {
-            'bg-blue-600 text-white hover:bg-blue-700 focus-visible:ring-blue-600': variant === 'primary',
-            'bg-gray-200 text-gray-900 hover:bg-gray-300 focus-visible:ring-gray-500': variant === 'secondary',
-            'bg-red-600 text-white hover:bg-red-700 focus-visible:ring-red-600': variant === 'danger',
-            'bg-transparent hover:bg-gray-100 text-gray-700 focus-visible:ring-gray-500': variant === 'ghost',
-            'h-9 px-3 text-sm': size === 'sm',
-            'h-10 px-4 py-2 text-sm': size === 'md',
-            'h-11 px-8 text-base': size === 'lg',
+            'bg-[#111111] text-white hover:bg-[#1F1F1F]': variant === 'primary',
+            'srl-gradient text-[#0A0A0A] hover:brightness-95': variant === 'gradient',
+            'bg-[#F0F0F0] text-[#0A0A0A] hover:bg-[#E4E4E4]': variant === 'secondary',
+            'border border-[#CFCFCF] bg-white text-[#0A0A0A] hover:bg-[#F7F7F7]': variant === 'outline',
+            'border border-[#E14F1F] bg-white text-[#B8390F] hover:bg-[#FDEEE8]': variant === 'danger',
+            'bg-transparent hover:bg-[#F0F0F0] text-[#4A4A4A]': variant === 'ghost',
+            'h-9 px-4 text-xs': size === 'sm',
+            'h-10 px-5 py-2 text-[13px]': size === 'md',
+            'h-11 px-7 text-sm': size === 'lg',
           },
           className
         )}

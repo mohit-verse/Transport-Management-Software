@@ -60,7 +60,7 @@ describe('VehicleOwners', () => {
       expect(screen.getByText('John Doe')).toBeInTheDocument();
       expect(screen.getByText('1234567890')).toBeInTheDocument();
       expect(screen.getByText('RJ14TE1234')).toBeInTheDocument();
-      expect(screen.getByText('₹500.00')).toBeInTheDocument();
+      expect(screen.getByText('₹500')).toBeInTheDocument();
     });
   });
 

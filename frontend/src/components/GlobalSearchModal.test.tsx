@@ -89,7 +89,7 @@ describe('GlobalSearchModal', () => {
 
     expect(screen.getByText('Trips')).toBeInTheDocument();
     expect(screen.getByText('Trip to Delhi')).toBeInTheDocument();
-    expect(screen.getByText('₹5,000.00')).toBeInTheDocument();
+    expect(screen.getByText('₹5,000')).toBeInTheDocument();
     expect(screen.getByText('PENDING')).toBeInTheDocument();
 
     // Test clicking a result

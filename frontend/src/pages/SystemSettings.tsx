@@ -113,7 +113,7 @@ export default function SystemSettings() {
     },
   });
 
-  const formatBytes = (b: number) => `${(b / (1024 * 1024)).toFixed(2)} MB`;
+  const formatBytes = (b: number) => `${Math.round(b / (1024 * 1024))} MB`;
 
   return (
     <PageContainer title="System Settings">

@@ -95,19 +95,17 @@ describe('DashboardPage', () => {
       expect(screen.getByText('15')).toBeInTheDocument(); // Total Trips
     });
     
-    // Check Amounts (they might be formatted)
-    // 50000 -> ₹50,000.00
-    // We can just verify the amounts contain the numeric parts
-    expect(screen.getByText(/50,000\.00/)).toBeInTheDocument();
-    expect(screen.getByText(/20,000\.00/)).toBeInTheDocument();
-    expect(screen.getByText(/30,000\.00/)).toBeInTheDocument();
+    // Check Amounts (integer-only Indian formatting)
+    expect(screen.getAllByText(/50,000/).length).toBeGreaterThan(0);
+    expect(screen.getAllByText(/20,000/).length).toBeGreaterThan(0);
+    expect(screen.getByText(/30,000/)).toBeInTheDocument();
 
     // Check Needs Attention
     expect(screen.getByText('3')).toBeInTheDocument(); // Pending PODs
     expect(screen.getByText('2')).toBeInTheDocument(); // Unpaid Bills
 
     // Check Own Fleet
-    expect(screen.getByText('5')).toBeInTheDocument();
+    expect(screen.getAllByText('5').length).toBeGreaterThan(0);
 
     // Check Recent Trips
     expect(screen.getByText('TRP-001')).toBeInTheDocument();
@@ -115,7 +113,7 @@ describe('DashboardPage', () => {
 
     // Check Recent Payments
     expect(screen.getByText('ADVANCE')).toBeInTheDocument();
-    expect(screen.getByText(/5,000\.00/)).toBeInTheDocument();
+    expect(screen.getByText(/5,000/)).toBeInTheDocument();
     expect(screen.getByText('ACTIVE')).toBeInTheDocument();
   });
 });

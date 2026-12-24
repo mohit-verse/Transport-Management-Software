@@ -3,15 +3,17 @@ import { describe, it, expect, beforeEach } from 'vitest';
 import { MemoryRouter } from 'react-router-dom';
 import { Sidebar } from './Sidebar';
 import { useAuthStore } from '../store/authStore';
+import { useUIStore } from '../store/uiStore';
 
 describe('Sidebar hover and click collapse behavior', () => {
   beforeEach(() => {
     useAuthStore.setState({
       user: { id: 'u-1', name: 'Owner', email: 'owner@example.com', role: 'OWNER' },
     });
+    useUIStore.setState({ sidebarHovered: false });
   });
 
-  it('starts collapsed, expands on mouse enter, and collapses immediately when clicking a link', () => {
+  it('starts collapsed as detached 80px rail, expands to 260px on hover, and collapses immediately on click', () => {
     render(
       <MemoryRouter initialEntries={['/dashboard']}>
         <Sidebar />
@@ -19,18 +21,28 @@ describe('Sidebar hover and click collapse behavior', () => {
     );
 
     const aside = document.querySelector('aside') as HTMLElement;
-    expect(aside).toHaveClass('w-16');
+    expect(aside).toHaveClass('w-20');
+    expect(aside).toHaveClass('fixed');
+    expect(aside).toHaveClass('left-6');
 
     fireEvent.mouseEnter(aside);
-    expect(aside).toHaveClass('w-64');
+    expect(aside).toHaveClass('w-[260px]');
+    expect(useUIStore.getState().sidebarHovered).toBe(true);
+
+    // Verify 3 category groupings + System Settings gear
+    expect(screen.getByText('OPERATIONS')).toBeInTheDocument();
+    expect(screen.getByText('FINANCIAL')).toBeInTheDocument();
+    expect(screen.getByText('SYSTEM')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'System Settings' })).toBeInTheDocument();
 
     const tripsLink = screen.getByRole('link', { name: 'Trips' });
     fireEvent.focus(tripsLink);
     fireEvent.click(tripsLink);
     fireEvent.mouseLeave(aside);
 
-    expect(aside).toHaveClass('w-16');
-    expect(aside).not.toHaveClass('w-64');
+    expect(aside).toHaveClass('w-20');
+    expect(aside).not.toHaveClass('w-[260px]');
+    expect(useUIStore.getState().sidebarHovered).toBe(false);
   });
 
   it('collapses on mouse leave even when a nav link received non-keyboard focus', () => {
@@ -42,9 +54,10 @@ describe('Sidebar hover and click collapse behavior', () => {
 
     const aside = document.querySelector('aside') as HTMLElement;
     fireEvent.mouseEnter(aside);
-    expect(aside).toHaveClass('w-64');
+    expect(aside).toHaveClass('w-[260px]');
 
     fireEvent.mouseLeave(aside);
-    expect(aside).toHaveClass('w-16');
+    expect(aside).toHaveClass('w-20');
+    expect(useUIStore.getState().sidebarHovered).toBe(false);
   });
 });

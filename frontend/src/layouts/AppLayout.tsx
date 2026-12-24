@@ -1,15 +1,40 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect } from 'react';
 import { Outlet, Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { Sidebar } from './Sidebar';
-import { TopHeader } from './TopHeader';
 import { useAuthStore } from '../store/authStore';
+import { useUIStore } from '../store/uiStore';
 import { ErrorBoundary } from '../components/ui/ErrorBoundary';
+import { GlobalSearchModal } from '../components/GlobalSearchModal';
+import { cn } from '../utils/utils';
 
 export const AppLayout: React.FC = () => {
   const token = useAuthStore((state) => state.token);
   const location = useLocation();
   const navigate = useNavigate();
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+
+  const sidebarHovered = useUIStore((s) => s.sidebarHovered);
+  const setSidebarHovered = useUIStore((s) => s.setSidebarHovered);
+  const profileDropdownOpen = useUIStore((s) => s.profileDropdownOpen);
+  const setProfileDropdownOpen = useUIStore((s) => s.setProfileDropdownOpen);
+  const activeOverlays = useUIStore((s) => s.activeOverlays);
+  const setOverlayOpen = useUIStore((s) => s.setOverlayOpen);
+  const mobileMenuOpen = useUIStore((s) => s.mobileMenuOpen);
+  const setMobileMenuOpen = useUIStore((s) => s.setMobileMenuOpen);
+
+  const isSearchOpen = activeOverlays.includes('global-search');
+  const isBlurred = sidebarHovered || profileDropdownOpen || activeOverlays.length > 0;
+
+  // Global Ctrl+K / Cmd+K shortcut for Global Search
+  useEffect(() => {
+    const onSearchKey = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        setOverlayOpen('global-search', true);
+      }
+    };
+    window.addEventListener('keydown', onSearchKey);
+    return () => window.removeEventListener('keydown', onSearchKey);
+  }, [setOverlayOpen]);
 
   // Global keyboard Escape: close mobile menu first, else navigate back when not inside a dialog/input
   useEffect(() => {
@@ -20,7 +45,11 @@ export const AppLayout: React.FC = () => {
         setMobileMenuOpen(false);
         return;
       }
-      // Do not hijack Escape if a modal/dialog/listbox is open or an input is focused
+      if (profileDropdownOpen) {
+        e.preventDefault();
+        setProfileDropdownOpen(false);
+        return;
+      }
       const active = document.activeElement as HTMLElement | null;
       const isEditing =
         active &&
@@ -45,24 +74,45 @@ export const AppLayout: React.FC = () => {
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [location.pathname, location.state, mobileMenuOpen, navigate]);
+  }, [location.pathname, location.state, mobileMenuOpen, profileDropdownOpen, navigate, setMobileMenuOpen, setProfileDropdownOpen]);
 
   if (!token) {
     return <Navigate to="/login" replace />;
   }
 
   return (
-    <div className="flex h-screen overflow-hidden bg-[#F8FAFC]">
-      {/* Desktop Hover-Expand Sidebar */}
+    <div className="relative flex min-h-screen overflow-x-hidden srl-canvas-gradient">
+      {/* Detached Floating Auto-Collapsing Sidebar (z-40) */}
       <ErrorBoundary resetKey="sidebar">
         <Sidebar />
       </ErrorBoundary>
 
+      {/* Apple-style frosted blur backdrop when Sidebar expands on hover (z-35, below Sidebar z-40) */}
+      {sidebarHovered && !profileDropdownOpen && activeOverlays.length === 0 && (
+        <div
+          className="fixed inset-0 z-[35] hidden md:block srl-glass-backdrop pointer-events-none"
+          aria-hidden="true"
+        />
+      )}
+
+      {/* Apple-style frosted blur backdrop when Profile Dropdown or Popover is open (z-45, above Sidebar z-40) */}
+      {(profileDropdownOpen || activeOverlays.includes('cloud-sync-popover')) && (
+        <div
+          className="fixed inset-0 z-[45] srl-glass-backdrop"
+          onClick={() => {
+            setProfileDropdownOpen(false);
+            setOverlayOpen('cloud-sync-popover', false);
+            setSidebarHovered(false);
+          }}
+          aria-hidden="true"
+        />
+      )}
+
       {/* Mobile Drawer */}
       {mobileMenuOpen && (
-        <div className="fixed inset-0 z-40 flex md:hidden" role="dialog" aria-modal="true">
+        <div className="fixed inset-0 z-50 flex md:hidden" role="dialog" aria-modal="true">
           <div
-            className="fixed inset-0 srl-modal-backdrop"
+            className="fixed inset-0 srl-glass-backdrop"
             onClick={() => setMobileMenuOpen(false)}
             aria-hidden="true"
           />
@@ -72,18 +122,24 @@ export const AppLayout: React.FC = () => {
         </div>
       )}
 
-      <div className="flex w-0 flex-1 flex-col overflow-hidden">
-        <ErrorBoundary resetKey={location.pathname}>
-          <TopHeader onToggleMobileMenu={() => setMobileMenuOpen((prev) => !prev)} />
-        </ErrorBoundary>
-        <main className="relative z-0 flex-1 overflow-y-auto focus:outline-none">
-          <div className="animate-page-enter h-full py-6 px-4 sm:px-6 md:px-8">
-            <ErrorBoundary resetKey={location.pathname}>
-              <Outlet />
-            </ErrorBoundary>
-          </div>
-        </main>
-      </div>
+      {/* Main Content Area — No Top Navbar; offset 124px for detached floating rail */}
+      <main
+        className={cn(
+          'relative z-0 flex-1 min-w-0 overflow-y-auto focus:outline-none md:pl-[124px] transition-[filter] duration-[250ms] ease-[cubic-bezier(0.33,1,0.68,1)]',
+          isBlurred && 'srl-content-blurred'
+        )}
+      >
+        <div className="animate-page-enter mx-auto h-full max-w-[1320px] px-4 py-6 sm:px-6 md:px-5">
+          <ErrorBoundary resetKey={location.pathname}>
+            <Outlet />
+          </ErrorBoundary>
+        </div>
+      </main>
+
+      <GlobalSearchModal
+        isOpen={isSearchOpen}
+        onClose={() => setOverlayOpen('global-search', false)}
+      />
     </div>
   );
 };

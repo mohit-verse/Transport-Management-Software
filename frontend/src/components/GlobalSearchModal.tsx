@@ -96,19 +96,19 @@ export const GlobalSearchModal: React.FC<GlobalSearchModalProps> = ({ isOpen, on
 
   return (
     <div className="fixed inset-0 z-50 flex items-start justify-center pt-16 sm:pt-24 srl-modal-backdrop">
-      <div 
+      <div
         className="fixed inset-0"
         onClick={handleClose}
         aria-hidden="true"
       />
-      <div className="relative z-50 w-full max-w-2xl bg-white rounded-xl shadow-2xl flex flex-col overflow-hidden max-h-[80vh] mx-4">
+      <div className="animate-modal-pop relative z-50 mx-4 flex max-h-[80vh] w-full max-w-2xl flex-col overflow-hidden rounded-3xl border border-[#E4E4E4] bg-white shadow-[0_24px_64px_rgba(0,0,0,0.16)]">
         {/* Search Input Header */}
-        <div className="flex items-center px-4 py-3 border-b border-gray-100">
-          <Search className="w-5 h-5 text-gray-400" />
+        <div className="flex items-center border-b border-[#E4E4E4] bg-[#F7F7F7] px-5 py-3.5">
+          <Search className="h-5 w-5 text-[#0A0A0A]" />
           <input
             ref={inputRef}
             type="text"
-            className="flex-1 px-3 py-2 text-base bg-transparent border-0 focus:ring-0 focus:outline-none placeholder:text-gray-400 text-gray-900"
+            className="flex-1 border-0 bg-transparent px-3 py-1.5 text-base text-[#0A0A0A] placeholder:text-[#595959] focus:outline-none focus:ring-0"
             placeholder="Search trips, parties, vehicles..."
             value={query}
             onChange={(e) => setQuery(e.target.value)}
@@ -116,10 +116,10 @@ export const GlobalSearchModal: React.FC<GlobalSearchModalProps> = ({ isOpen, on
           />
           <button
             onClick={handleClose}
-            className="p-1 rounded-md text-gray-400 hover:text-gray-600 hover:bg-gray-100 focus:outline-none"
+            className="rounded-full bg-white border border-[#E4E4E4] px-2.5 py-1 font-mono text-[11px] font-semibold text-[#4A4A4A] hover:bg-[#F0F0F0] focus:outline-none"
             aria-label="Close search"
           >
-            <X className="w-5 h-5" />
+            <X className="h-4 w-4" />
           </button>
         </div>
 

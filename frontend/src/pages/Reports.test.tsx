@@ -193,9 +193,9 @@ describe('Reports Page & CA Workspace', () => {
     });
 
     // Currency values
-    expect(screen.getByText('₹12,50,000.00')).toBeInTheDocument();
-    expect(screen.getByText('₹8,50,000.00')).toBeInTheDocument();
-    expect(screen.getByText('₹4,00,000.00')).toBeInTheDocument();
+    expect(screen.getByText('₹12,50,000')).toBeInTheDocument();
+    expect(screen.getByText('₹8,50,000')).toBeInTheDocument();
+    expect(screen.getByText('₹4,00,000')).toBeInTheDocument();
   });
 
   it('renders CA Workspace notice banner when user role is CA and restricts operational navigation', async () => {
@@ -315,9 +315,9 @@ describe('Reports Page & CA Workspace', () => {
       expect(screen.getByText('Remaining Available Credit')).toBeInTheDocument();
     });
 
-    expect(screen.getByText('₹50,000.00')).toBeInTheDocument();
-    expect(screen.getByText('₹20,000.00')).toBeInTheDocument();
-    expect(screen.getByText('₹30,000.00')).toBeInTheDocument();
+    expect(screen.getByText('₹50,000')).toBeInTheDocument();
+    expect(screen.getByText('₹20,000')).toBeInTheDocument();
+    expect(screen.getByText('₹30,000')).toBeInTheDocument();
   });
 
   it('navigates to TDS Report tab and displays qualifying trips', async () => {
@@ -329,7 +329,7 @@ describe('Reports Page & CA Workspace', () => {
     await waitFor(() => {
       expect(api.getTdsReport).toHaveBeenCalled();
       expect(screen.getByText('TRIP-2026-001')).toBeInTheDocument();
-      expect(screen.getAllByText('₹2,500.00').length).toBeGreaterThanOrEqual(1);
+      expect(screen.getAllByText('₹2,500').length).toBeGreaterThanOrEqual(1);
     });
   });
 
@@ -342,9 +342,9 @@ describe('Reports Page & CA Workspace', () => {
     await waitFor(() => {
       expect(api.getBillReconciliationReport).toHaveBeenCalled();
       expect(screen.getByText('SRL/26-27/001')).toBeInTheDocument();
-      expect(screen.getAllByText('₹60,000.00').length).toBeGreaterThanOrEqual(1);
-      expect(screen.getAllByText('₹40,000.00').length).toBeGreaterThanOrEqual(1);
-      expect(screen.getAllByText('₹20,000.00').length).toBeGreaterThanOrEqual(1);
+      expect(screen.getAllByText('₹60,000').length).toBeGreaterThanOrEqual(1);
+      expect(screen.getAllByText('₹40,000').length).toBeGreaterThanOrEqual(1);
+      expect(screen.getAllByText('₹20,000').length).toBeGreaterThanOrEqual(1);
     });
   });
 
@@ -374,9 +374,9 @@ describe('Reports Page & CA Workspace', () => {
     });
 
     // Authoritative totals from mockBillRecon
-    expect(screen.getAllByText('₹60,000.00').length).toBeGreaterThanOrEqual(1);
-    expect(screen.getAllByText('₹40,000.00').length).toBeGreaterThanOrEqual(1);
-    expect(screen.getAllByText('₹20,000.00').length).toBeGreaterThanOrEqual(1);
+    expect(screen.getAllByText('₹60,000').length).toBeGreaterThanOrEqual(1);
+    expect(screen.getAllByText('₹40,000').length).toBeGreaterThanOrEqual(1);
+    expect(screen.getAllByText('₹20,000').length).toBeGreaterThanOrEqual(1);
   });
 
   it('renders authoritative summary KPI cards for TDS Report', async () => {

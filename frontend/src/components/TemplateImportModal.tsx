@@ -143,7 +143,7 @@ export const TemplateImportModal: React.FC<TemplateImportModalProps> = ({
                 {file && (
                   <div className="mt-3 text-xs text-emerald-700 font-medium flex items-center justify-center space-x-1">
                     <CheckCircle className="w-4 h-4" />
-                    <span>Selected: {file.name} ({(file.size / 1024).toFixed(1)} KB)</span>
+                    <span>Selected: {file.name} ({Math.round(file.size / 1024)} KB)</span>
                   </div>
                 )}
               </div>

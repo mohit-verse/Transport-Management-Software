@@ -276,7 +276,7 @@ export default function PartyDetail() {
           </div>
           <StatusBadge
             status={creditAvailable > 0 ? 'ACTIVE' : 'default'}
-            label={creditAvailable > 0 ? `Available: ₹${creditAvailable.toLocaleString('en-IN', { minimumFractionDigits: 2 })}` : 'No Active Credit'}
+            label={creditAvailable > 0 ? `Available: ₹${Math.round(creditAvailable).toLocaleString('en-IN')}` : 'No Active Credit'}
           />
         </div>
         <div className="overflow-x-auto">
@@ -517,7 +517,7 @@ export default function PartyDetail() {
                       <td className="px-4 py-2.5 text-right">
                         {Number(p.credit_generated || 0) > 0 ? (
                           <span className="inline-flex items-center rounded-full bg-[#DCFCE7] px-2.5 py-0.5 font-mono text-xs font-semibold text-[#166534]">
-                            +₹{Number(p.credit_generated).toLocaleString('en-IN', { minimumFractionDigits: 2 })}
+                            +₹{Math.round(Number(p.credit_generated)).toLocaleString('en-IN')}
                           </span>
                         ) : (
                           <span className="text-xs text-[#94A3B8]">—</span>

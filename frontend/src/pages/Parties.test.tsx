@@ -57,8 +57,8 @@ describe('Parties Page', () => {
     expect(partyName).toBeInTheDocument();
     expect(screen.getByText('9876543210')).toBeInTheDocument();
     expect(screen.getByText('COMPANY')).toBeInTheDocument();
-    expect(screen.getByText('₹1,000.00')).toBeInTheDocument();
-    expect(screen.getByText('₹0.00')).toBeInTheDocument();
+    expect(screen.getByText('₹1,000')).toBeInTheDocument();
+    expect(screen.getByText('₹0')).toBeInTheDocument();
   });
 
   it('shows error state if API fails', async () => {

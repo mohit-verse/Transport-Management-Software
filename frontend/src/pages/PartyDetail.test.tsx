@@ -111,8 +111,8 @@ describe('PartyDetail Page', () => {
     expect(screen.getByText('Financial Position')).toBeInTheDocument();
     expect(screen.getByText('Credit Ledger')).toBeInTheDocument();
     expect(screen.getByText('TDS Information')).toBeInTheDocument();
-    expect(screen.getAllByText('₹4,000.00').length).toBeGreaterThan(0);
+    expect(screen.getAllByText('₹4,000').length).toBeGreaterThan(0);
     expect(screen.getAllByText('PAY-2026-0099').length).toBeGreaterThan(0);
-    expect(screen.getByText('+₹5,000.00')).toBeInTheDocument();
+    expect(screen.getByText('+₹5,000')).toBeInTheDocument();
   });
 });

@@ -18,40 +18,41 @@ interface StatusBadgeProps {
 export const StatusBadge = ({ status, label, className }: StatusBadgeProps) => {
   const getStyle = () => {
     switch (status) {
-      case 'PAID':
-      case 'success':
-      case 'COMPLETED':
       case 'SETTLED':
-      case 'ACTIVE':
-      case 'AVAILABLE':
-      case 'SYNCED':
-        return 'bg-[#DCFCE7] text-[#166534]';
-      case 'SUBMITTED':
-      case 'info':
-      case 'IN_TRANSIT':
       case 'IN_TRIP':
-      case 'SYNCING':
-        return 'bg-[#DBEAFE] text-[#1E40AF]';
-      case 'GENERATED':
-      case 'warning':
+      case 'SYNCED':
+        return 'srl-gradient text-[#0A0A0A]';
+      case 'PAID':
+      case 'ACTIVE':
+      case 'IN_TRANSIT':
+      case 'AVAILABLE':
+        return 'bg-[#111111] text-white';
+      case 'COMPLETED':
+      case 'success':
+      case 'info':
+        return 'bg-[#F0F0F0] text-[#0A0A0A] border border-[#CFCFCF]';
+      case 'SUBMITTED':
       case 'LOADING':
       case 'UNDER_MAINTENANCE':
       case 'EXPIRING_SOON':
-      case 'OFFLINE':
-      case 'LOCAL_ONLY':
-        return 'bg-[#FEF3C7] text-[#92400E]';
+      case 'SYNCING':
+      case 'warning':
+        return 'bg-[#FDEEE8] text-[#B8390F] border border-[#E14F1F]/50';
       case 'CANCELLED':
-      case 'error':
       case 'REVERSED':
       case 'SOLD_REMOVED':
       case 'EXPIRED':
       case 'FAILED':
-        return 'bg-[#FEE2E2] text-[#991B1B]';
-      case 'default':
+      case 'error':
+        return 'bg-white text-[#0A0A0A] border border-[#111111]';
+      case 'GENERATED':
       case 'CREATED':
+      case 'OFFLINE':
+      case 'LOCAL_ONLY':
       case 'NEVER_SYNCED':
+      case 'default':
       default:
-        return 'bg-[#F3F4F6] text-[#374151]';
+        return 'bg-[#F0F0F0] text-[#4A4A4A] border border-[#E4E4E4]';
     }
   };
 
@@ -88,7 +89,7 @@ export const StatusBadge = ({ status, label, className }: StatusBadgeProps) => {
   return (
     <span
       className={cn(
-        'inline-flex items-center rounded-full px-2.5 py-0.5 text-[11px] font-semibold tracking-tight whitespace-nowrap',
+        'inline-flex items-center rounded-full px-2.5 py-0.5 font-mono text-[11px] font-semibold tracking-tight whitespace-nowrap',
         getStyle(),
         className
       )}

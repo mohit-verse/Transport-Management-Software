@@ -2,7 +2,7 @@ import React from 'react';
 
 export const Card = ({ children, className = '' }: { children: React.ReactNode; className?: string }) => {
   return (
-    <div className={`bg-white rounded-lg border border-gray-200 shadow-sm ${className}`}>
+    <div className={`bg-white rounded-3xl border border-[#E4E4E4] shadow-2xs ${className}`}>
       {children}
     </div>
   );
@@ -10,7 +10,7 @@ export const Card = ({ children, className = '' }: { children: React.ReactNode; 
 
 export const CardHeader = ({ children, className = '' }: { children: React.ReactNode; className?: string }) => {
   return (
-    <div className={`px-6 py-4 border-b border-gray-200 font-semibold text-gray-900 ${className}`}>
+    <div className={`px-6 py-4 border-b border-[#E4E4E4] font-semibold text-[#0A0A0A] ${className}`}>
       {children}
     </div>
   );

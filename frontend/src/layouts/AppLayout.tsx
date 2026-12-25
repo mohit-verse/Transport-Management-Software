@@ -1,9 +1,10 @@
 import React, { useEffect, useRef } from 'react';
-import { Outlet, Navigate, useLocation, useNavigate } from 'react-router-dom';
+import { Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { Sidebar } from './Sidebar';
 import { useAuthStore } from '../store/authStore';
 import { useUIStore } from '../store/uiStore';
 import { ErrorBoundary } from '../components/ui/ErrorBoundary';
+import { AnimatedOutlet } from '../components/layout/AnimatedOutlet';
 import { GlobalSearchModal } from '../components/GlobalSearchModal';
 
 export const AppLayout: React.FC = () => {
@@ -94,7 +95,7 @@ export const AppLayout: React.FC = () => {
       {/* Minimal darkened scrim when Sidebar expands on hover (z-35, below Sidebar z-40) */}
       {sidebarHovered && !profileDropdownOpen && activeOverlays.length === 0 && (
         <div
-          className="fixed inset-0 z-[35] hidden md:block srl-sidebar-scrim pointer-events-none"
+          className="fixed inset-0 z-[35] hidden md:block bg-black/20 pointer-events-none"
           aria-hidden="true"
         />
       )}
@@ -102,7 +103,7 @@ export const AppLayout: React.FC = () => {
       {/* Minimal darkened scrim when Profile Dropdown or Popover is open (z-45, above Sidebar z-40) */}
       {(profileDropdownOpen || activeOverlays.includes('cloud-sync-popover')) && (
         <div
-          className="fixed inset-0 z-[45] srl-glass-backdrop"
+          className="fixed inset-0 z-[45] bg-black/35"
           onClick={() => {
             setProfileDropdownOpen(false);
             setOverlayOpen('cloud-sync-popover', false);
@@ -116,34 +117,24 @@ export const AppLayout: React.FC = () => {
       {mobileMenuOpen && (
         <div className="fixed inset-0 z-50 flex md:hidden" role="dialog" aria-modal="true">
           <div
-            className="fixed inset-0 srl-glass-backdrop"
+            className="fixed inset-0 bg-black/35"
             onClick={() => setMobileMenuOpen(false)}
             aria-hidden="true"
           />
-          <div className="animate-fade-in relative z-50 flex w-full max-w-xs flex-1 flex-col bg-white shadow-2xl">
+          <div className="relative z-50 flex w-full max-w-xs flex-1 flex-col bg-white/95 border-r border-[#E4E4E4]">
             <Sidebar isMobile onClose={() => setMobileMenuOpen(false)} />
           </div>
         </div>
       )}
-
-      {/* Subtle top-edge coral-orange route sweep bar on every page navigation */}
-      <div
-        key={`route-bar-${location.pathname}`}
-        className="srl-route-bar pointer-events-none fixed left-0 right-0 top-0 z-[60] h-[3px] srl-gradient"
-        aria-hidden="true"
-      />
 
       {/* Main Content Area — No Top Navbar; offset 124px for detached floating rail */}
       <main
         ref={mainRef}
         className="relative flex-1 min-w-0 overflow-y-auto focus:outline-none md:pl-[124px]"
       >
-        <div
-          key={location.pathname}
-          className="animate-page-enter mx-auto h-full max-w-[1320px] px-4 py-6 sm:px-6 md:px-5"
-        >
+        <div className="mx-auto h-full max-w-[1320px] px-4 py-6 sm:px-6 md:px-5">
           <ErrorBoundary resetKey={location.pathname}>
-            <Outlet />
+            <AnimatedOutlet />
           </ErrorBoundary>
         </div>
       </main>

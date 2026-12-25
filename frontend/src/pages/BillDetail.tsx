@@ -18,6 +18,7 @@ import { PageContainer } from '../components/PageContainer';
 import { Button } from '../components/Button';
 import { AmountDisplay } from '../components/AmountDisplay';
 import { StatusBadge } from '../components/StatusBadge';
+import { MacModal } from '../components/ui/MacModal';
 import { useAuthStore } from '../store/authStore';
 import { 
   getBill, 
@@ -494,7 +495,7 @@ export default function BillDetail() {
               return (
                 <div 
                   key={v.id} 
-                  className={`p-4 rounded-lg border transition-all ${
+                  className={`p-4 rounded-lg border transition-colors ${
                     isCurrent 
                       ? 'border-blue-200 bg-blue-50/20' 
                       : 'border-gray-200 bg-white'
@@ -628,213 +629,221 @@ export default function BillDetail() {
       {/* ======================================================== */}
       {/* 1. Submit Confirmation Modal */}
       {/* ======================================================== */}
-      {showSubmitModal && (
-        <div className="fixed inset-0 z-50 srl-modal-backdrop flex items-center justify-center p-4">
-          <div className="bg-white rounded-lg shadow-xl max-w-md w-full p-6 space-y-4">
-            <div className="flex items-center gap-2 text-gray-900 font-semibold text-base">
-              <Send className="w-5 h-5 text-blue-600" />
-              <span>Submit Bill {bill.bill_number}</span>
-            </div>
-            <p className="text-xs text-gray-600">
-              Submitting transitions the bill from <strong>GENERATED</strong> to <strong>SUBMITTED</strong>, confirming that the document has been dispatched to the customer.
-            </p>
-            {submitError && (
-              <div className="bg-red-50 border border-red-200 text-red-700 p-2.5 rounded text-xs">
-                {submitError}
-              </div>
-            )}
-            <div className="flex justify-end gap-3 pt-2">
-              <Button 
-                variant="secondary" 
-                className="text-xs" 
-                onClick={() => setShowSubmitModal(false)}
-                disabled={submitMutation.isPending}
-              >
-                Cancel
-              </Button>
-              <Button 
-                className="text-xs" 
-                onClick={() => submitMutation.mutate()}
-                disabled={submitMutation.isPending}
-              >
-                {submitMutation.isPending ? 'Submitting...' : 'Confirm Submit'}
-              </Button>
-            </div>
-          </div>
+      <MacModal
+        isOpen={showSubmitModal}
+        onClose={() => !submitMutation.isPending && setShowSubmitModal(false)}
+        ariaLabel={`Submit Bill ${bill.bill_number}`}
+        className="max-w-md p-6 space-y-4"
+      >
+        <div className="flex items-center gap-2 text-gray-900 font-semibold text-base">
+          <Send className="w-5 h-5 text-blue-600" />
+          <span>Submit Bill {bill.bill_number}</span>
         </div>
-      )}
+        <p className="text-xs text-gray-600">
+          Submitting transitions the bill from <strong>GENERATED</strong> to <strong>SUBMITTED</strong>, confirming that the document has been dispatched to the customer.
+        </p>
+        {submitError && (
+          <div className="bg-red-50 border border-red-200 text-red-700 p-2.5 rounded text-xs">
+            {submitError}
+          </div>
+        )}
+        <div className="flex justify-end gap-3 pt-2">
+          <Button 
+            variant="secondary" 
+            className="text-xs" 
+            onClick={() => setShowSubmitModal(false)}
+            disabled={submitMutation.isPending}
+          >
+            Cancel
+          </Button>
+          <Button 
+            className="text-xs" 
+            onClick={() => submitMutation.mutate()}
+            disabled={submitMutation.isPending}
+          >
+            {submitMutation.isPending ? 'Submitting...' : 'Confirm Submit'}
+          </Button>
+        </div>
+      </MacModal>
 
       {/* ======================================================== */}
       {/* 2. Cancellation Modal (Owner Only) */}
       {/* ======================================================== */}
-      {showCancelModal && (
-        <div className="fixed inset-0 z-50 srl-modal-backdrop flex items-center justify-center p-4">
-          <div className="bg-white rounded-lg shadow-xl max-w-md w-full p-6 space-y-4">
-            <div className="flex items-center gap-2 text-red-700 font-semibold text-base">
-              <XCircle className="w-5 h-5 text-red-600" />
-              <span>Cancel Bill {bill.bill_number}</span>
-            </div>
-            <p className="text-xs text-gray-600">
-              Cancelling a bill will retire the bill number <strong>{bill.bill_number}</strong> permanently. 
-              All linked trips will return to the unbilled pool.
-            </p>
-
-            {cancelError && (
-              <div className="bg-red-50 border border-red-200 text-red-700 p-3 rounded text-xs space-y-1">
-                <div className="font-semibold flex items-center gap-1.5">
-                  <AlertCircle className="w-4 h-4 flex-shrink-0" />
-                  <span>Cancellation Blocked</span>
-                </div>
-                <div>{cancelError}</div>
-              </div>
-            )}
-
-            <div>
-              <label htmlFor="cancel-reason-input" className="block text-xs font-medium text-gray-700 mb-1">
-                Cancellation Reason <span className="text-red-500">*</span>
-              </label>
-              <textarea
-                id="cancel-reason-input"
-                rows={3}
-                placeholder="Explain reason for cancelling this bill (min 5 characters)..."
-                value={cancelReason}
-                onChange={(e) => setCancelReason(e.target.value)}
-                className="w-full px-3 py-2 text-xs border border-gray-300 rounded-md focus:outline-none focus:ring-1 focus:ring-red-500"
-                required
-              />
-            </div>
-
-            <div className="flex justify-end gap-3 pt-2">
-              <Button 
-                variant="secondary" 
-                className="text-xs" 
-                onClick={() => setShowCancelModal(false)}
-                disabled={cancelMutation.isPending}
-              >
-                Dismiss
-              </Button>
-              <Button 
-                className="text-xs bg-red-600 hover:bg-red-700" 
-                onClick={() => cancelMutation.mutate(cancelReason)}
-                disabled={cancelMutation.isPending || cancelReason.trim().length < 5}
-              >
-                {cancelMutation.isPending ? 'Cancelling...' : 'Confirm Cancellation'}
-              </Button>
-            </div>
-          </div>
+      <MacModal
+        isOpen={showCancelModal}
+        onClose={() => !cancelMutation.isPending && setShowCancelModal(false)}
+        ariaLabel={`Cancel Bill ${bill.bill_number}`}
+        className="max-w-md p-6 space-y-4"
+      >
+        <div className="flex items-center gap-2 text-red-700 font-semibold text-base">
+          <XCircle className="w-5 h-5 text-red-600" />
+          <span>Cancel Bill {bill.bill_number}</span>
         </div>
-      )}
+        <p className="text-xs text-gray-600">
+          Cancelling a bill will retire the bill number <strong>{bill.bill_number}</strong> permanently. 
+          All linked trips will return to the unbilled pool.
+        </p>
+
+        {cancelError && (
+          <div className="bg-red-50 border border-red-200 text-red-700 p-3 rounded text-xs space-y-1">
+            <div className="font-semibold flex items-center gap-1.5">
+              <AlertCircle className="w-4 h-4 flex-shrink-0" />
+              <span>Cancellation Blocked</span>
+            </div>
+            <div>{cancelError}</div>
+          </div>
+        )}
+
+        <div>
+          <label htmlFor="cancel-reason-input" className="block text-xs font-medium text-gray-700 mb-1">
+            Cancellation Reason <span className="text-red-500">*</span>
+          </label>
+          <textarea
+            id="cancel-reason-input"
+            rows={3}
+            placeholder="Explain reason for cancelling this bill (min 5 characters)..."
+            value={cancelReason}
+            onChange={(e) => setCancelReason(e.target.value)}
+            className="w-full px-3 py-2 text-xs border border-gray-300 rounded-md focus:outline-none focus:ring-1 focus:ring-red-500"
+            required
+          />
+        </div>
+
+        <div className="flex justify-end gap-3 pt-2">
+          <Button 
+            variant="secondary" 
+            className="text-xs" 
+            onClick={() => setShowCancelModal(false)}
+            disabled={cancelMutation.isPending}
+          >
+            Dismiss
+          </Button>
+          <Button 
+            className="text-xs bg-red-600 hover:bg-red-700" 
+            onClick={() => cancelMutation.mutate(cancelReason)}
+            disabled={cancelMutation.isPending || cancelReason.trim().length < 5}
+          >
+            {cancelMutation.isPending ? 'Cancelling...' : 'Confirm Cancellation'}
+          </Button>
+        </div>
+      </MacModal>
 
       {/* ======================================================== */}
       {/* 3. Correction / New Version Modal */}
       {/* ======================================================== */}
-      {showCorrectionModal && (
-        <div className="fixed inset-0 z-50 srl-modal-backdrop flex items-center justify-center p-4">
-          <div className="bg-white rounded-lg shadow-xl max-w-2xl w-full p-6 space-y-4 max-h-[90vh] overflow-y-auto">
-            <div className="flex items-center justify-between border-b pb-3">
-              <div className="flex items-center gap-2 text-gray-900 font-semibold text-base">
-                <Edit3 className="w-5 h-5 text-blue-600" />
-                <span>Correct Bill — Create Version {bill.current_version + 1}</span>
-              </div>
-              <span className="text-xs bg-gray-100 text-gray-600 px-2 py-0.5 rounded">
-                Bill: {bill.bill_number}
-              </span>
-            </div>
+      <MacModal
+        isOpen={showCorrectionModal}
+        onClose={() => !correctionMutation.isPending && setShowCorrectionModal(false)}
+        ariaLabel={`Correct Bill Version ${bill.current_version + 1}`}
+        className="max-w-2xl p-6 space-y-4 max-h-[90vh] overflow-y-auto"
+      >
+        <div className="flex items-center justify-between border-b pb-3">
+          <div className="flex items-center gap-2 text-gray-900 font-semibold text-base">
+            <Edit3 className="w-5 h-5 text-blue-600" />
+            <span>Correct Bill — Create Version {bill.current_version + 1}</span>
+          </div>
+          <span className="text-xs bg-gray-100 text-gray-600 px-2 py-0.5 rounded">
+            Bill: {bill.bill_number}
+          </span>
+        </div>
 
-            <div className="text-xs text-gray-600 bg-blue-50 p-3 rounded border border-blue-100 space-y-1">
-              <p className="font-semibold text-blue-800">Version Immutability Rule:</p>
-              <p>
-                Corrections will create a new Version ({bill.current_version + 1}) under the same Bill Number. 
-                All historical version snapshots (v1 to v{bill.current_version}) remain permanently immutable.
-              </p>
-            </div>
+        <div className="text-xs text-gray-600 bg-blue-50 p-3 rounded border border-blue-100 space-y-1">
+          <p className="font-semibold text-blue-800">Version Immutability Rule:</p>
+          <p>
+            Corrections will create a new Version ({bill.current_version + 1}) under the same Bill Number. 
+            All historical version snapshots (v1 to v{bill.current_version}) remain permanently immutable.
+          </p>
+        </div>
 
-            {correctionError && (
-              <div className="bg-red-50 border border-red-200 text-red-700 p-3 rounded text-xs flex items-center gap-2">
-                <AlertCircle className="w-4 h-4 flex-shrink-0" />
-                <span>{correctionError}</span>
-              </div>
-            )}
+        {correctionError && (
+          <div className="bg-red-50 border border-red-200 text-red-700 p-3 rounded text-xs flex items-center gap-2">
+            <AlertCircle className="w-4 h-4 flex-shrink-0" />
+            <span>{correctionError}</span>
+          </div>
+        )}
 
-            <div className="space-y-3">
-              <h3 className="text-xs font-semibold text-gray-700">Line Items to Revise</h3>
-              <div className="space-y-2">
-                {correctionItems.map((item, idx) => (
-                  <div key={idx} className="grid grid-cols-12 gap-2 items-center bg-gray-50 p-2.5 rounded border border-gray-200 text-xs">
-                    <span className="col-span-1 text-center font-mono text-gray-500">#{item.sequence_no}</span>
-                    <div className="col-span-7">
-                      <input
-                        type="text"
-                        value={item.description}
-                        onChange={(e) => {
-                          const updated = [...correctionItems];
-                          updated[idx].description = e.target.value;
-                          setCorrectionItems(updated);
-                        }}
-                        placeholder="Description..."
-                        className="w-full px-2 py-1.5 border border-gray-300 rounded text-xs bg-white"
-                        required
-                      />
-                    </div>
-                    <div className="col-span-4">
-                      <div className="relative">
-                        <span className="absolute left-2 top-1.5 text-gray-400">₹</span>
-                        <input
-                          type="number"
-                          step="0.01"
-                          min="0"
-                          value={item.line_amount}
-                          onChange={(e) => {
-                            const updated = [...correctionItems];
-                            updated[idx].line_amount = parseFloat(e.target.value) || 0;
-                            setCorrectionItems(updated);
-                          }}
-                          className="w-full pl-6 pr-2 py-1.5 border border-gray-300 rounded text-xs font-mono text-right bg-white"
-                          required
-                        />
-                      </div>
-                    </div>
-                  </div>
-                ))}
-              </div>
-
-              <div className="flex justify-between items-center bg-gray-100 p-3 rounded text-xs font-semibold">
-                <span>Revised Bill Total:</span>
-                <span>
-                  <AmountDisplay 
-                    amount={correctionItems.reduce((acc, it) => acc + (it.line_amount || 0), 0)} 
+        <div className="space-y-3">
+          <h3 className="text-xs font-semibold text-gray-700">Line Items to Revise</h3>
+          <div className="space-y-2">
+            {correctionItems.map((item, idx) => (
+              <div key={idx} className="grid grid-cols-12 gap-2 items-center bg-gray-50 p-2.5 rounded border border-gray-200 text-xs">
+                <span className="col-span-1 text-center font-mono text-gray-500">#{item.sequence_no}</span>
+                <div className="col-span-7">
+                  <input
+                    type="text"
+                    value={item.description}
+                    onChange={(e) => {
+                      const updated = [...correctionItems];
+                      updated[idx].description = e.target.value;
+                      setCorrectionItems(updated);
+                    }}
+                    placeholder="Description..."
+                    className="w-full px-2 py-1.5 border border-gray-300 rounded text-xs bg-white"
+                    required
                   />
-                </span>
+                </div>
+                <div className="col-span-4">
+                  <div className="relative">
+                    <span className="absolute left-2 top-1.5 text-gray-400">₹</span>
+                    <input
+                      type="number"
+                      step="0.01"
+                      min="0"
+                      value={item.line_amount}
+                      onChange={(e) => {
+                        const updated = [...correctionItems];
+                        updated[idx].line_amount = parseFloat(e.target.value) || 0;
+                        setCorrectionItems(updated);
+                      }}
+                      className="w-full pl-6 pr-2 py-1.5 border border-gray-300 rounded text-xs font-mono text-right bg-white"
+                      required
+                    />
+                  </div>
+                </div>
               </div>
-            </div>
+            ))}
+          </div>
 
-            <div className="flex justify-end gap-3 pt-3 border-t">
-              <Button 
-                variant="secondary" 
-                className="text-xs" 
-                onClick={() => setShowCorrectionModal(false)}
-                disabled={correctionMutation.isPending}
-              >
-                Cancel
-              </Button>
-              <Button 
-                className="text-xs" 
-                onClick={handleCorrectionSubmit}
-                disabled={correctionMutation.isPending}
-              >
-                {correctionMutation.isPending ? 'Saving Version...' : `Save as Version ${bill.current_version + 1}`}
-              </Button>
-            </div>
+          <div className="flex justify-between items-center bg-gray-100 p-3 rounded text-xs font-semibold">
+            <span>Revised Bill Total:</span>
+            <span>
+              <AmountDisplay 
+                amount={correctionItems.reduce((acc, it) => acc + (it.line_amount || 0), 0)} 
+              />
+            </span>
           </div>
         </div>
-      )}
+
+        <div className="flex justify-end gap-3 pt-3 border-t">
+          <Button 
+            variant="secondary" 
+            className="text-xs" 
+            onClick={() => setShowCorrectionModal(false)}
+            disabled={correctionMutation.isPending}
+          >
+            Cancel
+          </Button>
+          <Button 
+            className="text-xs" 
+            onClick={handleCorrectionSubmit}
+            disabled={correctionMutation.isPending}
+          >
+            {correctionMutation.isPending ? 'Saving Version...' : `Save as Version ${bill.current_version + 1}`}
+          </Button>
+        </div>
+      </MacModal>
 
       {/* ======================================================== */}
       {/* 4. Inspect Historical Version Snapshot Modal */}
       {/* ======================================================== */}
-      {snapshotModalVersion && (
-        <div className="fixed inset-0 z-50 srl-modal-backdrop flex items-center justify-center p-4">
-          <div className="bg-white rounded-lg shadow-xl max-w-2xl w-full p-6 space-y-4 max-h-[85vh] overflow-y-auto">
+      <MacModal
+        isOpen={Boolean(snapshotModalVersion)}
+        onClose={() => setSnapshotModalVersion(null)}
+        ariaLabel="Historical Version Snapshot"
+        className="max-w-2xl p-6 space-y-4 max-h-[85vh] overflow-y-auto"
+      >
+        {snapshotModalVersion && (
+          <>
             <div className="flex items-center justify-between border-b pb-3">
               <div className="flex items-center gap-2">
                 <History className="w-5 h-5 text-gray-600" />
@@ -899,9 +908,9 @@ export default function BillDetail() {
                 Close
               </Button>
             </div>
-          </div>
-        </div>
-      )}
+          </>
+        )}
+      </MacModal>
     </PageContainer>
   );
 }

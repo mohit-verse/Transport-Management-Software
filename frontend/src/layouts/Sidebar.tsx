@@ -2,6 +2,7 @@ import React from 'react';
 import { NavLink, Link } from 'react-router-dom';
 import { useAuthStore, type UserRole } from '../store/authStore';
 import { useUIStore } from '../store/uiStore';
+import { SidebarActivePill } from '../components/ui/MotionPrimitives';
 import { cn } from '../utils/utils';
 import {
   LayoutDashboard,
@@ -122,18 +123,18 @@ export const Sidebar: React.FC<SidebarProps> = ({ isMobile, onClose }) => {
       onClick={handleDesktopNavClick}
       className={({ isActive }) =>
         cn(
-          'group flex items-center transition-[background-color,color,transform] duration-150 active:scale-[0.98]',
+          'group relative flex items-center transition-[background-color,color,transform] duration-150 active:scale-[0.98]',
           expanded
             ? cn(
                 'h-9 w-full justify-between rounded-xl px-3 text-[13px]',
                 isActive
-                  ? 'bg-[#111111] font-semibold text-white'
+                  ? 'font-semibold text-white'
                   : 'font-medium text-[#4A4A4A] hover:bg-[#F7F7F7] hover:text-[#0A0A0A]'
               )
             : cn(
                 'mx-auto justify-center rounded-full',
                 isActive
-                  ? 'h-11 w-11 bg-[#111111] text-white shadow-xs'
+                  ? 'h-11 w-11 text-white'
                   : 'h-9 w-10 text-[#4A4A4A] hover:bg-[#F0F0F0] hover:text-[#0A0A0A]'
               )
         )
@@ -141,7 +142,8 @@ export const Sidebar: React.FC<SidebarProps> = ({ isMobile, onClose }) => {
     >
       {({ isActive }) => (
         <>
-          <span className="flex items-center gap-2.5 min-w-0">
+          {isActive && <SidebarActivePill layoutId="sidebar-active-pill" />}
+          <span className="relative z-10 flex items-center gap-2.5 min-w-0">
             <item.icon
               className={cn(
                 'h-[17px] w-[17px] flex-shrink-0 transition-transform duration-150 group-hover:scale-105',
@@ -152,7 +154,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ isMobile, onClose }) => {
             {expanded && <span className="truncate whitespace-nowrap">{item.name}</span>}
           </span>
           {expanded && isActive && (
-            <span className="h-1.5 w-1.5 flex-shrink-0 rounded-full srl-gradient" aria-hidden="true" />
+            <span className="relative z-10 h-1.5 w-1.5 flex-shrink-0 rounded-full srl-gradient" aria-hidden="true" />
           )}
         </>
       )}
@@ -183,7 +185,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ isMobile, onClose }) => {
               SRL
             </div>
             {expanded && (
-              <div className="min-w-0 leading-tight whitespace-nowrap animate-fade-in">
+              <div className="min-w-0 leading-tight whitespace-nowrap">
                 <div className="text-[14px] font-bold text-[#0A0A0A]">SSRL Transport</div>
                 <div className="text-[11px] font-medium text-[#595959]">Sanwariya Road Lines</div>
               </div>
@@ -371,7 +373,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ isMobile, onClose }) => {
         }
       }}
       className={cn(
-        'fixed left-6 top-6 bottom-6 z-40 hidden md:flex flex-col transition-[width] duration-[220ms] ease-[cubic-bezier(0.22,1,0.36,1)]',
+        'fixed left-6 top-6 bottom-6 z-40 hidden md:flex flex-col',
         expanded ? 'w-[260px]' : 'w-20'
       )}
     >

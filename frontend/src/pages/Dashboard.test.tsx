@@ -102,9 +102,9 @@ describe('DashboardPage', () => {
 
     // Check Needs Attention (verify accessible odometer values inside each alert card)
     const pendingPodLink = screen.getByRole('link', { name: /Pending PODs/i });
-    expect(pendingPodLink.querySelector('.sr-only')?.textContent).toBe('3');
+    expect(pendingPodLink.querySelector('number-flow-react')?.textContent).toBe('3');
     const unpaidBillsLink = screen.getByRole('link', { name: /Unpaid Bills/i });
-    expect(unpaidBillsLink.querySelector('.sr-only')?.textContent).toBe('2');
+    expect(unpaidBillsLink.querySelector('number-flow-react')?.textContent).toBe('2');
 
     // Check Own Fleet
     expect(screen.getAllByText('5').length).toBeGreaterThan(0);

@@ -17,7 +17,8 @@ import api from '../services/api';
 import { useAuthStore } from '../store/authStore';
 import { PageContainer } from '../components/PageContainer';
 import { AmountDisplay } from '../components/AmountDisplay';
-import { OdometerNumber } from '../components/OdometerNumber';
+import { OdometerNumber } from '../components/ui/OdometerNumber';
+import { SubtleCardEntrance } from '../components/ui/MotionPrimitives';
 import { StatusBadge, type StatusType } from '../components/StatusBadge';
 import { DatePicker } from '../components/ui/DatePicker';
 import { DetailSkeleton } from '../components/ui/Skeleton';
@@ -170,11 +171,11 @@ export const DashboardPage: React.FC = () => {
           Error loading dashboard data: {error instanceof Error ? error.message : 'Unknown error'}
         </div>
       ) : data ? (
-        <div className="srl-stagger space-y-6">
+        <div className="space-y-6">
           {/* Hero Bento Row */}
           <section className="grid grid-cols-1 gap-4 lg:grid-cols-12">
             {/* Left Hero Card: Total Receivables + Financial Position */}
-            <div className="flex flex-col justify-between gap-4 rounded-3xl border border-[#E4E4E4] bg-white p-5 lg:col-span-4">
+            <SubtleCardEntrance delay={0} className="flex flex-col justify-between gap-4 rounded-3xl border border-[#E4E4E4] bg-white p-5 lg:col-span-4">
               <div className="space-y-2.5">
                 <div className="flex items-center justify-between">
                   <span className="text-[13px] font-semibold text-[#4A4A4A]">Total Receivables</span>
@@ -224,10 +225,10 @@ export const DashboardPage: React.FC = () => {
                   <AmountDisplay amount={credits} />
                 </div>
               </Link>
-            </div>
+            </SubtleCardEntrance>
 
             {/* Middle 2x2 KPI Bento */}
-            <div className="grid grid-cols-2 gap-3 rounded-3xl border border-[#E4E4E4] bg-white p-4 lg:col-span-4">
+            <SubtleCardEntrance delay={0.03} className="grid grid-cols-2 gap-3 rounded-3xl border border-[#E4E4E4] bg-white p-4 lg:col-span-4">
               {/* Top-left Hero Gradient Tile: Total Trips */}
               <div className="srl-card-hover flex flex-col justify-between rounded-[20px] srl-gradient p-4">
                 <div className="flex items-center justify-between">
@@ -237,7 +238,7 @@ export const DashboardPage: React.FC = () => {
                   </span>
                 </div>
                 <div className="font-mono text-2xl font-bold text-[#0A0A0A]">
-                  <OdometerNumber value={String(Math.round(data.businessSnapshot.totalTrips))} />
+                  <OdometerNumber value={Math.round(data.businessSnapshot.totalTrips)} />
                 </div>
                 <div className="flex items-center gap-1.5">
                   <span className="rounded-full bg-[#111111] px-2 py-0.5 font-mono text-[10px] font-semibold text-white">
@@ -287,14 +288,14 @@ export const DashboardPage: React.FC = () => {
                   </span>
                 </div>
                 <div className="font-mono text-2xl font-bold text-[#0A0A0A]">
-                  <OdometerNumber value={String(Math.round(data.businessSnapshot.ownFleetTrips))} />
+                  <OdometerNumber value={Math.round(data.businessSnapshot.ownFleetTrips)} />
                 </div>
                 <span className="text-[11px] text-[#595959]">SRL-owned trucks</span>
               </Link>
-            </div>
+            </SubtleCardEntrance>
 
             {/* Right Card: Payment Flow Summary */}
-            <div className="flex flex-col justify-between gap-4 rounded-3xl border border-[#E4E4E4] bg-white p-5 lg:col-span-4">
+            <SubtleCardEntrance delay={0.06} className="flex flex-col justify-between gap-4 rounded-3xl border border-[#E4E4E4] bg-white p-5 lg:col-span-4">
               <div>
                 <h2 className="text-[17px] font-bold text-[#0A0A0A]">Cash Flow &amp; P&amp;L</h2>
                 <p className="text-xs text-[#4A4A4A]">Active Incoming vs Active Outgoing</p>
@@ -304,7 +305,7 @@ export const DashboardPage: React.FC = () => {
                 <div>
                   <div className="mb-1.5 flex items-center justify-between text-xs">
                     <span className="font-semibold text-[#0A0A0A]">
-                      Incoming (<OdometerNumber value={`${incomingPct}%`} />)
+                      Incoming (<OdometerNumber value={incomingPct} suffix="%" />)
                     </span>
                     <AmountDisplay amount={incoming} className="text-xs" />
                   </div>
@@ -319,7 +320,7 @@ export const DashboardPage: React.FC = () => {
                 <div>
                   <div className="mb-1.5 flex items-center justify-between text-xs">
                     <span className="font-semibold text-[#0A0A0A]">
-                      Outgoing (<OdometerNumber value={`${outgoingPct}%`} />)
+                      Outgoing (<OdometerNumber value={outgoingPct} suffix="%" />)
                     </span>
                     <AmountDisplay amount={outgoing} className="text-xs" />
                   </div>
@@ -338,7 +339,7 @@ export const DashboardPage: React.FC = () => {
                   View P&amp;L Report &rarr;
                 </Link>
               </div>
-            </div>
+            </SubtleCardEntrance>
           </section>
 
           {/* Needs Attention Strip */}
@@ -347,7 +348,7 @@ export const DashboardPage: React.FC = () => {
               <h2 className="text-base font-bold text-[#0A0A0A]">Needs Attention</h2>
               <span className="text-xs text-[#595959]">Operational alerts &amp; pending settlements</span>
             </div>
-            <div className="srl-stagger grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
               <Link
                 to="/trips"
                 className="srl-card-hover flex flex-col justify-between gap-2 rounded-[20px] bg-[#111111] p-4 hover:opacity-95"

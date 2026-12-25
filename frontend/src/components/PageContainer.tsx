@@ -64,7 +64,7 @@ export const PageContainer: React.FC<PageContainerProps> = ({
 
   return (
     <div className={cn('flex h-full flex-col', className)}>
-      <header className="animate-header-enter mb-6 flex flex-col gap-4">
+      <header className="mb-6 flex flex-col gap-4">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div className="flex min-w-0 items-center gap-3">
             <button
@@ -103,7 +103,7 @@ export const PageContainer: React.FC<PageContainerProps> = ({
           <div className="flex flex-wrap items-center justify-end gap-2.5">{actions}</div>
         )}
       </header>
-      <div className="animate-body-enter flex-1">{children}</div>
+      <div className="flex-1">{children}</div>
     </div>
   );
 };

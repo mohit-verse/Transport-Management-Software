@@ -76,7 +76,7 @@ export const FileDropzone: React.FC<FileDropzoneProps> = ({
           handleIncoming(e.dataTransfer.files);
         }}
         className={cn(
-          'flex flex-col items-center justify-center rounded-xl border-2 border-dashed px-4 py-6 text-center transition-all duration-150',
+          'flex flex-col items-center justify-center rounded-xl border-2 border-dashed px-4 py-6 text-center transition-colors duration-150',
           dragging
             ? 'border-[#2563EB] bg-[#EFF6FF] scale-[1.01]'
             : displayError

@@ -147,7 +147,7 @@ export const DatePicker: React.FC<DatePickerProps> = ({
           disabled={disabled}
           onClick={() => !disabled && setOpen((v) => !v)}
           className={cn(
-            'flex w-full items-center justify-between rounded-lg border bg-white text-left transition-all duration-150',
+            'flex w-full items-center justify-between rounded-lg border bg-white text-left transition-colors duration-150',
             size === 'sm' ? 'h-9 px-2.5 text-xs' : 'h-10 px-3 text-sm',
             open
               ? 'border-[#2563EB] ring-2 ring-[#2563EB]/15'
@@ -185,7 +185,7 @@ export const DatePicker: React.FC<DatePickerProps> = ({
       </div>
 
       {open && (
-        <div className="animate-dropdown-in absolute left-0 z-50 mt-1.5 w-[280px] rounded-xl border border-gray-200 bg-white p-3 shadow-xl">
+        <div className="absolute left-0 z-50 mt-1.5 w-[280px] rounded-xl border border-gray-200 bg-white/95 p-3 shadow-xl">
           {/* Header */}
           <div className="mb-3 flex items-center justify-between">
             <button

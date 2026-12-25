@@ -7,10 +7,11 @@ import { Card, CardContent } from '../components/Card';
 import { Button } from '../components/Button';
 import { Input } from '../components/Input';
 import { StatusBadge } from '../components/StatusBadge';
-import { OdometerNumber } from '../components/OdometerNumber';
+import { OdometerNumber } from '../components/ui/OdometerNumber';
 import { Breadcrumb } from '../components/ui/Breadcrumb';
 import { CustomSelect } from '../components/ui/CustomSelect';
 import { TableSkeleton } from '../components/ui/Skeleton';
+import { MacModal } from '../components/ui/MacModal';
 
 interface UserRow {
   id: string;
@@ -150,7 +151,7 @@ export default function UsersSettings() {
         </div>
       )}
 
-      <div className="srl-stagger mb-6 grid grid-cols-2 gap-4 md:grid-cols-4">
+      <div className="mb-6 grid grid-cols-2 gap-4 md:grid-cols-4">
         <Card><CardContent className="pt-4"><div className="text-xs text-[#6B7280]">Total Users</div><div className="mt-1 font-mono text-2xl font-bold text-[#111827]"><OdometerNumber value={counts.total} /></div></CardContent></Card>
         <Card><CardContent className="pt-4"><div className="text-xs text-[#6B7280]">Active Owners</div><div className="mt-1 font-mono text-2xl font-bold text-[#2563EB]"><OdometerNumber value={counts.owners} /></div></CardContent></Card>
         <Card><CardContent className="pt-4"><div className="text-xs text-[#6B7280]">Active Staff</div><div className="mt-1 font-mono text-2xl font-bold text-[#166534]"><OdometerNumber value={counts.staff} /></div></CardContent></Card>
@@ -235,57 +236,63 @@ export default function UsersSettings() {
       )}
 
       {/* Create / Edit Modal */}
-      {showModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 srl-modal-backdrop">
-          <div className="animate-modal-pop w-full max-w-md rounded-xl border border-gray-200 bg-white shadow-2xl">
-            <div className="flex items-center justify-between border-b border-gray-200 px-5 py-4">
-              <h3 className="text-base font-bold text-[#111827]">
-                {editingUser ? 'Edit User' : 'Add New User'}
-              </h3>
-              <button type="button" onClick={() => setShowModal(false)} className="rounded p-1 text-gray-400 hover:bg-gray-100">
-                <X className="h-4 w-4" />
-              </button>
-            </div>
-            <form
-              onSubmit={(e) => {
-                e.preventDefault();
-                saveMutation.mutate();
-              }}
-              className="space-y-4 p-5"
-            >
-              <Input label="Full Name *" value={name} onChange={(e) => setName(e.target.value)} required />
-              <Input label="Mobile Number *" type="tel" value={mobile} onChange={(e) => setMobile(e.target.value)} required />
-              <CustomSelect
-                label="Role"
-                value={role}
-                onChange={(v) => setRole(v as 'OWNER' | 'STAFF' | 'CA')}
-                options={ROLE_OPTIONS}
-                required
-              />
-              {!editingUser && (
-                <Input
-                  label="Initial Password (min 8 chars) *"
-                  type="password"
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  required
-                />
-              )}
-              <div className="flex justify-end gap-2 pt-2">
-                <Button type="button" variant="secondary" onClick={() => setShowModal(false)}>Cancel</Button>
-                <Button type="submit" disabled={saveMutation.isPending}>
-                  {saveMutation.isPending ? 'Saving...' : editingUser ? 'Update User' : 'Create User'}
-                </Button>
-              </div>
-            </form>
-          </div>
+      <MacModal
+        isOpen={showModal}
+        onClose={() => !saveMutation.isPending && setShowModal(false)}
+        ariaLabel={editingUser ? 'Edit User' : 'Add New User'}
+        className="max-w-md overflow-hidden"
+      >
+        <div className="flex items-center justify-between border-b border-gray-200 px-5 py-4">
+          <h3 className="text-base font-bold text-[#111827]">
+            {editingUser ? 'Edit User' : 'Add New User'}
+          </h3>
+          <button type="button" onClick={() => setShowModal(false)} className="rounded p-1 text-gray-400 hover:bg-gray-100">
+            <X className="h-4 w-4" />
+          </button>
         </div>
-      )}
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            saveMutation.mutate();
+          }}
+          className="space-y-4 p-5"
+        >
+          <Input label="Full Name *" value={name} onChange={(e) => setName(e.target.value)} required />
+          <Input label="Mobile Number *" type="tel" value={mobile} onChange={(e) => setMobile(e.target.value)} required />
+          <CustomSelect
+            label="Role"
+            value={role}
+            onChange={(v) => setRole(v as 'OWNER' | 'STAFF' | 'CA')}
+            options={ROLE_OPTIONS}
+            required
+          />
+          {!editingUser && (
+            <Input
+              label="Initial Password (min 8 chars) *"
+              type="password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              required
+            />
+          )}
+          <div className="flex justify-end gap-2 pt-2">
+            <Button type="button" variant="secondary" onClick={() => setShowModal(false)}>Cancel</Button>
+            <Button type="submit" disabled={saveMutation.isPending}>
+              {saveMutation.isPending ? 'Saving...' : editingUser ? 'Update User' : 'Create User'}
+            </Button>
+          </div>
+        </form>
+      </MacModal>
 
       {/* Reset Password Modal */}
-      {resetUser && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 srl-modal-backdrop">
-          <div className="animate-modal-pop w-full max-w-md rounded-xl border border-gray-200 bg-white shadow-2xl">
+      <MacModal
+        isOpen={Boolean(resetUser)}
+        onClose={() => !resetMutation.isPending && setResetUser(null)}
+        ariaLabel="Reset Password"
+        className="max-w-md overflow-hidden"
+      >
+        {resetUser && (
+          <>
             <div className="flex items-center justify-between border-b border-gray-200 px-5 py-4">
               <h3 className="text-base font-bold text-[#111827]">Reset Password</h3>
               <button type="button" onClick={() => setResetUser(null)} className="rounded p-1 text-gray-400 hover:bg-gray-100">
@@ -316,9 +323,9 @@ export default function UsersSettings() {
                 </Button>
               </div>
             </form>
-          </div>
-        </div>
-      )}
+          </>
+        )}
+      </MacModal>
     </PageContainer>
   );
 }

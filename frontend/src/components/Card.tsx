@@ -2,7 +2,7 @@ import React from 'react';
 
 export const Card = ({ children, className = '' }: { children: React.ReactNode; className?: string }) => {
   return (
-    <div className={`bg-white rounded-3xl border border-[#E4E4E4] shadow-2xs transition-[box-shadow,border-color,transform] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] hover:border-[#D4D4D4] ${className}`}>
+    <div className={`bg-white rounded-3xl border border-[#E4E4E4] shadow-2xs transition-[border-color,transform] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] hover:border-[#D4D4D4] ${className}`}>
       {children}
     </div>
   );

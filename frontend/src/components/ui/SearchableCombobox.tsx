@@ -168,7 +168,7 @@ export const SearchableCombobox: React.FC<SearchableComboboxProps> = ({
           }}
           onKeyDown={handleKeyDown}
           className={cn(
-            'h-10 w-full rounded-lg border bg-white pl-9 pr-8 text-sm text-[#111827] placeholder:text-[#94A3B8] transition-all duration-150 focus:outline-none',
+            'h-10 w-full rounded-lg border bg-white pl-9 pr-8 text-sm text-[#111827] placeholder:text-[#94A3B8] transition-colors duration-150 focus:outline-none',
             open
               ? 'border-[#2563EB] ring-2 ring-[#2563EB]/15'
               : error
@@ -196,7 +196,7 @@ export const SearchableCombobox: React.FC<SearchableComboboxProps> = ({
       </div>
 
       {open && (
-        <div className="animate-dropdown-in absolute left-0 right-0 z-50 mt-1.5 overflow-hidden rounded-xl border border-gray-200 bg-white shadow-xl">
+        <div className="absolute left-0 right-0 z-50 mt-1.5 overflow-hidden rounded-xl border border-gray-200 bg-white/95 shadow-xl">
           <ul className="max-h-60 overflow-y-auto py-1">
             {filtered.map((opt, idx) => {
               const isSelected = opt.id === value;

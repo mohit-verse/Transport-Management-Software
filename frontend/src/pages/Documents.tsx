@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { DatePicker } from '../components/ui/DatePicker';
 import { FileDropzone } from '../components/ui/FileDropzone';
+import { MacModal } from '../components/ui/MacModal';
 import { Link } from 'react-router-dom';
 import {
   FileText,
@@ -23,7 +24,7 @@ import {
 import { PageContainer } from '../components/PageContainer';
 import { Button } from '../components/Button';
 import { Card, CardHeader, CardContent } from '../components/Card';
-import { OdometerNumber } from '../components/OdometerNumber';
+import { OdometerNumber } from '../components/ui/OdometerNumber';
 import { useAuthStore } from '../store/authStore';
 import {
   getDocuments,
@@ -285,7 +286,7 @@ export default function Documents() {
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <div
               onClick={() => handleExpiryCardClick('EXPIRED')}
-              className={`cursor-pointer p-4 rounded-lg border transition-all ${
+              className={`cursor-pointer p-4 rounded-lg border transition-colors ${
                 selectedExpiryStatus === 'EXPIRED' && selectedEntityType === 'OWN_FLEET_VEHICLE'
                   ? 'bg-red-50 border-red-400 ring-2 ring-red-400'
                   : 'bg-white border-gray-200 hover:border-red-300'
@@ -301,7 +302,7 @@ export default function Documents() {
 
             <div
               onClick={() => handleExpiryCardClick('EXPIRING_SOON')}
-              className={`cursor-pointer p-4 rounded-lg border transition-all ${
+              className={`cursor-pointer p-4 rounded-lg border transition-colors ${
                 selectedExpiryStatus === 'EXPIRING_SOON' && selectedEntityType === 'OWN_FLEET_VEHICLE'
                   ? 'bg-amber-50 border-amber-400 ring-2 ring-amber-400'
                   : 'bg-white border-gray-200 hover:border-amber-300'
@@ -317,7 +318,7 @@ export default function Documents() {
 
             <div
               onClick={() => handleExpiryCardClick('ACTIVE')}
-              className={`cursor-pointer p-4 rounded-lg border transition-all ${
+              className={`cursor-pointer p-4 rounded-lg border transition-colors ${
                 selectedExpiryStatus === 'ACTIVE' && selectedEntityType === 'OWN_FLEET_VEHICLE'
                   ? 'bg-green-50 border-green-400 ring-2 ring-green-400'
                   : 'bg-white border-gray-200 hover:border-green-300'
@@ -713,123 +714,126 @@ function UploadModal({ onClose, onSuccess }: UploadModalProps) {
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center srl-modal-backdrop p-4">
-      <div className="bg-white rounded-lg shadow-xl w-full max-w-lg overflow-hidden flex flex-col max-h-[90vh]">
-        <div className="px-6 py-4 border-b border-gray-200 flex justify-between items-center bg-gray-50">
-          <div className="flex items-center gap-2">
-            <Upload className="w-5 h-5 text-blue-600" />
-            <h3 className="text-lg font-bold text-gray-900">Upload Document</h3>
+    <MacModal
+      isOpen
+      onClose={onClose}
+      ariaLabel="Upload Document"
+      className="max-w-lg overflow-hidden flex flex-col max-h-[90vh]"
+    >
+      <div className="px-6 py-4 border-b border-gray-200 flex justify-between items-center bg-gray-50">
+        <div className="flex items-center gap-2">
+          <Upload className="w-5 h-5 text-blue-600" />
+          <h3 className="text-lg font-bold text-gray-900">Upload Document</h3>
+        </div>
+        <button onClick={onClose} className="text-gray-400 hover:text-gray-600">
+          <X className="w-5 h-5" />
+        </button>
+      </div>
+
+      <form onSubmit={handleSubmit} className="p-6 space-y-4 overflow-y-auto">
+        {uploadError && (
+          <div className="p-3 bg-red-50 border border-red-200 text-red-700 text-sm rounded-md flex items-center gap-2">
+            <AlertTriangle className="w-4 h-4 flex-shrink-0" />
+            <span>{uploadError}</span>
           </div>
-          <button onClick={onClose} className="text-gray-400 hover:text-gray-600">
-            <X className="w-5 h-5" />
-          </button>
+        )}
+
+        {/* Associated Entity Type */}
+        <div>
+          <label className="block text-xs font-semibold text-gray-700 uppercase mb-1">
+            Associated Entity Type *
+          </label>
+          <select
+            value={entityType}
+            onChange={(e) => setEntityType(e.target.value as any)}
+            className="w-full px-3 py-2 text-sm border border-gray-300 rounded-md focus:ring-1 focus:ring-blue-500 bg-white"
+          >
+            {ENTITY_TYPES.map((e) => (
+              <option key={e.value} value={e.value}>
+                {e.label}
+              </option>
+            ))}
+          </select>
         </div>
 
-        <form onSubmit={handleSubmit} className="p-6 space-y-4 overflow-y-auto">
-          {uploadError && (
-            <div className="p-3 bg-red-50 border border-red-200 text-red-700 text-sm rounded-md flex items-center gap-2">
-              <AlertTriangle className="w-4 h-4 flex-shrink-0" />
-              <span>{uploadError}</span>
-            </div>
-          )}
+        {/* Entity ID / UUID */}
+        <div>
+          <label className="block text-xs font-semibold text-gray-700 uppercase mb-1">
+            Associated Entity ID (UUID) *
+          </label>
+          <input
+            type="text"
+            placeholder="e.g. 550e8400-e29b-41d4-a716-446655440000"
+            value={entityId}
+            onChange={(e) => setEntityId(e.target.value)}
+            className="w-full px-3 py-2 text-sm border border-gray-300 rounded-md focus:ring-1 focus:ring-blue-500"
+            required
+          />
+          <p className="text-[11px] text-gray-500 mt-1">
+            Must match an existing record of the chosen entity type.
+          </p>
+        </div>
 
-          {/* Associated Entity Type */}
-          <div>
-            <label className="block text-xs font-semibold text-gray-700 uppercase mb-1">
-              Associated Entity Type *
-            </label>
-            <select
-              value={entityType}
-              onChange={(e) => setEntityType(e.target.value as any)}
-              className="w-full px-3 py-2 text-sm border border-gray-300 rounded-md focus:ring-1 focus:ring-blue-500 bg-white"
-            >
-              {ENTITY_TYPES.map((e) => (
-                <option key={e.value} value={e.value}>
-                  {e.label}
-                </option>
-              ))}
-            </select>
-          </div>
-
-          {/* Entity ID / UUID */}
-          <div>
-            <label className="block text-xs font-semibold text-gray-700 uppercase mb-1">
-              Associated Entity ID (UUID) *
-            </label>
+        {/* Document Type */}
+        <div>
+          <label className="block text-xs font-semibold text-gray-700 uppercase mb-1">
+            Document Type *
+          </label>
+          <select
+            value={documentType}
+            onChange={(e) => setDocumentType(e.target.value)}
+            className="w-full px-3 py-2 text-sm border border-gray-300 rounded-md focus:ring-1 focus:ring-blue-500 bg-white"
+          >
+            {DOCUMENT_TYPES.map((type) => (
+              <option key={type} value={type}>
+                {type}
+              </option>
+            ))}
+          </select>
+          {documentType === 'OTHER' && (
             <input
               type="text"
-              placeholder="e.g. 550e8400-e29b-41d4-a716-446655440000"
-              value={entityId}
-              onChange={(e) => setEntityId(e.target.value)}
-              className="w-full px-3 py-2 text-sm border border-gray-300 rounded-md focus:ring-1 focus:ring-blue-500"
+              placeholder="Enter custom document type..."
+              value={customDocType}
+              onChange={(e) => setCustomDocType(e.target.value)}
+              className="w-full mt-2 px-3 py-2 text-sm border border-gray-300 rounded-md focus:ring-1 focus:ring-blue-500"
               required
             />
-            <p className="text-[11px] text-gray-500 mt-1">
-              Must match an existing record of the chosen entity type.
-            </p>
-          </div>
+          )}
+        </div>
 
-          {/* Document Type */}
-          <div>
-            <label className="block text-xs font-semibold text-gray-700 uppercase mb-1">
-              Document Type *
-            </label>
-            <select
-              value={documentType}
-              onChange={(e) => setDocumentType(e.target.value)}
-              className="w-full px-3 py-2 text-sm border border-gray-300 rounded-md focus:ring-1 focus:ring-blue-500 bg-white"
-            >
-              {DOCUMENT_TYPES.map((type) => (
-                <option key={type} value={type}>
-                  {type}
-                </option>
-              ))}
-            </select>
-            {documentType === 'OTHER' && (
-              <input
-                type="text"
-                placeholder="Enter custom document type..."
-                value={customDocType}
-                onChange={(e) => setCustomDocType(e.target.value)}
-                className="w-full mt-2 px-3 py-2 text-sm border border-gray-300 rounded-md focus:ring-1 focus:ring-blue-500"
-                required
-              />
-            )}
-          </div>
-
-          {/* Expiry Date (Optional / Recommended for Compliance) */}
-          <div>
-            <DatePicker
-              label="Document Expiry Date (Optional)"
-              value={expiryDate}
-              onChange={setExpiryDate}
-              placeholder="Select expiry date"
-            />
-            <p className="text-[11px] text-gray-500 mt-1">
-              Recommended for Own-Fleet compliance documents (RC, Fitness, Insurance, Pollution, Permit).
-            </p>
-          </div>
-
-          {/* Drag-and-drop File Dropzone */}
-          <FileDropzone
-            label="Select File(s) *"
-            multiple
-            files={selectedFiles}
-            onFilesChange={setSelectedFiles}
-            helperText="Drag & drop or choose PDF, JPG, PNG (max 15 MB each)"
+        {/* Expiry Date (Optional / Recommended for Compliance) */}
+        <div>
+          <DatePicker
+            label="Document Expiry Date (Optional)"
+            value={expiryDate}
+            onChange={setExpiryDate}
+            placeholder="Select expiry date"
           />
+          <p className="text-[11px] text-gray-500 mt-1">
+            Recommended for Own-Fleet compliance documents (RC, Fitness, Insurance, Pollution, Permit).
+          </p>
+        </div>
 
-          <div className="flex justify-end gap-2 pt-4 border-t border-gray-100">
-            <Button type="button" variant="ghost" onClick={onClose} disabled={isSubmitting}>
-              Cancel
-            </Button>
-            <Button type="submit" disabled={isSubmitting}>
-              {isSubmitting ? 'Uploading...' : `Upload (${selectedFiles.length || 0})`}
-            </Button>
-          </div>
-        </form>
-      </div>
-    </div>
+        {/* Drag-and-drop File Dropzone */}
+        <FileDropzone
+          label="Select File(s) *"
+          multiple
+          files={selectedFiles}
+          onFilesChange={setSelectedFiles}
+          helperText="Drag & drop or choose PDF, JPG, PNG (max 15 MB each)"
+        />
+
+        <div className="flex justify-end gap-2 pt-4 border-t border-gray-100">
+          <Button type="button" variant="ghost" onClick={onClose} disabled={isSubmitting}>
+            Cancel
+          </Button>
+          <Button type="submit" disabled={isSubmitting}>
+            {isSubmitting ? 'Uploading...' : `Upload (${selectedFiles.length || 0})`}
+          </Button>
+        </div>
+      </form>
+    </MacModal>
   );
 }
 
@@ -847,87 +851,90 @@ function PreviewModal({ doc, previewUrl, isLoading, error, onClose, onDownload }
   const isPdf = doc.mime_type === 'application/pdf' || doc.original_name.toLowerCase().endsWith('.pdf');
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center srl-modal-backdrop p-4">
-      <div className="bg-white rounded-lg shadow-2xl w-full max-w-4xl max-h-[92vh] flex flex-col overflow-hidden">
-        {/* Header */}
-        <div className="px-6 py-4 border-b border-gray-200 flex justify-between items-center bg-gray-50">
-          <div>
-            <h3 className="text-base font-bold text-gray-900 truncate max-w-md" title={doc.original_name}>
-              {doc.original_name}
-            </h3>
-            <div className="text-xs text-gray-500 flex items-center gap-2 mt-0.5">
-              <span className="font-semibold text-gray-700">{doc.document_type}</span>
-              <span>•</span>
-              <span>{formatBytes(doc.file_size_bytes)}</span>
-              {doc.entity_reference && (
-                <>
-                  <span>•</span>
-                  <span>{doc.entity_reference}</span>
-                </>
-              )}
-            </div>
-          </div>
-          <div className="flex items-center gap-2">
-            <Button variant="secondary" size="sm" onClick={onDownload} className="flex items-center gap-1.5">
-              <Download className="w-4 h-4" />
-              Download
-            </Button>
-            <button onClick={onClose} className="text-gray-400 hover:text-gray-600 p-1">
-              <X className="w-5 h-5" />
-            </button>
+    <MacModal
+      isOpen
+      onClose={onClose}
+      ariaLabel={`Preview ${doc.original_name}`}
+      className="max-w-4xl max-h-[92vh] flex flex-col overflow-hidden"
+    >
+      {/* Header */}
+      <div className="px-6 py-4 border-b border-gray-200 flex justify-between items-center bg-gray-50">
+        <div>
+          <h3 className="text-base font-bold text-gray-900 truncate max-w-md" title={doc.original_name}>
+            {doc.original_name}
+          </h3>
+          <div className="text-xs text-gray-500 flex items-center gap-2 mt-0.5">
+            <span className="font-semibold text-gray-700">{doc.document_type}</span>
+            <span>•</span>
+            <span>{formatBytes(doc.file_size_bytes)}</span>
+            {doc.entity_reference && (
+              <>
+                <span>•</span>
+                <span>{doc.entity_reference}</span>
+              </>
+            )}
           </div>
         </div>
+        <div className="flex items-center gap-2">
+          <Button variant="secondary" size="sm" onClick={onDownload} className="flex items-center gap-1.5">
+            <Download className="w-4 h-4" />
+            Download
+          </Button>
+          <button onClick={onClose} className="text-gray-400 hover:text-gray-600 p-1">
+            <X className="w-5 h-5" />
+          </button>
+        </div>
+      </div>
 
-        {/* Content Body */}
-        <div className="p-4 flex-1 overflow-auto flex items-center justify-center bg-gray-100 min-h-[400px]">
-          {isLoading ? (
-            <div className="text-center text-gray-500">
-              <RefreshCw className="w-8 h-8 animate-spin mx-auto text-blue-600 mb-2" />
-              <p className="text-sm">Retrieving secure file stream...</p>
+      {/* Content Body */}
+      <div className="p-4 flex-1 overflow-auto flex items-center justify-center bg-gray-100 min-h-[400px]">
+        {isLoading ? (
+          <div className="text-center text-gray-500">
+            <RefreshCw className="w-8 h-8 animate-spin mx-auto text-blue-600 mb-2" />
+            <p className="text-sm">Retrieving secure file stream...</p>
+          </div>
+        ) : error ? (
+          <div className="max-w-md p-6 bg-white rounded-lg border border-red-200 shadow-sm text-center">
+            <AlertTriangle className="w-10 h-10 text-red-500 mx-auto mb-2" />
+            <h4 className="font-bold text-gray-900">Document Unavailable</h4>
+            <p className="text-xs text-gray-600 mt-2">{error}</p>
+            <div className="mt-4">
+              <Button variant="secondary" size="sm" onClick={onClose}>
+                Dismiss
+              </Button>
             </div>
-          ) : error ? (
-            <div className="max-w-md p-6 bg-white rounded-lg border border-red-200 shadow-sm text-center">
-              <AlertTriangle className="w-10 h-10 text-red-500 mx-auto mb-2" />
-              <h4 className="font-bold text-gray-900">Document Unavailable</h4>
-              <p className="text-xs text-gray-600 mt-2">{error}</p>
+          </div>
+        ) : previewUrl ? (
+          isImage ? (
+            <img
+              src={previewUrl}
+              alt={doc.original_name}
+              className="max-h-[650px] max-w-full rounded object-contain shadow-sm"
+            />
+          ) : isPdf ? (
+            <iframe
+              src={previewUrl}
+              title={`Preview Frame - ${doc.original_name}`}
+              className="w-full h-[650px] rounded border border-gray-300 bg-white"
+            />
+          ) : (
+            <div className="p-8 text-center bg-white rounded-lg border border-gray-200">
+              <FileText className="w-12 h-12 text-gray-400 mx-auto mb-3" />
+              <p className="font-semibold text-gray-800">Preview not supported for this file type</p>
+              <p className="text-xs text-gray-500 mt-1">
+                MIME: {doc.mime_type}. Use Download to view the file with your local application.
+              </p>
               <div className="mt-4">
-                <Button variant="secondary" size="sm" onClick={onClose}>
-                  Dismiss
+                <Button onClick={onDownload} className="flex items-center gap-2 mx-auto">
+                  <Download className="w-4 h-4" />
+                  Download File
                 </Button>
               </div>
             </div>
-          ) : previewUrl ? (
-            isImage ? (
-              <img
-                src={previewUrl}
-                alt={doc.original_name}
-                className="max-h-[650px] max-w-full rounded object-contain shadow-sm"
-              />
-            ) : isPdf ? (
-              <iframe
-                src={previewUrl}
-                title={`Preview Frame - ${doc.original_name}`}
-                className="w-full h-[650px] rounded border border-gray-300 bg-white"
-              />
-            ) : (
-              <div className="p-8 text-center bg-white rounded-lg border border-gray-200">
-                <FileText className="w-12 h-12 text-gray-400 mx-auto mb-3" />
-                <p className="font-semibold text-gray-800">Preview not supported for this file type</p>
-                <p className="text-xs text-gray-500 mt-1">
-                  MIME: {doc.mime_type}. Use Download to view the file with your local application.
-                </p>
-                <div className="mt-4">
-                  <Button onClick={onDownload} className="flex items-center gap-2 mx-auto">
-                    <Download className="w-4 h-4" />
-                    Download File
-                  </Button>
-                </div>
-              </div>
-            )
-          ) : null}
-        </div>
+          )
+        ) : null}
       </div>
-    </div>
+    </MacModal>
   );
 }
 
@@ -977,90 +984,93 @@ function ReplaceModal({ doc, onClose, onSuccess }: ReplaceModalProps) {
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center srl-modal-backdrop p-4">
-      <div className="bg-white rounded-lg shadow-xl w-full max-w-lg overflow-hidden flex flex-col">
-        <div className="px-6 py-4 border-b border-gray-200 flex justify-between items-center bg-amber-50">
-          <div className="flex items-center gap-2">
-            <RefreshCw className="w-5 h-5 text-amber-600" />
-            <h3 className="text-lg font-bold text-gray-900">Replace Document (Owner Authority)</h3>
-          </div>
-          <button onClick={onClose} className="text-gray-400 hover:text-gray-600">
-            <X className="w-5 h-5" />
-          </button>
+    <MacModal
+      isOpen
+      onClose={onClose}
+      ariaLabel="Replace Document"
+      className="max-w-lg overflow-hidden flex flex-col"
+    >
+      <div className="px-6 py-4 border-b border-gray-200 flex justify-between items-center bg-amber-50">
+        <div className="flex items-center gap-2">
+          <RefreshCw className="w-5 h-5 text-amber-600" />
+          <h3 className="text-lg font-bold text-gray-900">Replace Document (Owner Authority)</h3>
+        </div>
+        <button onClick={onClose} className="text-gray-400 hover:text-gray-600">
+          <X className="w-5 h-5" />
+        </button>
+      </div>
+
+      <form onSubmit={handleSubmit} className="p-6 space-y-4">
+        <div className="p-3 bg-amber-50 border border-amber-200 text-amber-900 text-xs rounded-md">
+          Replacing this document will archive the existing version and upload the new file linked to the same business entity. The audit log will record your replacement reason.
         </div>
 
-        <form onSubmit={handleSubmit} className="p-6 space-y-4">
-          <div className="p-3 bg-amber-50 border border-amber-200 text-amber-900 text-xs rounded-md">
-            Replacing this document will archive the existing version and upload the new file linked to the same business entity. The audit log will record your replacement reason.
+        {error && (
+          <div className="p-3 bg-red-50 border border-red-200 text-red-700 text-sm rounded-md flex items-center gap-2">
+            <AlertTriangle className="w-4 h-4 flex-shrink-0" />
+            <span>{error}</span>
           </div>
+        )}
 
-          {error && (
-            <div className="p-3 bg-red-50 border border-red-200 text-red-700 text-sm rounded-md flex items-center gap-2">
-              <AlertTriangle className="w-4 h-4 flex-shrink-0" />
-              <span>{error}</span>
-            </div>
-          )}
+        <div>
+          <span className="text-xs font-semibold text-gray-500 uppercase">Target Document:</span>
+          <p className="text-sm font-semibold text-gray-800">{doc.original_name}</p>
+          <p className="text-xs text-gray-500">
+            Type: {doc.document_type} • Linked: {doc.entity_reference || doc.entity_id}
+          </p>
+        </div>
 
-          <div>
-            <span className="text-xs font-semibold text-gray-500 uppercase">Target Document:</span>
-            <p className="text-sm font-semibold text-gray-800">{doc.original_name}</p>
-            <p className="text-xs text-gray-500">
-              Type: {doc.document_type} • Linked: {doc.entity_reference || doc.entity_id}
-            </p>
-          </div>
+        <div>
+          <label className="block text-xs font-semibold text-gray-700 uppercase mb-1">
+            New File *
+          </label>
+          <input
+            type="file"
+            onChange={(e) => {
+              if (e.target.files && e.target.files[0]) {
+                setNewFile(e.target.files[0]);
+              }
+            }}
+            className="w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-md file:border-0 file:text-sm file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100"
+          />
+        </div>
 
-          <div>
-            <label className="block text-xs font-semibold text-gray-700 uppercase mb-1">
-              New File *
-            </label>
-            <input
-              type="file"
-              onChange={(e) => {
-                if (e.target.files && e.target.files[0]) {
-                  setNewFile(e.target.files[0]);
-                }
-              }}
-              className="w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-md file:border-0 file:text-sm file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100"
-            />
-          </div>
+        <div>
+          <label className="block text-xs font-semibold text-gray-700 uppercase mb-1">
+            New Expiry Date (Optional)
+          </label>
+          <input
+            type="date"
+            value={expiryDate}
+            onChange={(e) => setExpiryDate(e.target.value)}
+            className="w-full px-3 py-2 text-sm border border-gray-300 rounded-md focus:ring-1 focus:ring-blue-500 bg-white"
+          />
+        </div>
 
-          <div>
-            <label className="block text-xs font-semibold text-gray-700 uppercase mb-1">
-              New Expiry Date (Optional)
-            </label>
-            <input
-              type="date"
-              value={expiryDate}
-              onChange={(e) => setExpiryDate(e.target.value)}
-              className="w-full px-3 py-2 text-sm border border-gray-300 rounded-md focus:ring-1 focus:ring-blue-500 bg-white"
-            />
-          </div>
+        <div>
+          <label className="block text-xs font-semibold text-gray-700 uppercase mb-1">
+            Replacement Reason (Mandatory Audit Requirement) *
+          </label>
+          <textarea
+            rows={3}
+            placeholder="e.g. Renewed fitness certificate uploaded from RTO."
+            value={reason}
+            onChange={(e) => setReason(e.target.value)}
+            className="w-full px-3 py-2 text-sm border border-gray-300 rounded-md focus:ring-1 focus:ring-blue-500"
+            required
+          />
+        </div>
 
-          <div>
-            <label className="block text-xs font-semibold text-gray-700 uppercase mb-1">
-              Replacement Reason (Mandatory Audit Requirement) *
-            </label>
-            <textarea
-              rows={3}
-              placeholder="e.g. Renewed fitness certificate uploaded from RTO."
-              value={reason}
-              onChange={(e) => setReason(e.target.value)}
-              className="w-full px-3 py-2 text-sm border border-gray-300 rounded-md focus:ring-1 focus:ring-blue-500"
-              required
-            />
-          </div>
-
-          <div className="flex justify-end gap-2 pt-4 border-t border-gray-100">
-            <Button type="button" variant="ghost" onClick={onClose} disabled={isSubmitting}>
-              Cancel
-            </Button>
-            <Button type="submit" disabled={isSubmitting}>
-              {isSubmitting ? 'Replacing...' : 'Confirm Replacement'}
-            </Button>
-          </div>
-        </form>
-      </div>
-    </div>
+        <div className="flex justify-end gap-2 pt-4 border-t border-gray-100">
+          <Button type="button" variant="ghost" onClick={onClose} disabled={isSubmitting}>
+            Cancel
+          </Button>
+          <Button type="submit" disabled={isSubmitting}>
+            {isSubmitting ? 'Replacing...' : 'Confirm Replacement'}
+          </Button>
+        </div>
+      </form>
+    </MacModal>
   );
 }
 
@@ -1097,62 +1107,65 @@ function DeleteModal({ doc, onClose, onSuccess }: DeleteModalProps) {
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center srl-modal-backdrop p-4">
-      <div className="bg-white rounded-lg shadow-xl w-full max-w-md overflow-hidden flex flex-col">
-        <div className="px-6 py-4 border-b border-gray-200 flex justify-between items-center bg-red-50">
-          <div className="flex items-center gap-2">
-            <Trash2 className="w-5 h-5 text-red-600" />
-            <h3 className="text-lg font-bold text-gray-900">Delete Document</h3>
-          </div>
-          <button onClick={onClose} className="text-gray-400 hover:text-gray-600">
-            <X className="w-5 h-5" />
-          </button>
+    <MacModal
+      isOpen
+      onClose={onClose}
+      ariaLabel="Delete Document"
+      className="max-w-md overflow-hidden flex flex-col"
+    >
+      <div className="px-6 py-4 border-b border-gray-200 flex justify-between items-center bg-red-50">
+        <div className="flex items-center gap-2">
+          <Trash2 className="w-5 h-5 text-red-600" />
+          <h3 className="text-lg font-bold text-gray-900">Delete Document</h3>
+        </div>
+        <button onClick={onClose} className="text-gray-400 hover:text-gray-600">
+          <X className="w-5 h-5" />
+        </button>
+      </div>
+
+      <form onSubmit={handleSubmit} className="p-6 space-y-4">
+        <div className="p-3 bg-red-50 border border-red-200 text-red-800 text-xs rounded-md">
+          Soft deleting this document will remove it from active listings and storage links. The record and deletion reason will be permanently preserved in the audit log.
         </div>
 
-        <form onSubmit={handleSubmit} className="p-6 space-y-4">
-          <div className="p-3 bg-red-50 border border-red-200 text-red-800 text-xs rounded-md">
-            Soft deleting this document will remove it from active listings and storage links. The record and deletion reason will be permanently preserved in the audit log.
+        {error && (
+          <div className="p-3 bg-red-50 border border-red-200 text-red-700 text-sm rounded-md flex items-center gap-2">
+            <AlertTriangle className="w-4 h-4 flex-shrink-0" />
+            <span>{error}</span>
           </div>
+        )}
 
-          {error && (
-            <div className="p-3 bg-red-50 border border-red-200 text-red-700 text-sm rounded-md flex items-center gap-2">
-              <AlertTriangle className="w-4 h-4 flex-shrink-0" />
-              <span>{error}</span>
-            </div>
-          )}
+        <div>
+          <span className="text-xs font-semibold text-gray-500 uppercase">Document to Delete:</span>
+          <p className="text-sm font-semibold text-gray-900">{doc.original_name}</p>
+          <p className="text-xs text-gray-500">
+            Type: {doc.document_type} • Linked: {doc.entity_reference || doc.entity_id}
+          </p>
+        </div>
 
-          <div>
-            <span className="text-xs font-semibold text-gray-500 uppercase">Document to Delete:</span>
-            <p className="text-sm font-semibold text-gray-900">{doc.original_name}</p>
-            <p className="text-xs text-gray-500">
-              Type: {doc.document_type} • Linked: {doc.entity_reference || doc.entity_id}
-            </p>
-          </div>
+        <div>
+          <label className="block text-xs font-semibold text-gray-700 uppercase mb-1">
+            Deletion Reason (Mandatory Audit Requirement) *
+          </label>
+          <textarea
+            rows={3}
+            placeholder="e.g. Document was uploaded in error for wrong trip."
+            value={reason}
+            onChange={(e) => setReason(e.target.value)}
+            className="w-full px-3 py-2 text-sm border border-gray-300 rounded-md focus:ring-1 focus:ring-blue-500"
+            required
+          />
+        </div>
 
-          <div>
-            <label className="block text-xs font-semibold text-gray-700 uppercase mb-1">
-              Deletion Reason (Mandatory Audit Requirement) *
-            </label>
-            <textarea
-              rows={3}
-              placeholder="e.g. Document was uploaded in error for wrong trip."
-              value={reason}
-              onChange={(e) => setReason(e.target.value)}
-              className="w-full px-3 py-2 text-sm border border-gray-300 rounded-md focus:ring-1 focus:ring-blue-500"
-              required
-            />
-          </div>
-
-          <div className="flex justify-end gap-2 pt-4 border-t border-gray-100">
-            <Button type="button" variant="ghost" onClick={onClose} disabled={isSubmitting}>
-              Cancel
-            </Button>
-            <Button type="submit" variant="danger" disabled={isSubmitting}>
-              {isSubmitting ? 'Deleting...' : 'Confirm Deletion'}
-            </Button>
-          </div>
-        </form>
-      </div>
-    </div>
+        <div className="flex justify-end gap-2 pt-4 border-t border-gray-100">
+          <Button type="button" variant="ghost" onClick={onClose} disabled={isSubmitting}>
+            Cancel
+          </Button>
+          <Button type="submit" variant="danger" disabled={isSubmitting}>
+            {isSubmitting ? 'Deleting...' : 'Confirm Deletion'}
+          </Button>
+        </div>
+      </form>
+    </MacModal>
   );
 }

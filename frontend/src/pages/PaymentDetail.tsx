@@ -18,6 +18,7 @@ import {
   FileCheck
 } from 'lucide-react';
 import { PageContainer } from '../components/PageContainer';
+import { MacModal } from '../components/ui/MacModal';
 import { Button } from '../components/Button';
 import { AmountDisplay } from '../components/AmountDisplay';
 import { useAuthStore } from '../store/authStore';
@@ -676,186 +677,188 @@ export default function PaymentDetail() {
       </div>
 
       {/* Reverse Payment Modal */}
-      {showReverseModal && (
-        <div className="fixed inset-0 z-50 srl-modal-backdrop flex items-center justify-center p-4">
-          <div className="bg-white rounded-lg shadow-xl max-w-md w-full p-6 space-y-4">
-            <div className="flex items-center gap-3 text-red-600 border-b pb-3">
-              <AlertTriangle className="w-6 h-6" />
-              <h3 className="text-lg font-bold text-gray-900">Reverse Payment</h3>
-            </div>
-
-            <p className="text-sm text-gray-600 leading-relaxed">
-              Reversal is <span className="font-semibold text-red-600">permanent and irreversible</span>. 
-              All active allocations of this payment will be invalidated and financial ledgers recalculated.
-            </p>
-
-            <div>
-              <label className="block text-xs font-semibold text-gray-700 mb-1">
-                Reversal Reason <span className="text-red-500">*</span>
-              </label>
-              <textarea
-                rows={3}
-                value={reversalReason}
-                onChange={(e) => setReversalReason(e.target.value)}
-                placeholder="Enter detailed reason for payment reversal (min 5 characters)..."
-                className="w-full text-sm border border-gray-300 rounded-md p-2.5 focus:outline-none focus:ring-1 focus:ring-red-500"
-              />
-            </div>
-
-            {reverseError && (
-              <div className="text-xs text-red-600 bg-red-50 p-2.5 rounded border border-red-200">
-                {reverseError}
-              </div>
-            )}
-
-            <div className="flex justify-end gap-3 pt-2">
-              <Button
-                variant="secondary"
-                onClick={() => setShowReverseModal(false)}
-                disabled={reverseMutation.isPending}
-              >
-                Cancel
-              </Button>
-              <Button
-                variant="danger"
-                onClick={handleConfirmReverse}
-                disabled={reverseMutation.isPending || reversalReason.trim().length < 5}
-              >
-                {reverseMutation.isPending ? 'Reversing...' : 'Confirm Reversal'}
-              </Button>
-            </div>
-          </div>
+      <MacModal
+        isOpen={showReverseModal}
+        onClose={() => !reverseMutation.isPending && setShowReverseModal(false)}
+        ariaLabel="Reverse Payment"
+        className="max-w-md p-6 space-y-4"
+      >
+        <div className="flex items-center gap-3 text-red-600 border-b pb-3">
+          <AlertTriangle className="w-6 h-6" />
+          <h3 className="text-lg font-bold text-gray-900">Reverse Payment</h3>
         </div>
-      )}
+
+        <p className="text-sm text-gray-600 leading-relaxed">
+          Reversal is <span className="font-semibold text-red-600">permanent and irreversible</span>. 
+          All active allocations of this payment will be invalidated and financial ledgers recalculated.
+        </p>
+
+        <div>
+          <label className="block text-xs font-semibold text-gray-700 mb-1">
+            Reversal Reason <span className="text-red-500">*</span>
+          </label>
+          <textarea
+            rows={3}
+            value={reversalReason}
+            onChange={(e) => setReversalReason(e.target.value)}
+            placeholder="Enter detailed reason for payment reversal (min 5 characters)..."
+            className="w-full text-sm border border-gray-300 rounded-md p-2.5 focus:outline-none focus:ring-1 focus:ring-red-500"
+          />
+        </div>
+
+        {reverseError && (
+          <div className="text-xs text-red-600 bg-red-50 p-2.5 rounded border border-red-200">
+            {reverseError}
+          </div>
+        )}
+
+        <div className="flex justify-end gap-3 pt-2">
+          <Button
+            variant="secondary"
+            onClick={() => setShowReverseModal(false)}
+            disabled={reverseMutation.isPending}
+          >
+            Cancel
+          </Button>
+          <Button
+            variant="danger"
+            onClick={handleConfirmReverse}
+            disabled={reverseMutation.isPending || reversalReason.trim().length < 5}
+          >
+            {reverseMutation.isPending ? 'Reversing...' : 'Confirm Reversal'}
+          </Button>
+        </div>
+      </MacModal>
 
       {/* Reallocation Modal (Owner only) */}
-      {showReallocateModal && (
-        <div className="fixed inset-0 z-50 srl-modal-backdrop flex items-center justify-center p-4 overflow-y-auto">
-          <div className="bg-white rounded-lg shadow-xl max-w-2xl w-full p-6 space-y-5 my-8">
-            <div className="flex items-center justify-between border-b pb-3">
-              <div className="flex items-center gap-2">
-                <Layers className="w-5 h-5 text-indigo-600" />
-                <h3 className="text-lg font-bold text-gray-900">Reallocate Payment Funds</h3>
-              </div>
-              <span className="text-xs font-mono bg-gray-100 px-2 py-1 rounded">
-                Payment Total: ₹{Number(payment.amount).toFixed(2)}
-              </span>
-            </div>
+      <MacModal
+        isOpen={showReallocateModal}
+        onClose={() => !reallocateMutation.isPending && setShowReallocateModal(false)}
+        ariaLabel="Reallocate Payment Funds"
+        className="max-w-2xl p-6 space-y-5 my-8"
+      >
+        <div className="flex items-center justify-between border-b pb-3">
+          <div className="flex items-center gap-2">
+            <Layers className="w-5 h-5 text-indigo-600" />
+            <h3 className="text-lg font-bold text-gray-900">Reallocate Payment Funds</h3>
+          </div>
+          <span className="text-xs font-mono bg-gray-100 px-2 py-1 rounded">
+            Payment Total: <AmountDisplay amount={payment.amount} />
+          </span>
+        </div>
 
-            <p className="text-xs text-gray-500">
-              Redistribute the total payment of ₹{Number(payment.amount).toFixed(2)}. The sum of allocations must exactly match the payment total.
-            </p>
+        <p className="text-xs text-gray-500">
+          Redistribute the total payment of <AmountDisplay amount={payment.amount} />. The sum of allocations must exactly match the payment total.
+        </p>
 
-            {/* Dynamic Rows */}
-            <div className="space-y-3 max-h-72 overflow-y-auto pr-1">
-              {reallocateAllocations.map((alloc, idx) => (
-                <div key={idx} className="flex items-center gap-2 border p-3 rounded-md bg-gray-50 text-xs">
-                  <div className="w-1/3">
-                    <label className="block text-gray-500 mb-1">Type</label>
-                    <select
-                      value={alloc.allocation_type}
-                      onChange={(e) => handleReallocateChange(idx, 'allocation_type', e.target.value)}
-                      className="w-full p-1.5 border rounded bg-white"
-                    >
-                      {payment.payment_type === 'INCOMING' ? (
-                        <>
-                          <option value="CREDIT_GENERATED">Party Credit</option>
-                          <option value="BILL">Bill</option>
-                          <option value="TRIP">Trip</option>
-                        </>
-                      ) : (
-                        <>
-                          <option value="OTHER_BUSINESS">Other Business</option>
-                          <option value="VEHICLE_OWNER">Vehicle Owner</option>
-                          <option value="OWN_FLEET_EXPENSE">Own Fleet Expense</option>
-                        </>
-                      )}
-                    </select>
-                  </div>
-
-                  <div className="w-1/3">
-                    <label className="block text-gray-500 mb-1">Target ID (UUID)</label>
-                    <input
-                      type="text"
-                      placeholder="Optional UUID"
-                      value={alloc.target_bill_id || alloc.target_trip_id || alloc.target_vehicle_owner_id || ''}
-                      onChange={(e) => {
-                        const val = e.target.value;
-                        if (alloc.allocation_type === 'BILL') handleReallocateChange(idx, 'target_bill_id', val);
-                        else if (alloc.allocation_type === 'TRIP') handleReallocateChange(idx, 'target_trip_id', val);
-                        else if (alloc.allocation_type === 'VEHICLE_OWNER') handleReallocateChange(idx, 'target_vehicle_owner_id', val);
-                      }}
-                      className="w-full p-1.5 border rounded bg-white font-mono text-xs"
-                    />
-                  </div>
-
-                  <div className="w-1/4">
-                    <label className="block text-gray-500 mb-1">Amount (₹)</label>
-                    <input
-                      type="number"
-                      step="0.01"
-                      min="0.01"
-                      value={alloc.allocated_amount}
-                      onChange={(e) => handleReallocateChange(idx, 'allocated_amount', parseFloat(e.target.value) || 0)}
-                      className="w-full p-1.5 border rounded bg-white text-right font-medium"
-                    />
-                  </div>
-
-                  {reallocateAllocations.length > 1 && (
-                    <button
-                      type="button"
-                      onClick={() => handleRemoveReallocateRow(idx)}
-                      className="text-red-500 hover:text-red-700 pt-4"
-                      title="Remove row"
-                    >
-                      &times;
-                    </button>
+        {/* Dynamic Rows */}
+        <div className="space-y-3 max-h-72 overflow-y-auto pr-1">
+          {reallocateAllocations.map((alloc, idx) => (
+            <div key={idx} className="flex items-center gap-2 border p-3 rounded-md bg-gray-50 text-xs">
+              <div className="w-1/3">
+                <label className="block text-gray-500 mb-1">Type</label>
+                <select
+                  value={alloc.allocation_type}
+                  onChange={(e) => handleReallocateChange(idx, 'allocation_type', e.target.value)}
+                  className="w-full p-1.5 border rounded bg-white"
+                >
+                  {payment.payment_type === 'INCOMING' ? (
+                    <>
+                      <option value="CREDIT_GENERATED">Party Credit</option>
+                      <option value="BILL">Bill</option>
+                      <option value="TRIP">Trip</option>
+                    </>
+                  ) : (
+                    <>
+                      <option value="OTHER_BUSINESS">Other Business</option>
+                      <option value="VEHICLE_OWNER">Vehicle Owner</option>
+                      <option value="OWN_FLEET_EXPENSE">Own Fleet Expense</option>
+                    </>
                   )}
-                </div>
-              ))}
-            </div>
-
-            <div className="flex justify-between items-center pt-1">
-              <Button variant="secondary" size="sm" onClick={handleAddReallocateRow}>
-                + Add Allocation Row
-              </Button>
-
-              <div className="text-right text-xs">
-                <span>Total Allocated: </span>
-                <span className="font-bold text-gray-900">
-                  ₹{reallocateAllocations.reduce((s, a) => s + (Number(a.allocated_amount) || 0), 0).toFixed(2)}
-                </span>
+                </select>
               </div>
-            </div>
 
-            <div>
-              <label className="block text-xs font-semibold text-gray-700 mb-1">Reason for Reallocation</label>
-              <input
-                type="text"
-                value={reallocateReason}
-                onChange={(e) => setReallocateReason(e.target.value)}
-                placeholder="Optional audit reason (min 3 chars if provided)..."
-                className="w-full text-xs border border-gray-300 rounded p-2 focus:outline-none focus:ring-1 focus:ring-blue-500"
-              />
-            </div>
-
-            {reallocateError && (
-              <div className="text-xs text-red-600 bg-red-50 p-2.5 rounded border border-red-200">
-                {reallocateError}
+              <div className="w-1/3">
+                <label className="block text-gray-500 mb-1">Target ID (UUID)</label>
+                <input
+                  type="text"
+                  placeholder="Optional UUID"
+                  value={alloc.target_bill_id || alloc.target_trip_id || alloc.target_vehicle_owner_id || ''}
+                  onChange={(e) => {
+                    const val = e.target.value;
+                    if (alloc.allocation_type === 'BILL') handleReallocateChange(idx, 'target_bill_id', val);
+                    else if (alloc.allocation_type === 'TRIP') handleReallocateChange(idx, 'target_trip_id', val);
+                    else if (alloc.allocation_type === 'VEHICLE_OWNER') handleReallocateChange(idx, 'target_vehicle_owner_id', val);
+                  }}
+                  className="w-full p-1.5 border rounded bg-white font-mono text-xs"
+                />
               </div>
-            )}
 
-            <div className="flex justify-end gap-3 pt-3 border-t">
-              <Button variant="secondary" onClick={() => setShowReallocateModal(false)}>
-                Cancel
-              </Button>
-              <Button variant="primary" onClick={handleConfirmReallocate} disabled={reallocateMutation.isPending}>
-                {reallocateMutation.isPending ? 'Saving...' : 'Apply Reallocation'}
-              </Button>
+              <div className="w-1/4">
+                <label className="block text-gray-500 mb-1">Amount (₹)</label>
+                <input
+                  type="number"
+                  step="0.01"
+                  min="0.01"
+                  value={alloc.allocated_amount}
+                  onChange={(e) => handleReallocateChange(idx, 'allocated_amount', parseFloat(e.target.value) || 0)}
+                  className="w-full p-1.5 border rounded bg-white text-right font-medium"
+                />
+              </div>
+
+              {reallocateAllocations.length > 1 && (
+                <button
+                  type="button"
+                  onClick={() => handleRemoveReallocateRow(idx)}
+                  className="text-red-500 hover:text-red-700 pt-4"
+                  title="Remove row"
+                >
+                  &times;
+                </button>
+              )}
             </div>
+          ))}
+        </div>
+
+        <div className="flex justify-between items-center pt-1">
+          <Button variant="secondary" size="sm" onClick={handleAddReallocateRow}>
+            + Add Allocation Row
+          </Button>
+
+          <div className="text-right text-xs">
+            <span>Total Allocated: </span>
+            <span className="font-bold text-gray-900">
+              <AmountDisplay amount={reallocateAllocations.reduce((s, a) => s + (Number(a.allocated_amount) || 0), 0)} />
+            </span>
           </div>
         </div>
-      )}
+
+        <div>
+          <label className="block text-xs font-semibold text-gray-700 mb-1">Reason for Reallocation</label>
+          <input
+            type="text"
+            value={reallocateReason}
+            onChange={(e) => setReallocateReason(e.target.value)}
+            placeholder="Optional audit reason (min 3 chars if provided)..."
+            className="w-full text-xs border border-gray-300 rounded p-2 focus:outline-none focus:ring-1 focus:ring-blue-500"
+          />
+        </div>
+
+        {reallocateError && (
+          <div className="text-xs text-red-600 bg-red-50 p-2.5 rounded border border-red-200">
+            {reallocateError}
+          </div>
+        )}
+
+        <div className="flex justify-end gap-3 pt-3 border-t">
+          <Button variant="secondary" onClick={() => setShowReallocateModal(false)}>
+            Cancel
+          </Button>
+          <Button variant="primary" onClick={handleConfirmReallocate} disabled={reallocateMutation.isPending}>
+            {reallocateMutation.isPending ? 'Saving...' : 'Apply Reallocation'}
+          </Button>
+        </div>
+      </MacModal>
     </PageContainer>
   );
 }

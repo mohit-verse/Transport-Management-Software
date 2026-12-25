@@ -7,6 +7,7 @@ import api from '../services/api';
 import { useAuthStore } from '../store/authStore';
 import { useUIStore } from '../store/uiStore';
 import { CloudSyncPopover, type SyncStatusSummary } from '../components/CloudSyncPopover';
+import { MacPopover } from './ui/MacPopover';
 
 interface PopoverCoords {
   top: number;
@@ -67,7 +68,6 @@ export const FloatingUtilityCluster: React.FC = () => {
 
   useEffect(() => {
     if (!isSyncOpen) {
-      setSyncCoords(null);
       return;
     }
     const update = () => setSyncCoords(measureAnchor(syncRef.current));
@@ -82,7 +82,6 @@ export const FloatingUtilityCluster: React.FC = () => {
 
   useEffect(() => {
     if (!profileOpen) {
-      setProfileCoords(null);
       return;
     }
     const update = () => setProfileCoords(measureAnchor(profileRef.current));
@@ -183,15 +182,17 @@ export const FloatingUtilityCluster: React.FC = () => {
           <span className="hidden sm:inline">{syncLabel}</span>
         </button>
 
-        {isSyncOpen &&
-          syncCoords &&
+        {syncCoords &&
           createPortal(
-            <div
-              ref={syncMenuRef}
-              style={{ top: `${syncCoords.top}px`, right: `${syncCoords.right}px` }}
-              className="fixed z-50"
-            >
-              <CloudSyncPopover data={syncData} onClose={() => setIsSyncOpen(false)} />
+            <div ref={syncMenuRef}>
+              <MacPopover
+                isOpen={isSyncOpen}
+                origin="top-right"
+                style={{ top: `${syncCoords.top}px`, right: `${syncCoords.right}px` }}
+                className={`fixed z-50 border-0 bg-transparent ${isSyncOpen ? '' : 'pointer-events-none'}`}
+              >
+                <CloudSyncPopover data={syncData} onClose={() => setIsSyncOpen(false)} />
+              </MacPopover>
             </div>,
             document.body
           )}
@@ -226,67 +227,71 @@ export const FloatingUtilityCluster: React.FC = () => {
           />
         </button>
 
-        {profileOpen &&
-          profileCoords &&
+        {profileCoords &&
           createPortal(
-            <div
-              ref={profileMenuRef}
-              role="menu"
-              style={{ top: `${profileCoords.top}px`, right: `${profileCoords.right}px` }}
-              className="animate-dropdown-in fixed z-50 w-[300px] max-w-[calc(100vw-24px)] rounded-3xl border border-[#E4E4E4] bg-white p-2.5 shadow-[0_24px_60px_rgba(0,0,0,0.18)]"
-            >
-              <div className="px-3 py-1.5 font-mono text-[10px] font-bold uppercase tracking-wider text-[#595959]">
-                Account &amp; Administration
-              </div>
-
-              {user?.role === 'OWNER' && (
-                <>
-                  <Link
-                    to="/settings/billing"
-                    role="menuitem"
-                    onClick={() => setProfileOpen(false)}
-                    className="mt-1 flex items-center gap-3 rounded-2xl px-3 py-2.5 transition-colors hover:bg-[#FDEEE8]"
-                  >
-                    <span className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-xl srl-gradient text-[#0A0A0A]">
-                      <Sliders className="h-4 w-4" aria-hidden="true" />
-                    </span>
-                    <div className="min-w-0 leading-tight">
-                      <div className="text-[13px] font-semibold text-[#0A0A0A]">Billing Settings</div>
-                      <div className="text-[11px] text-[#4A4A4A]">Bill Designer, templates, FY series</div>
-                    </div>
-                  </Link>
-
-                  <Link
-                    to="/settings/users"
-                    role="menuitem"
-                    onClick={() => setProfileOpen(false)}
-                    className="mt-0.5 flex items-center gap-3 rounded-2xl px-3 py-2.5 transition-colors hover:bg-[#F7F7F7]"
-                  >
-                    <span className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-xl bg-[#F0F0F0] text-[#0A0A0A]">
-                      <UserCog className="h-4 w-4" aria-hidden="true" />
-                    </span>
-                    <div className="min-w-0 leading-tight">
-                      <div className="text-[13px] font-semibold text-[#0A0A0A]">Users &amp; Roles</div>
-                      <div className="text-[11px] text-[#4A4A4A]">Owner, Staff &amp; CA access control</div>
-                    </div>
-                  </Link>
-                </>
-              )}
-
-              <div className="my-2 h-px bg-[#E4E4E4]" />
-
-              <button
-                type="button"
-                role="menuitem"
-                onClick={() => {
-                  setProfileOpen(false);
-                  logout();
-                }}
-                className="flex w-full items-center gap-3 rounded-2xl px-3 py-2.5 text-left text-[13px] font-semibold text-[#B8390F] transition-colors hover:bg-[#FDEEE8]"
+            <div ref={profileMenuRef}>
+              <MacPopover
+                isOpen={profileOpen}
+                origin="top-right"
+                role="menu"
+                style={{ top: `${profileCoords.top}px`, right: `${profileCoords.right}px` }}
+                className={`fixed z-50 w-[300px] max-w-[calc(100vw-24px)] p-2.5 shadow-[0_20px_48px_rgba(0,0,0,0.14)] ${
+                  profileOpen ? '' : 'pointer-events-none'
+                }`}
               >
-                <LogOut className="h-4 w-4" aria-hidden="true" />
-                <span>Sign Out</span>
-              </button>
+                <div className="px-3 py-1.5 font-mono text-[10px] font-bold uppercase tracking-wider text-[#595959]">
+                  Account &amp; Administration
+                </div>
+
+                {user?.role === 'OWNER' && (
+                  <>
+                    <Link
+                      to="/settings/billing"
+                      role="menuitem"
+                      onClick={() => setProfileOpen(false)}
+                      className="mt-1 flex items-center gap-3 rounded-2xl px-3 py-2.5 transition-colors hover:bg-[#FDEEE8]"
+                    >
+                      <span className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-xl srl-gradient text-[#0A0A0A]">
+                        <Sliders className="h-4 w-4" aria-hidden="true" />
+                      </span>
+                      <div className="min-w-0 leading-tight">
+                        <div className="text-[13px] font-semibold text-[#0A0A0A]">Billing Settings</div>
+                        <div className="text-[11px] text-[#4A4A4A]">Bill Designer, templates, FY series</div>
+                      </div>
+                    </Link>
+
+                    <Link
+                      to="/settings/users"
+                      role="menuitem"
+                      onClick={() => setProfileOpen(false)}
+                      className="mt-0.5 flex items-center gap-3 rounded-2xl px-3 py-2.5 transition-colors hover:bg-[#F7F7F7]"
+                    >
+                      <span className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-xl bg-[#F0F0F0] text-[#0A0A0A]">
+                        <UserCog className="h-4 w-4" aria-hidden="true" />
+                      </span>
+                      <div className="min-w-0 leading-tight">
+                        <div className="text-[13px] font-semibold text-[#0A0A0A]">Users &amp; Roles</div>
+                        <div className="text-[11px] text-[#4A4A4A]">Owner, Staff &amp; CA access control</div>
+                      </div>
+                    </Link>
+                  </>
+                )}
+
+                <div className="my-2 h-px bg-[#E4E4E4]" />
+
+                <button
+                  type="button"
+                  role="menuitem"
+                  onClick={() => {
+                    setProfileOpen(false);
+                    logout();
+                  }}
+                  className="flex w-full items-center gap-3 rounded-2xl px-3 py-2.5 text-left text-[13px] font-semibold text-[#B8390F] transition-colors hover:bg-[#FDEEE8]"
+                >
+                  <LogOut className="h-4 w-4" aria-hidden="true" />
+                  <span>Sign Out</span>
+                </button>
+              </MacPopover>
             </div>,
             document.body
           )}

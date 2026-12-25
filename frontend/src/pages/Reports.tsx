@@ -3,7 +3,7 @@ import { useQuery } from '@tanstack/react-query';
 import { Link } from 'react-router-dom';
 import { PageContainer } from '../components/PageContainer';
 import { AmountDisplay } from '../components/AmountDisplay';
-import { OdometerNumber } from '../components/OdometerNumber';
+import { OdometerNumber } from '../components/ui/OdometerNumber';
 import { StatusBadge } from '../components/StatusBadge';
 import { Button } from '../components/Button';
 import { useAuthStore } from '../store/authStore';

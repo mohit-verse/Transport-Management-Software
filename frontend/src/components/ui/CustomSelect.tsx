@@ -131,7 +131,7 @@ export const CustomSelect: React.FC<CustomSelectProps> = ({
         onClick={() => !disabled && setOpen((v) => !v)}
         onKeyDown={handleKeyDown}
         className={cn(
-          'flex w-full items-center justify-between rounded-lg border bg-white text-left transition-all duration-150',
+          'flex w-full items-center justify-between rounded-lg border bg-white text-left transition-colors duration-150',
           size === 'sm' ? 'h-9 px-2.5 text-xs' : 'h-10 px-3 text-sm',
           open
             ? 'border-[#2563EB] ring-2 ring-[#2563EB]/15'
@@ -155,7 +155,7 @@ export const CustomSelect: React.FC<CustomSelectProps> = ({
       {open && (
         <div
           role="listbox"
-          className="animate-dropdown-in absolute left-0 right-0 z-50 mt-1.5 overflow-hidden rounded-xl border border-gray-200 bg-white shadow-lg"
+          className="absolute left-0 right-0 z-50 mt-1.5 overflow-hidden rounded-xl border border-gray-200 bg-white/95 shadow-lg"
         >
           {searchable && (
             <div className="border-b border-gray-100 p-2">

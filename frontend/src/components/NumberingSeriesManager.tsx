@@ -12,6 +12,7 @@ import {
 } from '../services/api';
 import { useAuthStore } from '../store/authStore';
 import { Button } from './Button';
+import { MacModal } from './ui/MacModal';
 
 export const NumberingSeriesManager: React.FC = () => {
   const queryClient = useQueryClient();
@@ -303,102 +304,108 @@ export const NumberingSeriesManager: React.FC = () => {
       </div>
 
       {/* Create Modal */}
-      {isCreateOpen && (
-        <div className="fixed inset-0 z-50 srl-modal-backdrop flex items-center justify-center p-4">
-          <div className="bg-white rounded-lg shadow-xl max-w-md w-full p-6">
-            <h3 className="text-base font-bold text-gray-900 mb-4">Create Numbering Series</h3>
-            <form onSubmit={handleSubmitCreate} className="space-y-4 text-xs">
-              {formError && (
-                <div className="p-3 bg-red-50 border border-red-200 text-red-700 rounded text-xs flex items-center space-x-2">
-                  <AlertCircle className="w-4 h-4 flex-shrink-0" />
-                  <span>{formError}</span>
-                </div>
-              )}
+      <MacModal
+        isOpen={isCreateOpen}
+        onClose={() => !createMutation.isPending && setIsCreateOpen(false)}
+        ariaLabel="Create Numbering Series"
+        className="max-w-md p-6"
+      >
+        <h3 className="text-base font-bold text-gray-900 mb-4">Create Numbering Series</h3>
+        <form onSubmit={handleSubmitCreate} className="space-y-4 text-xs">
+          {formError && (
+            <div className="p-3 bg-red-50 border border-red-200 text-red-700 rounded text-xs flex items-center space-x-2">
+              <AlertCircle className="w-4 h-4 flex-shrink-0" />
+              <span>{formError}</span>
+            </div>
+          )}
 
-              <div>
-                <label className="block font-medium text-gray-700 mb-1">Party / Company *</label>
-                <select
-                  value={formPartyId}
-                  onChange={(e) => setFormPartyId(e.target.value)}
-                  className="w-full border border-gray-300 rounded p-2 focus:ring-2 focus:ring-blue-500"
-                  required
-                >
-                  <option value="">Select Party</option>
-                  {parties.map((p: any) => (
-                    <option key={p.id} value={p.id}>
-                      {p.name}
-                    </option>
-                  ))}
-                </select>
-              </div>
-
-              <div>
-                <label className="block font-medium text-gray-700 mb-1">Financial Year *</label>
-                <select
-                  value={formFyId}
-                  onChange={(e) => setFormFyId(e.target.value)}
-                  className="w-full border border-gray-300 rounded p-2 focus:ring-2 focus:ring-blue-500"
-                  required
-                >
-                  <option value="">Select Financial Year</option>
-                  {financialYears.map((fy: any) => (
-                    <option key={fy.id} value={fy.id}>
-                      FY {fy.code} ({new Date(fy.start_date).toLocaleDateString()} - {new Date(fy.end_date).toLocaleDateString()})
-                    </option>
-                  ))}
-                </select>
-              </div>
-
-              <div>
-                <label className="block font-medium text-gray-700 mb-1">Series Code * (e.g. SRL-DEFAULT, CO-26)</label>
-                <input
-                  type="text"
-                  value={formSeriesCode}
-                  onChange={(e) => setFormSeriesCode(e.target.value)}
-                  placeholder="e.g. SRL-26"
-                  className="w-full border border-gray-300 rounded p-2 focus:ring-2 focus:ring-blue-500 font-mono"
-                  required
-                />
-              </div>
-
-              <div>
-                <label className="block font-medium text-gray-700 mb-1">Prefix * (e.g. SRL/26-27/)</label>
-                <input
-                  type="text"
-                  value={formPrefix}
-                  onChange={(e) => setFormPrefix(e.target.value)}
-                  placeholder="e.g. SRL/26-27/"
-                  className="w-full border border-gray-300 rounded p-2 focus:ring-2 focus:ring-blue-500 font-mono"
-                  required
-                />
-                <p className="text-[11px] text-gray-500 mt-1">
-                  Prefix cannot be altered once bills have been issued under this series.
-                </p>
-              </div>
-
-              <div className="flex justify-end space-x-2 pt-4 border-t border-gray-100">
-                <Button
-                  type="button"
-                  variant="secondary"
-                  size="sm"
-                  onClick={() => setIsCreateOpen(false)}
-                  disabled={createMutation.isPending}
-                >
-                  Cancel
-                </Button>
-                <Button type="submit" size="sm" disabled={createMutation.isPending}>
-                  {createMutation.isPending ? 'Creating...' : 'Save Series'}
-                </Button>
-              </div>
-            </form>
+          <div>
+            <label className="block font-medium text-gray-700 mb-1">Party / Company *</label>
+            <select
+              value={formPartyId}
+              onChange={(e) => setFormPartyId(e.target.value)}
+              className="w-full border border-gray-300 rounded p-2 focus:ring-2 focus:ring-blue-500"
+              required
+            >
+              <option value="">Select Party</option>
+              {parties.map((p: any) => (
+                <option key={p.id} value={p.id}>
+                  {p.name}
+                </option>
+              ))}
+            </select>
           </div>
-        </div>
-      )}
+
+          <div>
+            <label className="block font-medium text-gray-700 mb-1">Financial Year *</label>
+            <select
+              value={formFyId}
+              onChange={(e) => setFormFyId(e.target.value)}
+              className="w-full border border-gray-300 rounded p-2 focus:ring-2 focus:ring-blue-500"
+              required
+            >
+              <option value="">Select Financial Year</option>
+              {financialYears.map((fy: any) => (
+                <option key={fy.id} value={fy.id}>
+                  FY {fy.code} ({new Date(fy.start_date).toLocaleDateString()} - {new Date(fy.end_date).toLocaleDateString()})
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div>
+            <label className="block font-medium text-gray-700 mb-1">Series Code * (e.g. SRL-DEFAULT, CO-26)</label>
+            <input
+              type="text"
+              value={formSeriesCode}
+              onChange={(e) => setFormSeriesCode(e.target.value)}
+              placeholder="e.g. SRL-26"
+              className="w-full border border-gray-300 rounded p-2 focus:ring-2 focus:ring-blue-500 font-mono"
+              required
+            />
+          </div>
+
+          <div>
+            <label className="block font-medium text-gray-700 mb-1">Prefix * (e.g. SRL/26-27/)</label>
+            <input
+              type="text"
+              value={formPrefix}
+              onChange={(e) => setFormPrefix(e.target.value)}
+              placeholder="e.g. SRL/26-27/"
+              className="w-full border border-gray-300 rounded p-2 focus:ring-2 focus:ring-blue-500 font-mono"
+              required
+            />
+            <p className="text-[11px] text-gray-500 mt-1">
+              Prefix cannot be altered once bills have been issued under this series.
+            </p>
+          </div>
+
+          <div className="flex justify-end space-x-2 pt-4 border-t border-gray-100">
+            <Button
+              type="button"
+              variant="secondary"
+              size="sm"
+              onClick={() => setIsCreateOpen(false)}
+              disabled={createMutation.isPending}
+            >
+              Cancel
+            </Button>
+            <Button type="submit" size="sm" disabled={createMutation.isPending}>
+              {createMutation.isPending ? 'Creating...' : 'Save Series'}
+            </Button>
+          </div>
+        </form>
+      </MacModal>
 
       {/* Edit Modal */}
-      {editingSeries && (
-        <div className="fixed inset-0 z-50 srl-modal-backdrop flex items-center justify-center p-4">
-          <div className="bg-white rounded-lg shadow-xl max-w-md w-full p-6">
+      <MacModal
+        isOpen={Boolean(editingSeries)}
+        onClose={() => !updateMutation.isPending && setEditingSeries(null)}
+        ariaLabel="Edit Numbering Series"
+        className="max-w-md p-6"
+      >
+        {editingSeries && (
+          <>
             <h3 className="text-base font-bold text-gray-900 mb-4">Edit Numbering Series</h3>
             <form onSubmit={handleSubmitEdit} className="space-y-4 text-xs">
               {formError && (
@@ -468,14 +475,19 @@ export const NumberingSeriesManager: React.FC = () => {
                 </Button>
               </div>
             </form>
-          </div>
-        </div>
-      )}
+          </>
+        )}
+      </MacModal>
 
       {/* Deactivate Confirmation Modal */}
-      {deactivatingId && (
-        <div className="fixed inset-0 z-50 srl-modal-backdrop flex items-center justify-center p-4">
-          <div className="bg-white rounded-lg shadow-xl max-w-sm w-full p-6 text-xs">
+      <MacModal
+        isOpen={Boolean(deactivatingId)}
+        onClose={() => !deactivateMutation.isPending && setDeactivatingId(null)}
+        ariaLabel="Deactivate Series"
+        className="max-w-sm p-6 text-xs"
+      >
+        {deactivatingId && (
+          <>
             <h3 className="text-base font-bold text-gray-900 mb-2">Deactivate Series</h3>
             <p className="text-gray-600 mb-4">
               Are you sure you want to deactivate this numbering series? Deactivated series will not be selectable for
@@ -499,9 +511,9 @@ export const NumberingSeriesManager: React.FC = () => {
                 {deactivateMutation.isPending ? 'Deactivating...' : 'Confirm Deactivation'}
               </Button>
             </div>
-          </div>
-        </div>
-      )}
+          </>
+        )}
+      </MacModal>
     </div>
   );
 };

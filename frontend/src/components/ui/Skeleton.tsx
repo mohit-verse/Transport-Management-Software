@@ -32,7 +32,7 @@ export const TableSkeleton: React.FC<{ rows?: number; cols?: number }> = ({ rows
 );
 
 export const DetailSkeleton: React.FC = () => (
-  <div role="status" aria-label="Loading" className="space-y-6 animate-fade-in">
+  <div role="status" aria-label="Loading" className="space-y-6">
     <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
       {[0, 1, 2].map((i) => (
         <div key={i} className="rounded-xl border border-gray-200 bg-white p-5 space-y-3">
@@ -57,7 +57,7 @@ export const DetailSkeleton: React.FC = () => (
 );
 
 export const FormSkeleton: React.FC = () => (
-  <div className="rounded-xl border border-gray-200 bg-white p-6 space-y-6 animate-fade-in">
+  <div className="rounded-xl border border-gray-200 bg-white p-6 space-y-6">
     <SkeletonBlock className="h-5 w-40" />
     <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
       {[0, 1, 2, 3, 4, 5].map((i) => (

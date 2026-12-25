@@ -6,6 +6,7 @@ import api from '../services/api';
 import { useDebounce } from '../hooks/useDebounce';
 import { AmountDisplay } from './AmountDisplay';
 import { StatusBadge, type StatusType } from './StatusBadge';
+import { MacModal } from './ui/MacModal';
 
 interface SearchResultItem {
   id: string;
@@ -74,8 +75,6 @@ export const GlobalSearchModal: React.FC<GlobalSearchModalProps> = ({ isOpen, on
     enabled: debouncedQuery.length > 0,
   });
 
-  if (!isOpen) return null;
-
   const handleResultClick = (type: string, id: string) => {
     handleClose();
     navigate(`/${type}/${id}`);
@@ -95,13 +94,13 @@ export const GlobalSearchModal: React.FC<GlobalSearchModalProps> = ({ isOpen, on
   const isSearchEmpty = !isInitial && !isLoading && !isError && !hasResults;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-start justify-center pt-16 sm:pt-24 srl-modal-backdrop">
-      <div
-        className="fixed inset-0"
-        onClick={handleClose}
-        aria-hidden="true"
-      />
-      <div className="animate-modal-pop relative z-50 mx-4 flex max-h-[80vh] w-full max-w-2xl flex-col overflow-hidden rounded-3xl border border-[#E4E4E4] bg-white shadow-[0_24px_64px_rgba(0,0,0,0.16)]">
+    <MacModal
+      isOpen={isOpen}
+      onClose={handleClose}
+      align="top"
+      ariaLabel="Global search"
+      className="mx-4 flex max-h-[80vh] w-full max-w-2xl flex-col overflow-hidden rounded-3xl border border-[#E4E4E4] bg-white/95"
+    >
         {/* Search Input Header */}
         <div className="flex items-center border-b border-[#E4E4E4] bg-[#F7F7F7] px-5 py-3.5">
           <Search className="h-5 w-5 text-[#0A0A0A]" />
@@ -201,7 +200,6 @@ export const GlobalSearchModal: React.FC<GlobalSearchModalProps> = ({ isOpen, on
             </div>
           )}
         </div>
-      </div>
-    </div>
+    </MacModal>
   );
 };

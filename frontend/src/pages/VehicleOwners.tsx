@@ -7,7 +7,7 @@ import { PageContainer } from '../components/PageContainer';
 import { Breadcrumb, buildFromState } from '../components/ui/Breadcrumb';
 import { TableSkeleton } from '../components/ui/Skeleton';
 import { AmountDisplay } from '../components/AmountDisplay';
-import { OdometerNumber } from '../components/OdometerNumber';
+import { OdometerNumber } from '../components/ui/OdometerNumber';
 
 export default function VehicleOwners() {
   const navigate = useNavigate();

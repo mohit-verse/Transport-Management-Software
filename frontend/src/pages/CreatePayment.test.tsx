@@ -79,7 +79,7 @@ describe('CreatePayment Page', () => {
     expect(submitBtn).toBeDisabled();
     const remainingEl = screen.getByText(/Remaining:/i);
     expect(remainingEl).toBeInTheDocument();
-    expect(remainingEl.querySelector('.sr-only')?.textContent).toBe('₹50,000');
+    expect(remainingEl.querySelector('number-flow-react')?.textContent).toBe('₹50,000');
   });
 
   it('enables submit when allocation satisfies completeness invariant and submits', async () => {

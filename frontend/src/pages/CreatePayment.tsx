@@ -292,7 +292,7 @@ export default function CreatePayment() {
                 <button
                   type="button"
                   onClick={() => handleDirectionChange('INCOMING')}
-                  className={`flex items-center justify-center gap-2 p-3 rounded-lg border text-sm font-medium transition-all ${
+                  className={`flex items-center justify-center gap-2 p-3 rounded-lg border text-sm font-medium transition-colors ${
                     direction === 'INCOMING'
                       ? 'border-emerald-600 bg-emerald-50 text-emerald-800 ring-2 ring-emerald-500/20'
                       : 'border-gray-300 hover:bg-gray-50 text-gray-700'
@@ -305,7 +305,7 @@ export default function CreatePayment() {
                 <button
                   type="button"
                   onClick={() => handleDirectionChange('OUTGOING')}
-                  className={`flex items-center justify-center gap-2 p-3 rounded-lg border text-sm font-medium transition-all ${
+                  className={`flex items-center justify-center gap-2 p-3 rounded-lg border text-sm font-medium transition-colors ${
                     direction === 'OUTGOING'
                       ? 'border-blue-600 bg-blue-50 text-blue-800 ring-2 ring-blue-500/20'
                       : 'border-gray-300 hover:bg-gray-50 text-gray-700'

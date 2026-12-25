@@ -16,7 +16,7 @@ import { PageContainer } from '../components/PageContainer';
 import { Card, CardHeader, CardContent } from '../components/Card';
 import { Button } from '../components/Button';
 import { StatusBadge } from '../components/StatusBadge';
-import { OdometerNumber } from '../components/OdometerNumber';
+import { OdometerNumber } from '../components/ui/OdometerNumber';
 import { Breadcrumb } from '../components/ui/Breadcrumb';
 import { DetailSkeleton } from '../components/ui/Skeleton';
 
@@ -132,13 +132,18 @@ export default function CloudSync() {
     },
   });
 
-  const formatBytes = (bytes: number) => {
-    if (!bytes) return '0 B';
+  const getBytesParts = (bytes: number): { value: number; suffix: string } => {
+    if (!bytes) return { value: 0, suffix: ' B' };
     const k = 1024;
     const sizes = ['B', 'KB', 'MB', 'GB'];
-    const i = Math.floor(Math.log(bytes) / Math.log(k));
-    return `${Math.round(bytes / Math.pow(k, i))} ${sizes[i]}`;
+    const i = Math.min(Math.floor(Math.log(bytes) / Math.log(k)), sizes.length - 1);
+    return { value: Math.round(bytes / Math.pow(k, i)), suffix: ` ${sizes[i]}` };
   };
+  const formatBytes = (bytes: number): string => {
+    const parts = getBytesParts(bytes);
+    return `${parts.value}${parts.suffix}`;
+  };
+  const dbSize = getBytesParts(data?.localDb?.sizeBytes || 0);
 
   const cloudConfigured = Boolean(data?.cloudConfig?.overallConfigured);
   const missingList: string[] = data?.cloudConfig?.missing || [];
@@ -223,7 +228,7 @@ export default function CloudSync() {
                   <StatusBadge status="success" label={data?.localDb?.status || 'CONNECTED'} />
                 </div>
                 <div className="font-mono text-xl font-bold text-[#111827]">
-                  <OdometerNumber value={formatBytes(data?.localDb?.sizeBytes || 0)} />
+                  <OdometerNumber value={dbSize.value} suffix={dbSize.suffix} />
                 </div>
                 <p className="mt-1 text-xs text-[#6B7280]">Live local database ({data?.localDb?.database || 'srl_db'})</p>
               </CardContent>

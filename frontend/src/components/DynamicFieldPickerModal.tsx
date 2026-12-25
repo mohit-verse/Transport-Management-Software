@@ -3,6 +3,7 @@ import { useQuery } from '@tanstack/react-query';
 import { Search, X, Database, AlertCircle, Sparkles } from 'lucide-react';
 import { getDynamicFields, type DynamicFieldDefinition } from '../services/api';
 import { Button } from './Button';
+import { MacModal } from './ui/MacModal';
 
 interface DynamicFieldPickerModalProps {
   isOpen: boolean;
@@ -52,13 +53,15 @@ export const DynamicFieldPickerModal: React.FC<DynamicFieldPickerModalProps> = (
     enabled: isOpen,
   });
 
-  if (!isOpen) return null;
-
   const fields = data?.data || [];
 
   return (
-    <div className="fixed inset-0 z-50 overflow-y-auto srl-modal-backdrop flex items-center justify-center p-4">
-      <div className="bg-white rounded-lg shadow-xl max-w-4xl w-full max-h-[90vh] flex flex-col overflow-hidden">
+    <MacModal
+      isOpen={isOpen}
+      onClose={onClose}
+      ariaLabel="Dynamic Field Directory"
+      className="max-w-4xl w-full max-h-[90vh] flex flex-col overflow-hidden rounded-2xl border border-[#E4E4E4] bg-white/95"
+    >
         {/* Header */}
         <div className="flex items-center justify-between px-6 py-4 border-b border-gray-200 bg-gray-50">
           <div className="flex items-center space-x-2">
@@ -208,7 +211,6 @@ export const DynamicFieldPickerModal: React.FC<DynamicFieldPickerModalProps> = (
             Close
           </Button>
         </div>
-      </div>
-    </div>
+    </MacModal>
   );
 };

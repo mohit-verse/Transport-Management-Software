@@ -1,15 +1,28 @@
 import React from 'react';
 import { Outlet } from 'react-router-dom';
+import { m } from 'motion/react';
+import { MAC_POPUP_SPRING, APPLE_EASE } from '../lib/motion';
 
 export const AuthLayout: React.FC = () => {
   return (
     <div className="min-h-screen srl-canvas-gradient flex flex-col items-center justify-center py-10 px-4 sm:px-6">
-      <div className="animate-header-enter mb-6 inline-flex items-center gap-2 rounded-full border border-[#E4E4E4] bg-white px-4 py-1.5 text-xs font-semibold text-[#0A0A0A] shadow-2xs">
+      <m.div
+        initial={{ opacity: 0, y: 6 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.16, ease: APPLE_EASE }}
+        className="mb-6 inline-flex items-center gap-2 rounded-full border border-[#E4E4E4] bg-white px-4 py-1.5 text-xs font-semibold text-[#0A0A0A] shadow-2xs"
+      >
         <span className="h-2 w-2 rounded-full srl-gradient" aria-hidden="true" />
         <span>Local PostgreSQL Database Ready &bull; Works 100% Offline</span>
-      </div>
+      </m.div>
 
-      <div className="animate-modal-pop w-full max-w-[440px] rounded-3xl border border-[#E4E4E4] bg-white p-8 shadow-[0_20px_50px_rgba(0,0,0,0.08)]">
+      <m.div
+        initial={{ opacity: 0, scale: 0.96, y: 8 }}
+        animate={{ opacity: 1, scale: 1, y: 0 }}
+        transition={MAC_POPUP_SPRING}
+        style={{ willChange: 'transform, opacity' }}
+        className="w-full max-w-[440px] rounded-3xl border border-[#E4E4E4] bg-white/95 p-8 shadow-[0_20px_50px_rgba(0,0,0,0.08)]"
+      >
         <div className="mb-6 flex flex-col items-center text-center">
           <div className="mb-3 flex h-13 w-13 items-center justify-center rounded-2xl srl-gradient text-base font-bold tracking-tight text-[#0A0A0A] shadow-xs">
             SRL
@@ -28,13 +41,18 @@ export const AuthLayout: React.FC = () => {
           <span>Rate-limited secure session</span>
           <span className="font-semibold text-[#B8390F]">Contact Owner to reset password</span>
         </div>
-      </div>
+      </m.div>
 
-      <div className="animate-body-enter mt-6 flex flex-wrap items-center justify-center gap-2 font-mono text-[11px] text-[#595959]">
+      <m.div
+        initial={{ opacity: 0, y: 6 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.16, delay: 0.05, ease: APPLE_EASE }}
+        className="mt-6 flex flex-wrap items-center justify-center gap-2 font-mono text-[11px] text-[#595959]"
+      >
         <span>localhost:5432 / srl_db</span>
         <span>&bull;</span>
         <span>Local-first mode &bull; Cloudflare R2 ready</span>
-      </div>
+      </m.div>
     </div>
   );
 };

@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Upload, X, AlertTriangle, CheckCircle, FileText, Sparkles, AlertCircle } from 'lucide-react';
 import { importBillTemplate, type TemplateImportResult } from '../services/api';
 import { Button } from './Button';
+import { MacModal } from './ui/MacModal';
 
 interface TemplateImportModalProps {
   isOpen: boolean;
@@ -18,8 +19,6 @@ export const TemplateImportModal: React.FC<TemplateImportModalProps> = ({
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [result, setResult] = useState<TemplateImportResult | null>(null);
-
-  if (!isOpen) return null;
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (e.target.files && e.target.files[0]) {
@@ -84,8 +83,12 @@ export const TemplateImportModal: React.FC<TemplateImportModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 overflow-y-auto srl-modal-backdrop flex items-center justify-center p-4">
-      <div className="bg-white rounded-lg shadow-xl max-w-2xl w-full flex flex-col overflow-hidden">
+    <MacModal
+      isOpen={isOpen}
+      onClose={onClose}
+      ariaLabel="Import Reference Bill Template"
+      className="max-w-2xl w-full flex flex-col overflow-hidden rounded-2xl border border-[#E4E4E4] bg-white/95"
+    >
         {/* Header */}
         <div className="flex items-center justify-between px-6 py-4 border-b border-gray-200 bg-gray-50">
           <div className="flex items-center space-x-2">
@@ -221,7 +224,6 @@ export const TemplateImportModal: React.FC<TemplateImportModalProps> = ({
             </Button>
           )}
         </div>
-      </div>
-    </div>
+    </MacModal>
   );
 };

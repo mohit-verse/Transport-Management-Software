@@ -169,7 +169,7 @@ export const TripsPage = () => {
                   tabIndex={0}
                   onClick={() => navigate(`/trips/${trip.id}`, { state: backState })}
                   onKeyDown={(e) => handleCardKeyDown(e, idx, trip.id)}
-                  className="group flex cursor-pointer flex-col justify-between rounded-xl border border-gray-200 bg-white p-4 shadow-xs transition-all duration-150 hover:border-[#93C5FD] hover:shadow-md focus-visible:border-[#2563EB] focus-visible:ring-2 focus-visible:ring-[#2563EB]/25"
+                  className="group flex cursor-pointer flex-col justify-between rounded-xl border border-gray-200 bg-white p-4 shadow-xs transition-colors duration-150 hover:border-[#93C5FD] focus-visible:border-[#2563EB] focus-visible:ring-2 focus-visible:ring-[#2563EB]/25"
                 >
                   <div>
                     {/* Header: Trip No + Status */}

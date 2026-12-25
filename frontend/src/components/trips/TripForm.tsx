@@ -533,7 +533,7 @@ export const TripForm: React.FC<TripFormProps> = ({
               onClear={() => setFormData((prev) => ({ ...prev, party_id: '', party_name: '', new_party: null }))}
             />
             {selectedParty && !formData.new_party && (
-              <div className="animate-fade-in mt-2 flex flex-wrap items-center gap-x-4 gap-y-1.5 rounded-lg border border-gray-200 bg-[#F8FAFC] px-3 py-2 text-xs text-[#374151]">
+              <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1.5 rounded-lg border border-gray-200 bg-[#F8FAFC] px-3 py-2 text-xs text-[#374151]">
                 <span className="inline-flex items-center gap-1 font-medium text-[#6B7280]">
                   <Lock className="h-3 w-3 text-[#94A3B8]" />
                   Linked:
@@ -557,7 +557,7 @@ export const TripForm: React.FC<TripFormProps> = ({
               </div>
             )}
             {formData.new_party && !isEditMode && (
-              <div className="animate-dropdown-in mt-2 grid grid-cols-1 gap-2 rounded-lg border border-[#BFDBFE] bg-[#EFF6FF]/60 p-3 sm:grid-cols-2">
+              <div className="mt-2 grid grid-cols-1 gap-2 rounded-lg border border-[#BFDBFE] bg-[#EFF6FF]/60 p-3 sm:grid-cols-2">
                 <Input
                   label="Party Mobile (10 digits) *"
                   type="tel"
@@ -742,7 +742,7 @@ export const TripForm: React.FC<TripFormProps> = ({
                   />
                 )}
                 {formData.new_vehicle_owner && !isEditMode && (
-                  <div className="animate-dropdown-in mt-2 rounded-lg border border-[#BFDBFE] bg-[#EFF6FF]/60 p-3">
+                  <div className="mt-2 rounded-lg border border-[#BFDBFE] bg-[#EFF6FF]/60 p-3">
                     <Input
                       label="Owner Mobile (10 digits) *"
                       type="tel"
@@ -920,7 +920,7 @@ export const TripForm: React.FC<TripFormProps> = ({
                 onClick={handleAddDestination}
                 title="Add destination"
                 aria-label="Add destination"
-                className="group relative flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-lg border border-[#BFDBFE] bg-[#EFF6FF] text-[#2563EB] transition-all hover:bg-[#2563EB] hover:text-white"
+                className="group relative flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-lg border border-[#BFDBFE] bg-[#EFF6FF] text-[#2563EB] transition-colors hover:bg-[#2563EB] hover:text-white"
               >
                 <Plus className="h-4 w-4" />
                 <span className="pointer-events-none absolute -top-9 right-0 whitespace-nowrap rounded-md bg-[#111827] px-2 py-1 text-[11px] font-medium text-white opacity-0 shadow-md transition-opacity group-hover:opacity-100">
@@ -936,7 +936,7 @@ export const TripForm: React.FC<TripFormProps> = ({
           <div className="mt-4 space-y-2.5 rounded-xl border border-dashed border-[#BFDBFE] bg-[#F8FAFC] p-4">
             <div className="text-xs font-semibold text-[#374151]">Additional Unloading Stops</div>
             {extraStops.map((stop, idx) => (
-              <div key={stop.id || `new-${idx}`} className="animate-fade-in flex items-center gap-2">
+              <div key={stop.id || `new-${idx}`} className="flex items-center gap-2">
                 <span className="flex h-6 w-6 flex-shrink-0 items-center justify-center rounded-full bg-[#DBEAFE] font-mono text-[11px] font-bold text-[#1E40AF]">
                   {idx + 2}
                 </span>

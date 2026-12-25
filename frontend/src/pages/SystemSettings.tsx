@@ -8,11 +8,12 @@ import { Card, CardHeader, CardContent } from '../components/Card';
 import { Button } from '../components/Button';
 import { Input } from '../components/Input';
 import { StatusBadge } from '../components/StatusBadge';
-import { OdometerNumber } from '../components/OdometerNumber';
+import { OdometerNumber } from '../components/ui/OdometerNumber';
 import { Breadcrumb } from '../components/ui/Breadcrumb';
 import { DatePicker } from '../components/ui/DatePicker';
 import { CustomSelect } from '../components/ui/CustomSelect';
 import { DetailSkeleton } from '../components/ui/Skeleton';
+import { MacModal } from '../components/ui/MacModal';
 
 const ENTITY_FILTER_OPTIONS = [
   { value: '', label: 'All Entities' },
@@ -114,7 +115,7 @@ export default function SystemSettings() {
     },
   });
 
-  const formatBytes = (b: number) => `${Math.round(b / (1024 * 1024))} MB`;
+  const sizeMb = Math.round((data?.database?.size_bytes || 0) / (1024 * 1024));
 
   return (
     <PageContainer title="System Settings">
@@ -223,7 +224,7 @@ export default function SystemSettings() {
                 <div className="flex items-center justify-between">
                   <span className="text-[#6B7280]">Database</span>
                   <span className="font-mono font-semibold text-[#111827]">
-                    {data?.database?.database_name} (<OdometerNumber value={formatBytes(data?.database?.size_bytes || 0)} />)
+                    {data?.database?.database_name} (<OdometerNumber value={sizeMb} suffix=" MB" />)
                   </span>
                 </div>
                 <div className="flex items-center justify-between">
@@ -302,37 +303,38 @@ export default function SystemSettings() {
         </div>
       )}
 
-      {showFyModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 srl-modal-backdrop">
-          <div className="animate-modal-pop w-full max-w-md rounded-xl border border-gray-200 bg-white shadow-2xl">
-            <div className="flex items-center justify-between border-b border-gray-200 px-5 py-4">
-              <h3 className="text-base font-bold text-[#111827]">Add Financial Year</h3>
-              <button type="button" onClick={() => setShowFyModal(false)} className="rounded p-1 text-gray-400 hover:bg-gray-100">
-                <X className="h-4 w-4" />
-              </button>
-            </div>
-            <form
-              onSubmit={(e) => {
-                e.preventDefault();
-                createFyMutation.mutate();
-              }}
-              className="space-y-4 p-5"
-            >
-              <Input label="Code *" placeholder="e.g. FY27-28" value={newFy.code} onChange={(e) => setNewFy({ ...newFy, code: e.target.value })} required />
-              <DatePicker label="Start Date" value={newFy.start_date} onChange={(v) => setNewFy({ ...newFy, start_date: v })} required />
-              <DatePicker label="End Date" value={newFy.end_date} onChange={(v) => setNewFy({ ...newFy, end_date: v })} required />
-              <label className="flex items-center gap-2 text-xs text-[#374151]">
-                <input type="checkbox" checked={newFy.set_active} onChange={(e) => setNewFy({ ...newFy, set_active: e.target.checked })} />
-                Set as active financial year immediately
-              </label>
-              <div className="flex justify-end gap-2 pt-2">
-                <Button type="button" variant="secondary" onClick={() => setShowFyModal(false)}>Cancel</Button>
-                <Button type="submit" disabled={createFyMutation.isPending}>Create FY</Button>
-              </div>
-            </form>
-          </div>
+      <MacModal
+        isOpen={showFyModal}
+        onClose={() => !createFyMutation.isPending && setShowFyModal(false)}
+        ariaLabel="Add Financial Year"
+        className="max-w-md overflow-hidden"
+      >
+        <div className="flex items-center justify-between border-b border-gray-200 px-5 py-4">
+          <h3 className="text-base font-bold text-[#111827]">Add Financial Year</h3>
+          <button type="button" onClick={() => setShowFyModal(false)} className="rounded p-1 text-gray-400 hover:bg-gray-100">
+            <X className="h-4 w-4" />
+          </button>
         </div>
-      )}
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            createFyMutation.mutate();
+          }}
+          className="space-y-4 p-5"
+        >
+          <Input label="Code *" placeholder="e.g. FY27-28" value={newFy.code} onChange={(e) => setNewFy({ ...newFy, code: e.target.value })} required />
+          <DatePicker label="Start Date" value={newFy.start_date} onChange={(v) => setNewFy({ ...newFy, start_date: v })} required />
+          <DatePicker label="End Date" value={newFy.end_date} onChange={(v) => setNewFy({ ...newFy, end_date: v })} required />
+          <label className="flex items-center gap-2 text-xs text-[#374151]">
+            <input type="checkbox" checked={newFy.set_active} onChange={(e) => setNewFy({ ...newFy, set_active: e.target.checked })} />
+            Set as active financial year immediately
+          </label>
+          <div className="flex justify-end gap-2 pt-2">
+            <Button type="button" variant="secondary" onClick={() => setShowFyModal(false)}>Cancel</Button>
+            <Button type="submit" disabled={createFyMutation.isPending}>Create FY</Button>
+          </div>
+        </form>
+      </MacModal>
     </PageContainer>
   );
 }

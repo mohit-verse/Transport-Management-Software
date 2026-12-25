@@ -49,6 +49,7 @@ import {
 import { DynamicFieldPickerModal } from '../components/DynamicFieldPickerModal';
 import { TemplateImportModal } from '../components/TemplateImportModal';
 import { TemplatePreviewModal } from '../components/TemplatePreviewModal';
+import { MacModal } from '../components/ui/MacModal';
 
 const DEFAULT_PAGE_WIDTH = 595; // A4 pt
 const DEFAULT_PAGE_HEIGHT = 842; // A4 pt
@@ -1326,7 +1327,7 @@ export default function BillDesigner() {
                   }}
                   onPointerMove={handleDragPointerMove}
                   onPointerUp={handleDragPointerUp}
-                  className={`absolute group transition-shadow rounded-xs touch-none ${
+                  className={`absolute group rounded-xs touch-none ${
                     isOwner ? 'cursor-move' : 'cursor-pointer'
                   } ${
                     isSelected
@@ -2303,130 +2304,131 @@ export default function BillDesigner() {
       />
 
       {/* ASSET MANAGER DRAWER / MODAL */}
-      {isAssetDrawerOpen && (
-        <div className="fixed inset-0 z-50 overflow-y-auto srl-modal-backdrop flex items-center justify-center p-4">
-          <div className="bg-white rounded-lg shadow-xl max-w-lg w-full p-6 space-y-4">
-            <div className="flex items-center justify-between border-b border-gray-200 pb-3">
-              <div className="flex items-center gap-2">
-                <ImageIcon className="w-5 h-5 text-indigo-600" />
-                <h3 className="text-base font-semibold text-gray-900">
-                  Template Assets Manager
-                </h3>
+      <MacModal
+        isOpen={isAssetDrawerOpen}
+        onClose={() => setIsAssetDrawerOpen(false)}
+        ariaLabel="Template Assets Manager"
+        className="max-w-lg p-6 space-y-4"
+      >
+        <div className="flex items-center justify-between border-b border-gray-200 pb-3">
+          <div className="flex items-center gap-2">
+            <ImageIcon className="w-5 h-5 text-indigo-600" />
+            <h3 className="text-base font-semibold text-gray-900">
+              Template Assets Manager
+            </h3>
+          </div>
+          <button
+            type="button"
+            onClick={() => setIsAssetDrawerOpen(false)}
+            className="text-gray-400 hover:text-gray-600"
+          >
+            <X className="w-5 h-5" />
+          </button>
+        </div>
+
+        {/* In create mode warning */}
+        {!id && (
+          <div className="p-3 bg-amber-50 border border-amber-200 rounded text-xs text-amber-800">
+            Please save this template first to upload template-specific assets to the storage
+            server.
+          </div>
+        )}
+
+        {/* Upload asset form */}
+        {id && isOwner && (
+          <div className="p-3 bg-gray-50 border border-gray-200 rounded-lg space-y-3">
+            <span className="text-xs font-semibold text-gray-700">Upload New Asset</span>
+            <div className="grid grid-cols-2 gap-2 text-xs">
+              <div>
+                <span className="text-[10px] text-gray-500">Asset Category</span>
+                <select
+                  value={assetUploadType}
+                  onChange={(e) => setAssetUploadType(e.target.value as any)}
+                  className="w-full rounded border border-gray-300 py-1 px-2"
+                >
+                  <option value="LOGO">Logo</option>
+                  <option value="SIGNATURE">Signature</option>
+                  <option value="STAMP">Stamp</option>
+                  <option value="IMAGE">Generic Image</option>
+                </select>
               </div>
-              <button
-                type="button"
-                onClick={() => setIsAssetDrawerOpen(false)}
-                className="text-gray-400 hover:text-gray-600"
-              >
-                <X className="w-5 h-5" />
-              </button>
+              <div>
+                <span className="text-[10px] text-gray-500">File (PNG / JPEG &lt; 5MB)</span>
+                <input
+                  type="file"
+                  accept="image/png, image/jpeg"
+                  onChange={(e) => {
+                    if (e.target.files && e.target.files[0]) {
+                      setAssetUploadFile(e.target.files[0]);
+                    }
+                  }}
+                  className="w-full text-xs text-gray-500 file:mr-2 file:py-1 file:px-2 file:rounded file:border-0 file:text-xs file:bg-blue-50 file:text-blue-700"
+                />
+              </div>
             </div>
 
-            {/* In create mode warning */}
-            {!id && (
-              <div className="p-3 bg-amber-50 border border-amber-200 rounded text-xs text-amber-800">
-                Please save this template first to upload template-specific assets to the storage
-                server.
-              </div>
+            {assetUploadError && (
+              <div className="text-xs text-red-600">{assetUploadError}</div>
             )}
 
-            {/* Upload asset form */}
-            {id && isOwner && (
-              <div className="p-3 bg-gray-50 border border-gray-200 rounded-lg space-y-3">
-                <span className="text-xs font-semibold text-gray-700">Upload New Asset</span>
-                <div className="grid grid-cols-2 gap-2 text-xs">
-                  <div>
-                    <span className="text-[10px] text-gray-500">Asset Category</span>
-                    <select
-                      value={assetUploadType}
-                      onChange={(e) => setAssetUploadType(e.target.value as any)}
-                      className="w-full rounded border border-gray-300 py-1 px-2"
-                    >
-                      <option value="LOGO">Logo</option>
-                      <option value="SIGNATURE">Signature</option>
-                      <option value="STAMP">Stamp</option>
-                      <option value="IMAGE">Generic Image</option>
-                    </select>
-                  </div>
-                  <div>
-                    <span className="text-[10px] text-gray-500">File (PNG / JPEG &lt; 5MB)</span>
-                    <input
-                      type="file"
-                      accept="image/png, image/jpeg"
-                      onChange={(e) => {
-                        if (e.target.files && e.target.files[0]) {
-                          setAssetUploadFile(e.target.files[0]);
-                        }
-                      }}
-                      className="w-full text-xs text-gray-500 file:mr-2 file:py-1 file:px-2 file:rounded file:border-0 file:text-xs file:bg-blue-50 file:text-blue-700"
-                    />
+            <Button
+              type="button"
+              size="sm"
+              onClick={handleUploadAsset}
+              disabled={!assetUploadFile}
+              className="w-full flex items-center justify-center gap-1.5"
+            >
+              <Upload className="w-4 h-4" />
+              Upload Asset
+            </Button>
+          </div>
+        )}
+
+        {/* Asset List */}
+        <div className="space-y-2 max-h-56 overflow-y-auto">
+          <span className="text-xs font-semibold text-gray-700">
+            Existing Assets ({assets.length})
+          </span>
+          {assets.length === 0 ? (
+            <p className="text-xs text-gray-400 italic">No assets uploaded yet.</p>
+          ) : (
+            assets.map((asset) => (
+              <div
+                key={asset.id}
+                className="p-2 border border-gray-200 rounded flex items-center justify-between text-xs"
+              >
+                <div>
+                  <span className="font-semibold text-gray-800">{asset.file_name}</span>
+                  <div className="text-[10px] text-gray-400 font-mono">
+                    Type: {asset.asset_type} • Key: {asset.storage_key.split('/').pop()}
                   </div>
                 </div>
-
-                {assetUploadError && (
-                  <div className="text-xs text-red-600">{assetUploadError}</div>
-                )}
-
-                <Button
-                  type="button"
-                  size="sm"
-                  onClick={handleUploadAsset}
-                  disabled={!assetUploadFile}
-                  className="w-full flex items-center justify-center gap-1.5"
-                >
-                  <Upload className="w-4 h-4" />
-                  Upload Asset
-                </Button>
-              </div>
-            )}
-
-            {/* Asset List */}
-            <div className="space-y-2 max-h-56 overflow-y-auto">
-              <span className="text-xs font-semibold text-gray-700">
-                Existing Assets ({assets.length})
-              </span>
-              {assets.length === 0 ? (
-                <p className="text-xs text-gray-400 italic">No assets uploaded yet.</p>
-              ) : (
-                assets.map((asset) => (
-                  <div
-                    key={asset.id}
-                    className="p-2 border border-gray-200 rounded flex items-center justify-between text-xs"
+                {isOwner && (
+                  <button
+                    type="button"
+                    onClick={() => handleDeleteAsset(asset.id)}
+                    className="text-red-500 hover:text-red-700 p-1"
+                    title="Delete Asset"
                   >
-                    <div>
-                      <span className="font-semibold text-gray-800">{asset.file_name}</span>
-                      <div className="text-[10px] text-gray-400 font-mono">
-                        Type: {asset.asset_type} • Key: {asset.storage_key.split('/').pop()}
-                      </div>
-                    </div>
-                    {isOwner && (
-                      <button
-                        type="button"
-                        onClick={() => handleDeleteAsset(asset.id)}
-                        className="text-red-500 hover:text-red-700 p-1"
-                        title="Delete Asset"
-                      >
-                        <Trash2 className="w-3.5 h-3.5" />
-                      </button>
-                    )}
-                  </div>
-                ))
-              )}
-            </div>
-
-            <div className="flex justify-end pt-2 border-t border-gray-200">
-              <Button
-                type="button"
-                variant="secondary"
-                size="sm"
-                onClick={() => setIsAssetDrawerOpen(false)}
-              >
-                Close
-              </Button>
-            </div>
-          </div>
+                    <Trash2 className="w-3.5 h-3.5" />
+                  </button>
+                )}
+              </div>
+            ))
+          )}
         </div>
-      )}
+
+        <div className="flex justify-end pt-2 border-t border-gray-200">
+          <Button
+            type="button"
+            variant="secondary"
+            size="sm"
+            onClick={() => setIsAssetDrawerOpen(false)}
+          >
+            Close
+          </Button>
+        </div>
+      </MacModal>
     </div>
   );
 }

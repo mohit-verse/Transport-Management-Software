@@ -1,6 +1,16 @@
 import axios from 'axios';
 
-export const resolveBaseUrl = (viteApiUrl?: string, isDev: boolean = import.meta.env.DEV): string => {
+const detectTauri = (): boolean =>
+  typeof window !== 'undefined' &&
+  ('__TAURI_INTERNALS__' in window ||
+    window.location.hostname === 'tauri.localhost' ||
+    window.location.protocol === 'tauri:');
+
+export const resolveBaseUrl = (
+  viteApiUrl?: string,
+  isDev: boolean = import.meta.env.DEV,
+  isTauri: boolean = detectTauri()
+): string => {
   const envUrl = viteApiUrl !== undefined ? viteApiUrl : import.meta.env.VITE_API_URL;
   if (envUrl !== undefined) {
     const trimmed = envUrl.trim();
@@ -10,7 +20,7 @@ export const resolveBaseUrl = (viteApiUrl?: string, isDev: boolean = import.meta
     const cleanUrl = trimmed.replace(/\/+$/, '');
     return cleanUrl.endsWith('/api') ? cleanUrl.slice(0, -4) : cleanUrl;
   }
-  return isDev ? 'http://localhost:3000' : '';
+  return isDev || isTauri ? 'http://localhost:3000' : '';
 };
 
 const api = axios.create({

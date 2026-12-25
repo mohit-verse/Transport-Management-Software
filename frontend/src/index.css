@@ -48,11 +48,19 @@
     scroll-behavior: smooth;
   }
   body {
-    background: linear-gradient(135deg, #FBF3EF 0%, #F5F4F4 52%, #F8E6DE 100%);
-    background-attachment: fixed;
+    background-color: #F5F4F4;
     color: #0A0A0A;
     font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
+  }
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background: linear-gradient(135deg, #FBF3EF 0%, #F5F4F4 52%, #F8E6DE 100%);
+    transform: translateZ(0);
   }
   button:not(:disabled),
   a[href] {
@@ -133,9 +141,11 @@
 .srl-blur-backdrop {
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
+  transform: translateZ(0);
 }
 
 .srl-card-hover {
+  contain: layout style;
   transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1), border-color 160ms ease, background-color 160ms ease;
 }
 .srl-card-hover:hover {

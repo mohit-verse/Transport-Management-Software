@@ -27,8 +27,11 @@ export const AppLayout: React.FC = () => {
   const isSearchOpen = activeOverlays.includes('global-search');
 
   useEffect(() => {
-    mainRef.current?.scrollTo({ top: 0 });
-    window.scrollTo?.({ top: 0 });
+    if (mainRef.current) {
+      mainRef.current.scrollTop = 0;
+    } else {
+      window.scrollTo?.({ top: 0 });
+    }
   }, [location.pathname]);
 
   // Global Ctrl+K / Cmd+K shortcut for Global Search
@@ -162,7 +165,7 @@ export const AppLayout: React.FC = () => {
       {/* Main Content Area — No Top Navbar; offset 124px for detached floating rail */}
       <main
         ref={mainRef}
-        className="relative flex-1 min-w-0 overflow-y-auto focus:outline-none md:pl-[124px]"
+        className="relative flex-1 min-w-0 overflow-y-auto overscroll-contain focus:outline-none md:pl-[124px]"
       >
         <div className="mx-auto h-full max-w-[1320px] px-4 py-6 sm:px-6 md:px-5">
           <ErrorBoundary resetKey={location.pathname}>

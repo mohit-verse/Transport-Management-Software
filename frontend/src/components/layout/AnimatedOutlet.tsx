@@ -15,7 +15,6 @@ export function AnimatedOutlet() {
         initial="initial"
         animate="animate"
         exit="exit"
-        style={{ willChange: 'transform, opacity' }}
         className="h-full"
       >
         {isValidElement(outlet) ? cloneElement(outlet, { key: location.pathname }) : outlet}

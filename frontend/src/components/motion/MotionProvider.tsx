@@ -8,7 +8,7 @@ interface MotionProviderProps {
 export function MotionProvider({ children }: MotionProviderProps) {
   return (
     <LazyMotion features={domAnimation} strict>
-      <MotionConfig reducedMotion="user">{children}</MotionConfig>
+      <MotionConfig reducedMotion="never">{children}</MotionConfig>
     </LazyMotion>
   );
 }

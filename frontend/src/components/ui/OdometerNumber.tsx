@@ -40,10 +40,7 @@ function parseNumericValue(value: number | string): number {
 }
 
 function canAnimateOnMount(): boolean {
-  if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') {
-    return false;
-  }
-  return !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  return typeof window !== 'undefined' && typeof window.matchMedia === 'function';
 }
 
 export function OdometerNumber({
@@ -89,6 +86,7 @@ export function OdometerNumber({
         spinTiming={NUMBER_FLOW_TIMING}
         opacityTiming={NUMBER_FLOW_OPACITY_TIMING}
         plugins={NUMBER_FLOW_PLUGINS}
+        respectMotionPreference={false}
         willChange
         style={{ fontVariantNumeric: 'tabular-nums' }}
       />

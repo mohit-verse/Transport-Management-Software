@@ -16,9 +16,10 @@ vi.mock('@number-flow/react', () => {
       spinTiming?: EffectTiming;
       transformTiming?: EffectTiming;
       plugins?: unknown[];
+      respectMotionPreference?: boolean;
     }
   >(function NumberFlowMock(
-    { value, locales, format, prefix, suffix, className, style, spinTiming },
+    { value, locales, format, prefix, suffix, className, style, spinTiming, respectMotionPreference },
     ref
   ) {
     const formatted = `${prefix ?? ''}${new Intl.NumberFormat(locales, format).format(value)}${suffix ?? ''}`;
@@ -29,6 +30,7 @@ vi.mock('@number-flow/react', () => {
         className,
         style,
         'data-spin-duration': spinTiming?.duration != null ? String(spinTiming.duration) : undefined,
+        'data-respect-motion': respectMotionPreference !== undefined ? String(respectMotionPreference) : undefined,
       },
       formatted
     );

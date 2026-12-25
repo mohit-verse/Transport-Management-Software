@@ -1,11 +1,13 @@
 import React, { useEffect, useRef } from 'react';
 import { Navigate, useLocation, useNavigate } from 'react-router-dom';
+import { AnimatePresence, m } from 'motion/react';
 import { Sidebar } from './Sidebar';
 import { useAuthStore } from '../store/authStore';
 import { useUIStore } from '../store/uiStore';
 import { ErrorBoundary } from '../components/ui/ErrorBoundary';
 import { AnimatedOutlet } from '../components/layout/AnimatedOutlet';
 import { GlobalSearchModal } from '../components/GlobalSearchModal';
+import { APPLE_EASE, backdropVariants } from '../lib/motion';
 
 export const AppLayout: React.FC = () => {
   const token = useAuthStore((state) => state.token);
@@ -93,39 +95,69 @@ export const AppLayout: React.FC = () => {
       </ErrorBoundary>
 
       {/* Minimal darkened scrim when Sidebar expands on hover (z-35, below Sidebar z-40) */}
-      {sidebarHovered && !profileDropdownOpen && activeOverlays.length === 0 && (
-        <div
-          className="fixed inset-0 z-[35] hidden md:block bg-black/20 pointer-events-none"
-          aria-hidden="true"
-        />
-      )}
-
-      {/* Minimal darkened scrim when Profile Dropdown or Popover is open (z-45, above Sidebar z-40) */}
-      {(profileDropdownOpen || activeOverlays.includes('cloud-sync-popover')) && (
-        <div
-          className="fixed inset-0 z-[45] bg-black/35"
-          onClick={() => {
-            setProfileDropdownOpen(false);
-            setOverlayOpen('cloud-sync-popover', false);
-            setSidebarHovered(false);
-          }}
-          aria-hidden="true"
-        />
-      )}
-
-      {/* Mobile Drawer */}
-      {mobileMenuOpen && (
-        <div className="fixed inset-0 z-50 flex md:hidden" role="dialog" aria-modal="true">
-          <div
-            className="fixed inset-0 bg-black/35"
-            onClick={() => setMobileMenuOpen(false)}
+      <AnimatePresence>
+        {sidebarHovered && !profileDropdownOpen && activeOverlays.length === 0 && (
+          <m.div
+            key="sidebar-scrim"
+            variants={backdropVariants}
+            initial="initial"
+            animate="animate"
+            exit="exit"
+            style={{ willChange: 'opacity' }}
+            className="fixed inset-0 z-[35] hidden md:block bg-black/20 pointer-events-none"
             aria-hidden="true"
           />
-          <div className="relative z-50 flex w-full max-w-xs flex-1 flex-col bg-white/95 border-r border-[#E4E4E4]">
-            <Sidebar isMobile onClose={() => setMobileMenuOpen(false)} />
+        )}
+      </AnimatePresence>
+
+      {/* Minimal darkened scrim when Profile Dropdown or Popover is open (z-45, above Sidebar z-40) */}
+      <AnimatePresence>
+        {(profileDropdownOpen || activeOverlays.includes('cloud-sync-popover')) && (
+          <m.div
+            key="popover-scrim"
+            variants={backdropVariants}
+            initial="initial"
+            animate="animate"
+            exit="exit"
+            style={{ willChange: 'opacity' }}
+            className="fixed inset-0 z-[45] bg-black/35"
+            onClick={() => {
+              setProfileDropdownOpen(false);
+              setOverlayOpen('cloud-sync-popover', false);
+              setSidebarHovered(false);
+            }}
+            aria-hidden="true"
+          />
+        )}
+      </AnimatePresence>
+
+      {/* Mobile Drawer */}
+      <AnimatePresence>
+        {mobileMenuOpen && (
+          <div key="mobile-drawer" className="fixed inset-0 z-50 flex md:hidden" role="dialog" aria-modal="true">
+            <m.div
+              variants={backdropVariants}
+              initial="initial"
+              animate="animate"
+              exit="exit"
+              style={{ willChange: 'opacity' }}
+              className="fixed inset-0 bg-black/35"
+              onClick={() => setMobileMenuOpen(false)}
+              aria-hidden="true"
+            />
+            <m.div
+              initial={{ x: '-100%' }}
+              animate={{ x: 0 }}
+              exit={{ x: '-100%' }}
+              transition={{ duration: 0.22, ease: APPLE_EASE }}
+              style={{ willChange: 'transform' }}
+              className="relative z-50 flex w-full max-w-xs flex-1 flex-col bg-white/95 border-r border-[#E4E4E4]"
+            >
+              <Sidebar isMobile onClose={() => setMobileMenuOpen(false)} />
+            </m.div>
           </div>
-        </div>
-      )}
+        )}
+      </AnimatePresence>
 
       {/* Main Content Area — No Top Navbar; offset 124px for detached floating rail */}
       <main

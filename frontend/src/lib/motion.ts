@@ -17,7 +17,7 @@ export const SNAPPY_SPRING: Transition = {
 };
 
 export const PAGE_TRANSITION: Transition = {
-  duration: 0.16,
+  duration: 0.24,
   ease: APPLE_EASE,
 };
 
@@ -66,17 +66,20 @@ export const backdropVariants: Variants = {
 export const pageVariants: Variants = {
   initial: {
     opacity: 0,
-    y: 6,
+    y: 14,
+    scale: 0.992,
   },
   animate: {
     opacity: 1,
     y: 0,
+    scale: 1,
     transition: PAGE_TRANSITION,
   },
   exit: {
     opacity: 0,
-    y: -4,
-    transition: { duration: 0.1, ease: APPLE_EASE },
+    y: -6,
+    scale: 0.996,
+    transition: { duration: 0.12, ease: APPLE_EASE },
   },
 };
 

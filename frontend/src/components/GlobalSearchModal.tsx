@@ -151,24 +151,17 @@ export const GlobalSearchModal: React.FC<GlobalSearchModalProps> = ({ isOpen, on
     onClose();
   };
 
-  useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        handleClose();
-      }
-    };
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [onClose]);
-
   const { data, isLoading, isError } = useQuery({
     queryKey: ['search', debouncedQuery],
-    queryFn: async () => {
+    queryFn: async ({ signal }) => {
       if (!debouncedQuery) return null;
-      const response = await api.get<ApiSearchPayload>('/api/search', { params: { q: debouncedQuery } });
+      const response = await api.get<ApiSearchPayload>('/api/search', {
+        params: { q: debouncedQuery },
+        signal,
+      });
       return normalizeSearchResponse(response.data);
     },
-    enabled: debouncedQuery.length > 0,
+    enabled: debouncedQuery.length > 0 && isOpen,
   });
 
   const handleResultClick = (item: SearchResultItem, fallbackPath: string) => {

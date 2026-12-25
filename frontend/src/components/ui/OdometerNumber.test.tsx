@@ -33,9 +33,9 @@ describe('OdometerNumber', () => {
     expect(container.querySelector('number-flow-react')?.textContent).toBe('-0 MB');
   });
 
-  it('starts from 0 and rolls to target value on mount when motion is allowed', () => {
+  it('starts from 0 and rolls to target value on mount even when OS reduced-motion is enabled', () => {
     const originalMatchMedia = window.matchMedia;
-    window.matchMedia = vi.fn().mockReturnValue({ matches: false }) as typeof window.matchMedia;
+    window.matchMedia = vi.fn().mockReturnValue({ matches: true }) as typeof window.matchMedia;
     const rafCallbacks: FrameRequestCallback[] = [];
     vi.spyOn(window, 'requestAnimationFrame').mockImplementation((cb) => {
       rafCallbacks.push(cb);
@@ -50,7 +50,9 @@ describe('OdometerNumber', () => {
           format={{ style: 'currency', currency: 'INR', maximumFractionDigits: 0 }}
         />
       );
-      expect(container.querySelector('number-flow-react')?.textContent).toBe('₹0');
+      const el = container.querySelector('number-flow-react');
+      expect(el?.textContent).toBe('₹0');
+      expect(el?.getAttribute('data-respect-motion')).toBe('false');
 
       act(() => {
         rafCallbacks.shift()?.(16);

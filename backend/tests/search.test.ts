@@ -64,4 +64,26 @@ describe('Phase 3F - Global Search', () => {
     expect(res.body.data.payments.length).toBe(1);
     expect(res.body.data.payments[0].payment_id).toBe('PAY-20261013-1234');
   });
+
+  it('GET /api/search rejects array query params and oversized queries with 400', async () => {
+    const arrRes = await request(app).get('/api/search?q=a&q=b');
+    expect(arrRes.status).toBe(400);
+    expect(arrRes.body.error.code).toBe('INVALID_QUERY');
+
+    const longQuery = 'a'.repeat(101);
+    const longRes = await request(app).get(`/api/search?q=${longQuery}`);
+    expect(longRes.status).toBe(400);
+    expect(longRes.body.error.code).toBe('INVALID_QUERY');
+  });
+
+  it('GET /api/search escapes SQL LIKE wildcards (% and _)', async () => {
+    const { pool } = require('../src/db');
+    pool.query.mockClear();
+    const res = await request(app).get('/api/search?q=100%25_test');
+    expect(res.status).toBe(200);
+    expect(pool.query).toHaveBeenCalled();
+    for (const call of pool.query.mock.calls) {
+      expect(call[1][0]).toBe('%100\\%\\_test%');
+    }
+  });
 });

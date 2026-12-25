@@ -79,7 +79,10 @@ describe('GlobalSearchModal', () => {
     await userEvent.type(input, 'Delhi');
 
     await waitFor(() => {
-      expect(api.get).toHaveBeenCalledWith('/api/search', { params: { q: 'Delhi' } });
+      expect(api.get).toHaveBeenCalledWith(
+        '/api/search',
+        expect.objectContaining({ params: { q: 'Delhi' } })
+      );
     });
 
     // Should show results

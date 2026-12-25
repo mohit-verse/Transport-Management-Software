@@ -104,13 +104,13 @@ export const AppLayout: React.FC = () => {
             animate="animate"
             exit="exit"
             style={{ willChange: 'opacity' }}
-            className="fixed inset-0 z-[35] hidden md:block bg-black/20 pointer-events-none"
+            className="fixed inset-0 z-[35] hidden md:block bg-black/15 srl-blur-backdrop pointer-events-none"
             aria-hidden="true"
           />
         )}
       </AnimatePresence>
 
-      {/* Minimal darkened scrim when Profile Dropdown or Popover is open (z-45, above Sidebar z-40) */}
+      {/* Frosted blur scrim when Profile Dropdown or Popover is open (z-45, above Sidebar z-40) */}
       <AnimatePresence>
         {(profileDropdownOpen || activeOverlays.includes('cloud-sync-popover')) && (
           <m.div
@@ -120,7 +120,7 @@ export const AppLayout: React.FC = () => {
             animate="animate"
             exit="exit"
             style={{ willChange: 'opacity' }}
-            className="fixed inset-0 z-[45] bg-black/35"
+            className="fixed inset-0 z-[45] bg-black/25 srl-blur-backdrop"
             onClick={() => {
               setProfileDropdownOpen(false);
               setOverlayOpen('cloud-sync-popover', false);
@@ -141,7 +141,7 @@ export const AppLayout: React.FC = () => {
               animate="animate"
               exit="exit"
               style={{ willChange: 'opacity' }}
-              className="fixed inset-0 bg-black/35"
+              className="fixed inset-0 bg-black/25 srl-blur-backdrop"
               onClick={() => setMobileMenuOpen(false)}
               aria-hidden="true"
             />

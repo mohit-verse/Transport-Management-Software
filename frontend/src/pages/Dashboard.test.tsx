@@ -102,10 +102,10 @@ describe('DashboardPage', () => {
 
     // Check Needs Attention (verify counts are plain non-odometer numbers)
     const pendingPodLink = screen.getByRole('link', { name: /Pending PODs/i });
-    expect(pendingPodLink.querySelector('number-flow-react')).toBeNull();
+    expect(pendingPodLink.querySelector('[data-odometer="true"]')).toBeNull();
     expect(pendingPodLink).toHaveTextContent('3');
     const unpaidBillsLink = screen.getByRole('link', { name: /Unpaid Bills/i });
-    expect(unpaidBillsLink.querySelector('number-flow-react')).toBeNull();
+    expect(unpaidBillsLink.querySelector('[data-odometer="true"]')).toBeNull();
     expect(unpaidBillsLink).toHaveTextContent('2');
 
     // Check Own Fleet

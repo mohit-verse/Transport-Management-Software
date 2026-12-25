@@ -22,13 +22,13 @@ export const PAGE_TRANSITION: Transition = {
 };
 
 export const POPOVER_TRANSITION: Transition = {
-  duration: 0.14,
-  ease: APPLE_EASE,
+  duration: 0.24,
+  ease: 'easeOut',
 };
 
 export const BACKDROP_TRANSITION: Transition = {
-  duration: 0.15,
-  ease: APPLE_EASE,
+  duration: 0.25,
+  ease: 'easeOut',
 };
 
 export const macPopupVariants: Variants = {
@@ -41,13 +41,13 @@ export const macPopupVariants: Variants = {
     opacity: 1,
     scale: 1,
     y: 0,
-    transition: MAC_POPUP_SPRING,
+    transition: { duration: 0.3, ease: 'easeOut' },
   },
   exit: {
     opacity: 0,
     scale: 0.96,
-    y: 6,
-    transition: { duration: 0.12, ease: APPLE_EASE },
+    y: 4,
+    transition: { duration: 0.18, ease: 'easeOut' },
   },
 };
 
@@ -59,7 +59,7 @@ export const backdropVariants: Variants = {
   },
   exit: {
     opacity: 0,
-    transition: { duration: 0.12, ease: APPLE_EASE },
+    transition: { duration: 0.18, ease: 'easeOut' },
   },
 };
 

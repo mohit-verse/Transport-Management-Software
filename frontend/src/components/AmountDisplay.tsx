@@ -1,9 +1,8 @@
 import React from 'react';
-import { type Format } from '@number-flow/react';
 import { cn } from '../utils/utils';
 import { OdometerNumber } from './ui/OdometerNumber';
 
-const INR_INTEGER_FORMAT: Format = {
+const INR_INTEGER_FORMAT: Intl.NumberFormatOptions = {
   style: 'currency',
   currency: 'INR',
   minimumFractionDigits: 0,

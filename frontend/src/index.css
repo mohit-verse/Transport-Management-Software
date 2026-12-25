@@ -130,6 +130,11 @@
   background: linear-gradient(135deg, #FBF3EF 0%, #F5F4F4 52%, #F8E6DE 100%);
 }
 
+.srl-blur-backdrop {
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
 .srl-card-hover {
   transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1), border-color 160ms ease, background-color 160ms ease;
 }

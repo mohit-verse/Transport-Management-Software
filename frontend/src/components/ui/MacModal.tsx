@@ -62,7 +62,7 @@ export function MacModal({
             animate="animate"
             exit="exit"
             style={{ willChange: 'opacity' }}
-            className="fixed inset-0 bg-black/35"
+            className="fixed inset-0 bg-black/30 srl-blur-backdrop"
             onClick={closeOnBackdropClick ? onClose : undefined}
             aria-hidden="true"
           />

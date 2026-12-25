@@ -82,7 +82,7 @@ function App() {
               <Route path="/trips" element={<ProtectedRoute allowedRoles={['OWNER', 'STAFF']}><TripsPage /></ProtectedRoute>} />
               <Route path="/trips/new" element={<ProtectedRoute allowedRoles={['OWNER', 'STAFF']}><CreateTrip /></ProtectedRoute>} />
               <Route path="/trips/:id/edit" element={<ProtectedRoute allowedRoles={['OWNER', 'STAFF']}><EditTrip /></ProtectedRoute>} />
-              <Route path="/trips/:id" element={<ProtectedRoute allowedRoles={['OWNER', 'STAFF']}><TripDetails /></ProtectedRoute>} />
+              <Route path="/trips/:id" element={<ProtectedRoute allowedRoles={['OWNER', 'STAFF', 'CA']}><TripDetails /></ProtectedRoute>} />
               
               <Route path="/parties" element={<ProtectedRoute allowedRoles={['OWNER', 'STAFF', 'CA']}><Parties /></ProtectedRoute>} />
               <Route path="/parties/new" element={<ProtectedRoute allowedRoles={['OWNER', 'STAFF']}><CreateParty /></ProtectedRoute>} />
@@ -94,10 +94,10 @@ function App() {
               <Route path="/vehicle-owners/:id/edit" element={<ProtectedRoute allowedRoles={['OWNER', 'STAFF']}><EditVehicleOwner /></ProtectedRoute>} />
               <Route path="/vehicle-owners/:id" element={<ProtectedRoute allowedRoles={['OWNER', 'STAFF']}><VehicleOwnerDetail /></ProtectedRoute>} />
               
-              <Route path="/market-vehicles" element={<ProtectedRoute allowedRoles={['OWNER', 'STAFF', 'CA']}><MarketVehicles /></ProtectedRoute>} />
+              <Route path="/market-vehicles" element={<ProtectedRoute allowedRoles={['OWNER', 'STAFF']}><MarketVehicles /></ProtectedRoute>} />
               <Route path="/market-vehicles/new" element={<ProtectedRoute allowedRoles={['OWNER', 'STAFF']}><CreateMarketVehicle /></ProtectedRoute>} />
               <Route path="/market-vehicles/:id/edit" element={<ProtectedRoute allowedRoles={['OWNER', 'STAFF']}><EditMarketVehicle /></ProtectedRoute>} />
-              <Route path="/market-vehicles/:id" element={<ProtectedRoute allowedRoles={['OWNER', 'STAFF', 'CA']}><MarketVehicleDetail /></ProtectedRoute>} />
+              <Route path="/market-vehicles/:id" element={<ProtectedRoute allowedRoles={['OWNER', 'STAFF']}><MarketVehicleDetail /></ProtectedRoute>} />
               
               <Route path="/own-fleet" element={<ProtectedRoute allowedRoles={['OWNER', 'STAFF']}><OwnFleet /></ProtectedRoute>} />
               <Route path="/own-fleet/new" element={<ProtectedRoute allowedRoles={['OWNER', 'STAFF']}><CreateOwnFleet /></ProtectedRoute>} />

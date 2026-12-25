@@ -68,8 +68,13 @@ export async function getAssetFile(req: Request, res: Response, next: NextFuncti
       req.params.id as string,
       req.params.assetId as string
     );
+    const safeName = String(fileName || 'asset')
+      .replace(/[\r\n\0"\\]/g, '_')
+      .replace(/[^\x20-\x7E]/g, '_')
+      .slice(0, 200);
     res.setHeader('Content-Type', mimeType);
-    res.setHeader('Content-Disposition', `inline; filename="${fileName}"`);
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+    res.setHeader('Content-Disposition', `inline; filename="${safeName}"`);
     stream.pipe(res);
 
     stream.on('error', (err) => {
@@ -104,8 +109,13 @@ export async function preview(req: Request, res: Response, next: NextFunction) {
     if (result.format === 'json') {
       res.json({ success: true, data: result });
     } else {
+      const safeName = String(result.fileName || 'preview.pdf')
+        .replace(/[\r\n\0"\\]/g, '_')
+        .replace(/[^\x20-\x7E]/g, '_')
+        .slice(0, 200);
       res.setHeader('Content-Type', result.mimeType || 'application/pdf');
-      res.setHeader('Content-Disposition', `inline; filename="${result.fileName}"`);
+      res.setHeader('X-Content-Type-Options', 'nosniff');
+      res.setHeader('Content-Disposition', `inline; filename="${safeName}"`);
       res.setHeader('Content-Length', result.buffer ? result.buffer.length : 0);
       res.end(result.buffer);
     }

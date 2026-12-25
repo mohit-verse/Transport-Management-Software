@@ -62,12 +62,14 @@ export const globalSearch = async (user: any, q: string) => {
         `, [searchTerm])
       : Promise.resolve({ rows: [] }),
 
-    pool.query(`
-      SELECT id, vehicle_number, 'MARKET' as type
-      FROM market_vehicles
-      WHERE vehicle_number ILIKE $1 ESCAPE '\\'
-      LIMIT 5
-    `, [searchTerm]),
+    canViewOperations
+      ? pool.query(`
+          SELECT id, vehicle_number, 'MARKET' as type
+          FROM market_vehicles
+          WHERE vehicle_number ILIKE $1 ESCAPE '\\'
+          LIMIT 5
+        `, [searchTerm])
+      : Promise.resolve({ rows: [] }),
 
     canViewOperations
       ? pool.query(`

@@ -10,9 +10,8 @@ export const reportsRouter = Router();
 // All reporting requires auth
 reportsRouter.use(authenticate);
 
-// We allow OWNER, STAFF, CA to view reports. 
-// Note: CA role has read-only access to financials.
-const reportRoles: any[] = ['OWNER', 'STAFF', 'CA'];
+// Financial reports are restricted to OWNER and CA (read-only) roles.
+const reportRoles: any[] = ['OWNER', 'CA'];
 
 reportsRouter.get('/financial-summary', requireRole(reportRoles), validateRequest(schema.reportQuerySchema), controller.getFinancialSummary);
 reportsRouter.get('/pnl', requireRole(reportRoles), validateRequest(schema.reportQuerySchema), controller.getPnl);

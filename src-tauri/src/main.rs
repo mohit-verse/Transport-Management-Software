@@ -41,11 +41,14 @@ fn main() {
         .setup(|app| {
             // Boot local Node.js/Express backend sidecar automatically on app launch
             if let Some((backend_dir, entry)) = find_backend_entry() {
-                if let Ok(child) = Command::new("node")
-                    .arg(&entry)
-                    .current_dir(&backend_dir)
-                    .spawn()
+                let mut cmd = Command::new("node");
+                cmd.arg(&entry).current_dir(&backend_dir);
+                #[cfg(target_os = "windows")]
                 {
+                    use std::os::windows::process::CommandExt;
+                    cmd.creation_flags(0x08000000);
+                }
+                if let Ok(child) = cmd.spawn() {
                     let state = app.state::<BackendProcess>();
                     *state.0.lock().unwrap() = Some(child);
                 }

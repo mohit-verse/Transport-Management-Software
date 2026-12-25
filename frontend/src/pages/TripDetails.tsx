@@ -8,11 +8,14 @@ import { Card, CardHeader, CardContent } from '../components/Card';
 import { AmountDisplay } from '../components/AmountDisplay';
 import { Breadcrumb } from '../components/ui/Breadcrumb';
 import { DetailSkeleton } from '../components/ui/Skeleton';
+import { useAuthStore } from '../store/authStore';
 
 const TripDetails = () => {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
+  const user = useAuthStore((state) => state.user);
+  const canEdit = user?.role === 'OWNER' || user?.role === 'STAFF';
 
   const { data, isLoading, error } = useQuery({
     queryKey: ['trip', id],
@@ -113,7 +116,9 @@ const TripDetails = () => {
     <PageContainer
       title={`Trip ${displayTripNo}`}
       actions={
-        <Button onClick={() => navigate(`/trips/${id}/edit`, { state: backState })}>Edit Trip</Button>
+        canEdit ? (
+          <Button onClick={() => navigate(`/trips/${id}/edit`, { state: backState })}>Edit Trip</Button>
+        ) : undefined
       }
     >
       <Breadcrumb
@@ -267,11 +272,13 @@ const TripDetails = () => {
             ) : (
               <p className="text-gray-500 mb-2">No POD uploaded yet.</p>
             )}
-            <div className="mt-4">
-              <label className="block mb-2 text-sm font-medium text-gray-900">Upload POD</label>
-              <input type="file" accept="image/*,.pdf" onChange={handlePodUpload} disabled={uploadPodMutation.isPending} className="block w-full text-sm text-gray-900 border border-gray-300 rounded-lg cursor-pointer bg-gray-50" />
-              {uploadPodMutation.isPending && <p className="text-sm text-blue-500 mt-1">Uploading...</p>}
-            </div>
+            {canEdit && (
+              <div className="mt-4">
+                <label className="block mb-2 text-sm font-medium text-gray-900">Upload POD</label>
+                <input type="file" accept="image/*,.pdf" onChange={handlePodUpload} disabled={uploadPodMutation.isPending} className="block w-full text-sm text-gray-900 border border-gray-300 rounded-lg cursor-pointer bg-gray-50" />
+                {uploadPodMutation.isPending && <p className="text-sm text-blue-500 mt-1">Uploading...</p>}
+              </div>
+            )}
           </CardContent>
         </Card>
 

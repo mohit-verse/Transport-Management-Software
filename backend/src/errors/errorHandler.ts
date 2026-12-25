@@ -36,6 +36,16 @@ export const errorHandler = (err: Error, req: Request, res: Response, next: Next
         },
       });
     }
+
+    if ((err as any).code === '22P02') {
+      return res.status(400).json({
+        success: false,
+        error: {
+          code: 'VALIDATION_ERROR',
+          message: 'Invalid identifier or input format.',
+        },
+      });
+    }
   }
 
   // Fallback

@@ -55,8 +55,18 @@ export default function CloudSync() {
 
   const syncNowMutation = useMutation({
     mutationFn: () => api.post('/api/sync/now'),
-    onSuccess: () => {
-      setFeedback({ type: 'success', msg: 'Cloudflare R2 backup and sync completed successfully.' });
+    onSuccess: (res: any) => {
+      const run = res?.data?.data;
+      const pushed = run?.outbox_pushed ?? 0;
+      const pulled = run?.remote_pulled ?? 0;
+      const status = run?.status || 'SUCCESS';
+      setFeedback({
+        type: status === 'PARTIAL' ? 'warning' : 'success',
+        msg:
+          status === 'PARTIAL'
+            ? `2-way sync finished with conflicts (pushed ${pushed}, pulled ${pulled}): ${run?.error_message || ''}`
+            : `2-way Supabase sync completed cleanly (pushed ${pushed}, pulled ${pulled}).`,
+      });
       queryClient.invalidateQueries({ queryKey: ['sync-status'] });
     },
     onError: (err: any) => {

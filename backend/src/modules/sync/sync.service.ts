@@ -6,6 +6,9 @@ import crypto from 'crypto';
 import fs from 'fs';
 import path from 'path';
 import os from 'os';
+import { isHostedDbDistinctFromLocal, runTwoWaySync } from './two-way-sync.engine';
+
+let isSyncRunning = false;
 
 export interface SyncScheduleInput {
   auto_sync_enabled?: boolean;
@@ -49,18 +52,20 @@ function runPgDump(tmpDumpPath: string): void {
 
 export function evaluateCloudConfig(state: any) {
   const missing: string[] = [];
+  const hostedUrl = process.env.HOSTED_DATABASE_URL?.trim();
+  const hasHostedDb = Boolean(hostedUrl && isHostedDbDistinctFromLocal(config.db.url, hostedUrl));
   const hasR2Account = Boolean(state?.r2_account_id?.trim() || process.env.R2_ACCOUNT_ID?.trim());
   const hasR2Bucket = Boolean(state?.r2_bucket_name?.trim() || process.env.R2_BUCKET_NAME?.trim());
   const hasR2Keys = Boolean(process.env.R2_ACCESS_KEY_ID?.trim() && process.env.R2_SECRET_ACCESS_KEY?.trim());
-  const hasHostedDb = Boolean(process.env.HOSTED_DATABASE_URL?.trim());
 
-  if (!hasR2Account) missing.push('Cloudflare Account ID');
-  if (!hasR2Bucket) missing.push('R2 Bucket Name');
-  if (!hasR2Keys) missing.push('R2_ACCESS_KEY_ID / R2_SECRET_ACCESS_KEY in backend/.env');
+  if (!hasHostedDb) missing.push('HOSTED_DATABASE_URL (Supabase Session Pooler URL) in backend/.env');
+  if (!hasR2Account) missing.push('Cloudflare Account ID (optional for R2 dump backup)');
+  if (!hasR2Bucket) missing.push('R2 Bucket Name (optional for R2 dump backup)');
+  if (!hasR2Keys) missing.push('R2_ACCESS_KEY_ID / R2_SECRET_ACCESS_KEY (optional for R2 dump backup)');
 
   const r2Configured = hasR2Account && hasR2Bucket && hasR2Keys;
   const hostedDbConfigured = hasHostedDb;
-  const overallConfigured = r2Configured;
+  const overallConfigured = hostedDbConfigured || r2Configured;
 
   return {
     r2Configured,
@@ -84,8 +89,9 @@ export async function getSyncStatus(userRole?: string) {
   const rawState = stateRes.rows[0] || null;
   const cloudConfig = evaluateCloudConfig(rawState);
 
-  // Never falsely report SYNCED/SUCCESS when cloud credentials are not configured!
-  const honestStatus = !cloudConfig.overallConfigured
+  const honestStatus = isSyncRunning
+    ? 'SYNCING'
+    : !cloudConfig.overallConfigured
     ? 'NOT_CONFIGURED'
     : rawState?.last_sync_status || 'NEVER_SYNCED';
 
@@ -118,7 +124,7 @@ export async function getSyncStatus(userRole?: string) {
                 retention_days: rawState.retention_days,
                 r2_account_id: rawState.r2_account_id,
                 r2_bucket_name: rawState.r2_bucket_name,
-                hosted_db_configured: rawState.hosted_db_configured,
+                hosted_db_configured: cloudConfig.hostedDbConfigured,
               }
             : {}),
         }
@@ -170,11 +176,16 @@ export async function updateSyncConfig(input: SyncConfigInput) {
 }
 
 export async function runManualSync(triggerType: 'MANUAL' | 'AUTO_DAILY' = 'MANUAL') {
-  const stateRes = await pool.query('SELECT * FROM sync_state WHERE id = 1');
-  const cloudConfig = evaluateCloudConfig(stateRes.rows[0]);
+  if (isSyncRunning) {
+    throw new AppError('CONFLICT', 'A sync operation is already in progress. Please wait a moment.', 409);
+  }
 
-  if (!cloudConfig.overallConfigured) {
-    const errMsg = `Cloudflare backup is not configured yet. Missing: ${cloudConfig.missing.join(', ')}.`;
+  const stateRes = await pool.query('SELECT * FROM sync_state WHERE id = 1');
+  const rawState = stateRes.rows[0];
+  const cloudConfig = evaluateCloudConfig(rawState);
+
+  if (!cloudConfig.hostedDbConfigured && !cloudConfig.r2Configured) {
+    const errMsg = `Cloud sync is not configured yet. Set HOSTED_DATABASE_URL (your Supabase Session Pooler link) in backend/.env.`;
     await pool.query(
       `INSERT INTO sync_runs (trigger_type, status, error_message, completed_at)
        VALUES ($1, 'FAILED', $2, now())`,
@@ -186,50 +197,80 @@ export async function runManualSync(triggerType: 'MANUAL' | 'AUTO_DAILY' = 'MANU
     throw new AppError('BUSINESS_RULE_VIOLATION', errMsg, 422);
   }
 
-  // Real cloud upload is not wired yet — refuse to fake SUCCESS!
+  if (!cloudConfig.hostedDbConfigured) {
+    const errMsg =
+      `Cloudflare R2 credentials are present, but HOSTED_DATABASE_URL (Supabase) is not configured for live 2-way database sync. Use "Download Local Backup" for manual snapshots.`;
+    await pool.query(
+      `INSERT INTO sync_runs (trigger_type, status, error_message, completed_at)
+       VALUES ($1, 'FAILED', $2, now())`,
+      [triggerType, errMsg]
+    );
+    throw new AppError('BUSINESS_RULE_VIOLATION', errMsg, 422);
+  }
+
+  isSyncRunning = true;
   const runInsert = await pool.query(
     `INSERT INTO sync_runs (trigger_type, status) VALUES ($1, 'IN_PROGRESS') RETURNING id`,
     [triggerType]
   );
   const runId = runInsert.rows[0].id;
-  const tmpDump = path.join(os.tmpdir(), `srl_backup_${crypto.randomUUID()}.dump`);
 
   try {
-    runPgDump(tmpDump);
-    const stat = fs.statSync(tmpDump);
-    const hash = crypto.createHash('sha256').update(fs.readFileSync(tmpDump)).digest('hex');
+    const hostedUrl = process.env.HOSTED_DATABASE_URL!.trim();
+    const lastCursorMs = Number(rawState?.last_remote_cursor || 0);
+    const result = await runTwoWaySync(hostedUrl, lastCursorMs);
 
-    const errMsg =
-      `Local snapshot created (${(stat.size / 1024).toFixed(1)} KB, SHA-256 ${hash.slice(0, 12)}…), ` +
-      `but Cloudflare R2 remote upload transport is not enabled in local-test mode. Nothing was uploaded to the cloud.`;
+    const runStatus = result.conflicts > 0 ? 'PARTIAL' : 'SUCCESS';
+    const note =
+      result.conflicts > 0
+        ? `Synced with ${result.conflicts} skipped row conflict(s): ${result.conflictDetails.slice(0, 3).join(' | ')}`
+        : null;
 
-    await pool.query(
+    const updatedRun = await pool.query(
       `UPDATE sync_runs
-       SET status = 'FAILED',
-           db_snapshot_bytes = $2,
-           sha256_checksum = $3,
-           error_message = $4,
+       SET status = $2,
+           outbox_pushed = $3,
+           remote_pulled = $4,
+           error_message = $5,
            completed_at = now()
-       WHERE id = $1`,
-      [runId, stat.size, hash, errMsg]
+       WHERE id = $1
+       RETURNING *`,
+      [runId, runStatus, result.pushed, result.pulled, note]
     );
+
     await pool.query(
-      `UPDATE sync_state SET last_sync_status = 'FAILED', updated_at = now() WHERE id = 1`
+      `UPDATE sync_state
+       SET last_sync_at = now(),
+           last_sync_status = $1,
+           last_remote_cursor = $2,
+           hosted_db_configured = true,
+           updated_at = now()
+       WHERE id = 1`,
+      [runStatus, result.newCursorMs]
     );
-    throw new AppError('INTERNAL_SERVER_ERROR', errMsg, 501);
+
+    await pool.query(
+      `UPDATE sync_outbox SET synced_at = now() WHERE synced_at IS NULL`
+    );
+
+    return updatedRun.rows[0];
   } catch (err: any) {
-    if (err instanceof AppError) throw err;
-    const msg = err?.message || 'Backup failed unexpectedly.';
+    const rawMsg = err?.message || '2-way Supabase sync failed unexpectedly.';
+    const friendlyMsg =
+      rawMsg.includes('ENOTFOUND') || rawMsg.includes('ETIMEDOUT') || rawMsg.includes('ECONNREFUSED')
+        ? `Offline or unreachable (${rawMsg}). Local data is safe and sync will retry automatically.`
+        : rawMsg;
+
     await pool.query(
       `UPDATE sync_runs SET status = 'FAILED', error_message = $2, completed_at = now() WHERE id = $1`,
-      [runId, msg]
+      [runId, friendlyMsg]
     );
     await pool.query(
       `UPDATE sync_state SET last_sync_status = 'FAILED', updated_at = now() WHERE id = 1`
     );
-    throw err;
+    throw new AppError('INTERNAL_SERVER_ERROR', friendlyMsg, 502);
   } finally {
-    if (fs.existsSync(tmpDump)) fs.unlinkSync(tmpDump);
+    isSyncRunning = false;
   }
 }
 

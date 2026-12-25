@@ -2,6 +2,7 @@ import { app } from './app';
 import { config } from './config';
 import { pool } from './db';
 import { logger } from './utils/logger';
+import { startSyncScheduler, stopSyncScheduler } from './modules/sync/sync.scheduler';
 
 const startServer = async () => {
   try {
@@ -11,10 +12,12 @@ const startServer = async () => {
 
     const server = app.listen(config.port, () => {
       logger.info(`Server listening on port ${config.port} in ${config.env} mode`);
+      startSyncScheduler();
     });
 
     const shutdown = async () => {
       logger.info('Shutting down server...');
+      stopSyncScheduler();
       if (typeof (server as any).closeIdleConnections === 'function') {
         (server as any).closeIdleConnections();
       }

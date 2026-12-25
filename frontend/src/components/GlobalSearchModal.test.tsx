@@ -145,4 +145,30 @@ describe('GlobalSearchModal', () => {
     
     expect(mockOnClose).toHaveBeenCalled();
   });
+
+  it('unwraps backend { success, data } envelope and routes own fleet vehicles to /own-fleet/:id', async () => {
+    (api.get as any).mockResolvedValueOnce({
+      data: {
+        success: true,
+        data: {
+          trips: [],
+          parties: [],
+          vehicles: [{ id: 'v1', vehicle_number: 'RJ14AB1234', type: 'OWN' }],
+          owners: [],
+          bills: [],
+          payments: [],
+        },
+      },
+    });
+
+    renderModal();
+    await userEvent.type(screen.getByTestId('global-search-input'), 'RJ14');
+
+    await waitFor(() => {
+      expect(screen.getByText('RJ14AB1234')).toBeInTheDocument();
+    });
+
+    await userEvent.click(screen.getByTestId('result-item-vehicles-v1'));
+    expect(mockNavigate).toHaveBeenCalledWith('/own-fleet/v1');
+  });
 });

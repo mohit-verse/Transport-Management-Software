@@ -8,12 +8,38 @@ import { AmountDisplay } from './AmountDisplay';
 import { StatusBadge, type StatusType } from './StatusBadge';
 import { MacModal } from './ui/MacModal';
 
+interface RawSearchItem {
+  id: string;
+  title?: string;
+  subtitle?: string;
+  amount?: number | string;
+  total_amount?: number | string;
+  status?: string;
+  trip_number?: string;
+  origin?: string;
+  destination?: string;
+  trip_date?: string;
+  name?: string;
+  primary_mobile?: string;
+  mobile_number?: string;
+  party_type?: string;
+  vehicle_number?: string;
+  type?: 'OWN' | 'MARKET';
+  bill_number?: string;
+  bill_status?: string;
+  payment_id?: string;
+  payment_type?: string;
+  payment_mode?: string;
+  payment_status?: string;
+}
+
 interface SearchResultItem {
   id: string;
   title: string;
   subtitle?: string;
-  amount?: number;
+  amount?: number | string;
   status?: string;
+  targetPath?: string;
 }
 
 interface SearchResponse {
@@ -25,6 +51,24 @@ interface SearchResponse {
   payments?: SearchResultItem[];
 }
 
+interface ApiSearchPayload {
+  success?: boolean;
+  data?: {
+    trips?: RawSearchItem[];
+    parties?: RawSearchItem[];
+    vehicles?: RawSearchItem[];
+    owners?: RawSearchItem[];
+    bills?: RawSearchItem[];
+    payments?: RawSearchItem[];
+  };
+  trips?: RawSearchItem[];
+  parties?: RawSearchItem[];
+  vehicles?: RawSearchItem[];
+  owners?: RawSearchItem[];
+  bills?: RawSearchItem[];
+  payments?: RawSearchItem[];
+}
+
 interface GlobalSearchModalProps {
   isOpen: boolean;
   onClose: () => void;
@@ -32,11 +76,63 @@ interface GlobalSearchModalProps {
 
 const mapStatusToType = (status: string): StatusType => {
   const s = status.toLowerCase();
-  if (['completed', 'paid', 'success', 'active'].includes(s)) return 'success';
-  if (['pending', 'processing', 'warning'].includes(s)) return 'warning';
-  if (['error', 'failed', 'cancelled', 'overdue'].includes(s)) return 'error';
+  if (['completed', 'paid', 'success', 'active', 'settled'].includes(s)) return 'success';
+  if (['pending', 'processing', 'warning', 'loading', 'in_transit', 'generated', 'submitted'].includes(s)) return 'warning';
+  if (['error', 'failed', 'cancelled', 'overdue', 'reversed'].includes(s)) return 'error';
   return 'default';
 };
+
+function normalizeSearchResponse(payload: ApiSearchPayload): SearchResponse {
+  const source = payload.data ?? payload;
+  return {
+    trips: (source.trips || []).map((t) => ({
+      id: t.id,
+      title: t.title || t.trip_number || 'Trip',
+      subtitle: t.subtitle || [t.origin, t.destination].filter(Boolean).join(' → ') || undefined,
+      amount: t.amount,
+      status: t.status,
+      targetPath: `/trips/${t.id}`,
+    })),
+    parties: (source.parties || []).map((p) => ({
+      id: p.id,
+      title: p.title || p.name || 'Party',
+      subtitle: p.subtitle || [p.party_type?.replace(/_/g, ' '), p.primary_mobile].filter(Boolean).join(' • ') || undefined,
+      amount: p.amount,
+      status: p.status,
+      targetPath: `/parties/${p.id}`,
+    })),
+    vehicles: (source.vehicles || []).map((v) => ({
+      id: v.id,
+      title: v.title || v.vehicle_number || 'Vehicle',
+      subtitle: v.subtitle || (v.type === 'OWN' ? 'Own Fleet' : v.type === 'MARKET' ? 'Market Vehicle' : undefined),
+      status: v.status,
+      targetPath: v.type === 'OWN' ? `/own-fleet/${v.id}` : `/market-vehicles/${v.id}`,
+    })),
+    owners: (source.owners || []).map((o) => ({
+      id: o.id,
+      title: o.title || o.name || 'Vehicle Owner',
+      subtitle: o.subtitle || o.mobile_number,
+      status: o.status,
+      targetPath: `/vehicle-owners/${o.id}`,
+    })),
+    bills: (source.bills || []).map((b) => ({
+      id: b.id,
+      title: b.title || b.bill_number || 'Bill',
+      subtitle: b.subtitle,
+      amount: b.amount ?? b.total_amount,
+      status: b.status || b.bill_status,
+      targetPath: `/bills/${b.id}`,
+    })),
+    payments: (source.payments || []).map((p) => ({
+      id: p.id,
+      title: p.title || p.payment_id || 'Payment',
+      subtitle: p.subtitle || [p.payment_type, p.payment_mode?.replace(/_/g, ' ')].filter(Boolean).join(' • ') || undefined,
+      amount: p.amount,
+      status: p.status || p.payment_status,
+      targetPath: `/payments/${p.id}`,
+    })),
+  };
+}
 
 export const GlobalSearchModal: React.FC<GlobalSearchModalProps> = ({ isOpen, onClose }) => {
   const [query, setQuery] = useState('');
@@ -69,22 +165,22 @@ export const GlobalSearchModal: React.FC<GlobalSearchModalProps> = ({ isOpen, on
     queryKey: ['search', debouncedQuery],
     queryFn: async () => {
       if (!debouncedQuery) return null;
-      const response = await api.get<SearchResponse>('/api/search', { params: { q: debouncedQuery } });
-      return response.data;
+      const response = await api.get<ApiSearchPayload>('/api/search', { params: { q: debouncedQuery } });
+      return normalizeSearchResponse(response.data);
     },
     enabled: debouncedQuery.length > 0,
   });
 
-  const handleResultClick = (type: string, id: string) => {
+  const handleResultClick = (item: SearchResultItem, fallbackPath: string) => {
     handleClose();
-    navigate(`/${type}/${id}`);
+    navigate(item.targetPath || `/${fallbackPath}/${item.id}`);
   };
 
   const categories = [
     { key: 'trips', label: 'Trips', path: 'trips' },
     { key: 'parties', label: 'Parties', path: 'parties' },
-    { key: 'vehicles', label: 'Vehicles', path: 'vehicles' },
-    { key: 'owners', label: 'Owners', path: 'owners' },
+    { key: 'vehicles', label: 'Vehicles', path: 'market-vehicles' },
+    { key: 'owners', label: 'Owners', path: 'vehicle-owners' },
     { key: 'bills', label: 'Bills', path: 'bills' },
     { key: 'payments', label: 'Payments', path: 'payments' },
   ] as const;
@@ -166,7 +262,7 @@ export const GlobalSearchModal: React.FC<GlobalSearchModalProps> = ({ isOpen, on
                         <li key={item.id}>
                           <button
                             className="w-full text-left px-4 py-3 hover:bg-gray-50 flex items-center justify-between transition-colors focus:outline-none focus:bg-gray-50"
-                            onClick={() => handleResultClick(category.path, item.id)}
+                            onClick={() => handleResultClick(item, category.path)}
                             data-testid={`result-item-${category.key}-${item.id}`}
                           >
                             <div className="flex-1 min-w-0 pr-4">

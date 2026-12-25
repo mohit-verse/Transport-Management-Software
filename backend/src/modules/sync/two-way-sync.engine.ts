@@ -222,6 +222,8 @@ async function loadTableMeta(client: PoolClient, table: string): Promise<TableMe
     ? 'created_at'
     : names.has('event_time')
     ? 'event_time'
+    : names.has('event_at')
+    ? 'event_at'
     : names.has('uploaded_at')
     ? 'uploaded_at'
     : names.has('changed_at')

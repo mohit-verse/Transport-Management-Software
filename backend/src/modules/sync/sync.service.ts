@@ -217,10 +217,15 @@ export async function runManualSync(triggerType: 'MANUAL' | 'AUTO_DAILY' = 'MANU
 
   try {
     const hostedUrl = process.env.HOSTED_DATABASE_URL!.trim();
-    const lastCursorMs = Number(rawState?.last_remote_cursor || 0);
-    const result = await runTwoWaySync(hostedUrl, lastCursorMs);
+    const prevCursorMs = Number(rawState?.last_remote_cursor || 0);
+    // If the previous run was PARTIAL, run a full idempotent reconcile (cursor = 0)
+    // so any previously skipped parent rows (e.g., payment_allocations) are pushed
+    // alongside their child rows (e.g., payment_allocation_history).
+    const effectiveCursorMs = rawState?.last_sync_status === 'PARTIAL' ? 0 : prevCursorMs;
+    const result = await runTwoWaySync(hostedUrl, effectiveCursorMs);
 
     const runStatus = result.conflicts > 0 ? 'PARTIAL' : 'SUCCESS';
+    const nextCursorMs = runStatus === 'SUCCESS' ? result.newCursorMs : prevCursorMs;
     const note =
       result.conflicts > 0
         ? `Synced with ${result.conflicts} skipped row conflict(s): ${result.conflictDetails.slice(0, 3).join(' | ')}`
@@ -246,12 +251,14 @@ export async function runManualSync(triggerType: 'MANUAL' | 'AUTO_DAILY' = 'MANU
            hosted_db_configured = true,
            updated_at = now()
        WHERE id = 1`,
-      [runStatus, result.newCursorMs]
+      [runStatus, nextCursorMs]
     );
 
-    await pool.query(
-      `UPDATE sync_outbox SET synced_at = now() WHERE synced_at IS NULL`
-    );
+    if (runStatus === 'SUCCESS') {
+      await pool.query(
+        `UPDATE sync_outbox SET synced_at = now() WHERE synced_at IS NULL`
+      );
+    }
 
     return updatedRun.rows[0];
   } catch (err: any) {

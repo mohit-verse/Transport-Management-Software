@@ -18,9 +18,13 @@ import { config } from './config';
 export const app = express();
 
 // Security middleware
+if (config.env === 'production') {
+  app.set('trust proxy', 1);
+}
 app.disable('x-powered-by');
 app.use(
   helmet({
+    crossOriginResourcePolicy: { policy: 'cross-origin' },
     contentSecurityPolicy: {
       directives: {
         defaultSrc: ["'self'"],

@@ -43,9 +43,20 @@ app.use(
   })
 );
 
+const TAURI_DESKTOP_ORIGINS = [
+  'http://tauri.localhost',
+  'https://tauri.localhost',
+  'tauri://localhost',
+];
+
 const allowedOrigins = config.corsOrigin === '*'
   ? '*'
-  : config.corsOrigin.split(',').map((o) => o.trim()).filter(Boolean);
+  : Array.from(
+      new Set([
+        ...config.corsOrigin.split(',').map((o) => o.trim()).filter(Boolean),
+        ...TAURI_DESKTOP_ORIGINS,
+      ])
+    );
 
 app.use(
   cors({

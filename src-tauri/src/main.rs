@@ -1,14 +1,23 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
+use std::fs::OpenOptions;
+use std::io::Write;
 use std::net::{SocketAddr, TcpStream};
 use std::path::PathBuf;
-use std::process::{Child, Command};
+use std::process::{Child, Command, Stdio};
 use std::sync::Mutex;
 use std::thread;
 use std::time::{Duration, Instant};
 use tauri::Manager;
 
 struct BackendProcess(Mutex<Option<Child>>);
+
+fn log_sidecar(msg: &str) {
+    let log_path = std::env::temp_dir().join("ssrl-sidecar.log");
+    if let Ok(mut file) = OpenOptions::new().create(true).append(true).open(log_path) {
+        let _ = writeln!(file, "[ssrl] {}", msg);
+    }
+}
 
 fn is_port_open(port: u16) -> bool {
     let addr = SocketAddr::from(([127, 0, 0, 1], port));
@@ -32,20 +41,26 @@ fn ensure_local_postgres_running() {
     const CREATE_NO_WINDOW: u32 = 0x08000000;
 
     if is_port_open(5432) {
+        log_sidecar("PostgreSQL already listening on 127.0.0.1:5432");
         return;
     }
 
-    // Best-effort silent start of the local PostgreSQL Windows service if stopped.
-    // (Requires the service to allow start or the user to have permission; otherwise fails silently.)
+    log_sidecar("PostgreSQL not listening on 5432; attempting sc start");
     for service_name in ["postgresql-x64-16", "postgresql-x64-17", "postgresql-x64-15"] {
-        let _ = Command::new("sc")
+        let res = Command::new("sc")
             .args(["start", service_name])
             .creation_flags(CREATE_NO_WINDOW)
             .output();
+        match res {
+            Ok(out) => log_sidecar(&format!("sc start {} exit={:?}", service_name, out.status.code())),
+            Err(e) => log_sidecar(&format!("sc start {} err={}", service_name, e)),
+        }
         if wait_for_port(5432, Duration::from_secs(4)) {
+            log_sidecar("PostgreSQL is now listening on 5432");
             return;
         }
     }
+    log_sidecar("PostgreSQL still not reachable on 5432");
 }
 
 #[cfg(not(target_os = "windows"))]
@@ -91,32 +106,72 @@ fn find_backend_entry(resource_dir: Option<PathBuf>) -> Option<(PathBuf, PathBuf
     None
 }
 
+fn resolve_node_executable() -> PathBuf {
+    #[cfg(target_os = "windows")]
+    {
+        let standard = PathBuf::from(r"C:\Program Files\nodejs\node.exe");
+        if standard.exists() {
+            return standard;
+        }
+    }
+    PathBuf::from("node")
+}
+
 fn main() {
     tauri::Builder::default()
         .manage(BackendProcess(Mutex::new(None)))
         .setup(|app| {
+            log_sidecar("Desktop app launching");
             // 1. Ensure local PostgreSQL is reachable on 127.0.0.1:5432
             ensure_local_postgres_running();
 
             // 2. Boot local Node.js/Express backend sidecar automatically if not already running
-            if !is_port_open(3000) {
+            if is_port_open(3000) {
+                log_sidecar("Backend already listening on 127.0.0.1:3000");
+            } else {
                 let res_dir = app.path().resource_dir().ok();
                 if let Some((backend_dir, entry)) = find_backend_entry(res_dir) {
-                    let mut cmd = Command::new("node");
+                    let node_bin = resolve_node_executable();
+                    log_sidecar(&format!(
+                        "Spawning {} {} (cwd={})",
+                        node_bin.display(),
+                        entry.display(),
+                        backend_dir.display()
+                    ));
+                    let log_path = std::env::temp_dir().join("ssrl-sidecar.log");
+                    let stdout_file = OpenOptions::new().create(true).append(true).open(&log_path).ok();
+                    let stderr_file = OpenOptions::new().create(true).append(true).open(&log_path).ok();
+
+                    let mut cmd = Command::new(&node_bin);
                     cmd.arg(&entry).current_dir(&backend_dir);
+                    if let Some(f) = stdout_file {
+                        cmd.stdout(Stdio::from(f));
+                    }
+                    if let Some(f) = stderr_file {
+                        cmd.stderr(Stdio::from(f));
+                    }
                     #[cfg(target_os = "windows")]
                     {
                         use std::os::windows::process::CommandExt;
                         cmd.creation_flags(0x08000000);
                     }
-                    if let Ok(child) = cmd.spawn() {
-                        let state = app.state::<BackendProcess>();
-                        *state.0.lock().unwrap() = Some(child);
-                        let _ = wait_for_port(3000, Duration::from_secs(6));
+                    match cmd.spawn() {
+                        Ok(child) => {
+                            let state = app.state::<BackendProcess>();
+                            *state.0.lock().unwrap() = Some(child);
+                            if wait_for_port(3000, Duration::from_secs(10)) {
+                                log_sidecar("Backend ready on 127.0.0.1:3000");
+                            } else {
+                                log_sidecar("Backend spawned but port 3000 did not open within 10s");
+                            }
+                        }
+                        Err(e) => {
+                            log_sidecar(&format!("Failed to spawn node backend: {}", e));
+                        }
                     }
                 } else {
-                    eprintln!(
-                        "[ssrl] Warning: backend/dist/server.js not found; set SSRL_ROOT or start backend manually."
+                    log_sidecar(
+                        "ERROR: backend/dist/server.js not found; set SSRL_ROOT or use a shortcut to src-tauri/target/release/ssrl-transport.exe",
                     );
                 }
             }

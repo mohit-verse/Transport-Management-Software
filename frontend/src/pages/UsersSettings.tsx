@@ -7,7 +7,6 @@ import { Card, CardContent } from '../components/Card';
 import { Button } from '../components/Button';
 import { Input } from '../components/Input';
 import { StatusBadge } from '../components/StatusBadge';
-import { OdometerNumber } from '../components/ui/OdometerNumber';
 import { Breadcrumb } from '../components/ui/Breadcrumb';
 import { CustomSelect } from '../components/ui/CustomSelect';
 import { TableSkeleton } from '../components/ui/Skeleton';
@@ -152,10 +151,10 @@ export default function UsersSettings() {
       )}
 
       <div className="mb-6 grid grid-cols-2 gap-4 md:grid-cols-4">
-        <Card><CardContent className="pt-4"><div className="text-xs text-[#6B7280]">Total Users</div><div className="mt-1 font-mono text-2xl font-bold text-[#111827]"><OdometerNumber value={counts.total} /></div></CardContent></Card>
-        <Card><CardContent className="pt-4"><div className="text-xs text-[#6B7280]">Active Owners</div><div className="mt-1 font-mono text-2xl font-bold text-[#2563EB]"><OdometerNumber value={counts.owners} /></div></CardContent></Card>
-        <Card><CardContent className="pt-4"><div className="text-xs text-[#6B7280]">Active Staff</div><div className="mt-1 font-mono text-2xl font-bold text-[#166534]"><OdometerNumber value={counts.staff} /></div></CardContent></Card>
-        <Card><CardContent className="pt-4"><div className="text-xs text-[#6B7280]">Active CA</div><div className="mt-1 font-mono text-2xl font-bold text-[#5B21B6]"><OdometerNumber value={counts.ca} /></div></CardContent></Card>
+        <Card><CardContent className="pt-4"><div className="text-xs text-[#6B7280]">Total Users</div><div className="mt-1 font-mono text-2xl font-bold tabular-nums text-[#111827]">{counts.total}</div></CardContent></Card>
+        <Card><CardContent className="pt-4"><div className="text-xs text-[#6B7280]">Active Owners</div><div className="mt-1 font-mono text-2xl font-bold tabular-nums text-[#2563EB]">{counts.owners}</div></CardContent></Card>
+        <Card><CardContent className="pt-4"><div className="text-xs text-[#6B7280]">Active Staff</div><div className="mt-1 font-mono text-2xl font-bold tabular-nums text-[#166534]">{counts.staff}</div></CardContent></Card>
+        <Card><CardContent className="pt-4"><div className="text-xs text-[#6B7280]">Active CA</div><div className="mt-1 font-mono text-2xl font-bold tabular-nums text-[#5B21B6]">{counts.ca}</div></CardContent></Card>
       </div>
 
       {isLoading ? (

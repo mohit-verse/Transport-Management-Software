@@ -7,7 +7,6 @@ import { PageContainer } from '../components/PageContainer';
 import { Breadcrumb, buildFromState } from '../components/ui/Breadcrumb';
 import { TableSkeleton } from '../components/ui/Skeleton';
 import { AmountDisplay } from '../components/AmountDisplay';
-import { OdometerNumber } from '../components/ui/OdometerNumber';
 
 export default function VehicleOwners() {
   const navigate = useNavigate();
@@ -102,8 +101,8 @@ export default function VehicleOwners() {
                       <td className="px-6 py-4">
                         {vehicleList.length > 0 ? (
                           <div className="flex flex-wrap items-center gap-1.5">
-                            <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-[#EFF6FF] px-1.5 text-[10px] font-bold text-[#1E40AF]">
-                              <OdometerNumber value={vehicleList.length} />
+                            <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-[#EFF6FF] px-1.5 text-[10px] font-bold tabular-nums text-[#1E40AF]">
+                              {vehicleList.length}
                             </span>
                             {vehicleList.slice(0, 3).map((num) => (
                               <span key={num} className="rounded bg-[#F1F5F9] px-1.5 py-0.5 font-mono text-[11px] font-medium text-[#334155]">

@@ -13,18 +13,26 @@ vi.mock('@number-flow/react', () => {
       suffix?: string;
       className?: string;
       style?: React.CSSProperties;
+      spinTiming?: EffectTiming;
+      transformTiming?: EffectTiming;
+      plugins?: unknown[];
     }
   >(function NumberFlowMock(
-    { value, locales, format, prefix, suffix, className, style },
+    { value, locales, format, prefix, suffix, className, style, spinTiming },
     ref
   ) {
     const formatted = `${prefix ?? ''}${new Intl.NumberFormat(locales, format).format(value)}${suffix ?? ''}`;
     return React.createElement(
       'number-flow-react',
-      { ref, className, style },
+      {
+        ref,
+        className,
+        style,
+        'data-spin-duration': spinTiming?.duration != null ? String(spinTiming.duration) : undefined,
+      },
       formatted
     );
   });
 
-  return { default: NumberFlowMock };
+  return { default: NumberFlowMock, continuous: {} };
 });

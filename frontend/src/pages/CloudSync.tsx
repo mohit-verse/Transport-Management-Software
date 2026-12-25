@@ -16,7 +16,6 @@ import { PageContainer } from '../components/PageContainer';
 import { Card, CardHeader, CardContent } from '../components/Card';
 import { Button } from '../components/Button';
 import { StatusBadge } from '../components/StatusBadge';
-import { OdometerNumber } from '../components/ui/OdometerNumber';
 import { Breadcrumb } from '../components/ui/Breadcrumb';
 import { DetailSkeleton } from '../components/ui/Skeleton';
 
@@ -227,8 +226,8 @@ export default function CloudSync() {
                   </span>
                   <StatusBadge status="success" label={data?.localDb?.status || 'CONNECTED'} />
                 </div>
-                <div className="font-mono text-xl font-bold text-[#111827]">
-                  <OdometerNumber value={dbSize.value} suffix={dbSize.suffix} />
+                <div className="font-mono text-xl font-bold tabular-nums text-[#111827]">
+                  {dbSize.value}{dbSize.suffix}
                 </div>
                 <p className="mt-1 text-xs text-[#6B7280]">Live local database ({data?.localDb?.database || 'srl_db'})</p>
               </CardContent>
@@ -245,8 +244,8 @@ export default function CloudSync() {
                     label={!cloudConfigured ? 'Local Only' : `${data?.pendingOutboxCount || 0} Pending`}
                   />
                 </div>
-                <div className="font-mono text-xl font-bold text-[#111827]">
-                  <OdometerNumber value={data?.pendingOutboxCount ?? 0} /> events
+                <div className="font-mono text-xl font-bold tabular-nums text-[#111827]">
+                  {data?.pendingOutboxCount ?? 0} events
                 </div>
                 <p className="mt-1 text-xs text-[#6B7280]">Queued changes awaiting cloud sync</p>
               </CardContent>

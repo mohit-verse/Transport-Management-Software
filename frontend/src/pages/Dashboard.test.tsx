@@ -100,11 +100,13 @@ describe('DashboardPage', () => {
     expect(screen.getAllByText(/20,000/).length).toBeGreaterThan(0);
     expect(screen.getByText(/30,000/)).toBeInTheDocument();
 
-    // Check Needs Attention (verify accessible odometer values inside each alert card)
+    // Check Needs Attention (verify counts are plain non-odometer numbers)
     const pendingPodLink = screen.getByRole('link', { name: /Pending PODs/i });
-    expect(pendingPodLink.querySelector('number-flow-react')?.textContent).toBe('3');
+    expect(pendingPodLink.querySelector('number-flow-react')).toBeNull();
+    expect(pendingPodLink).toHaveTextContent('3');
     const unpaidBillsLink = screen.getByRole('link', { name: /Unpaid Bills/i });
-    expect(unpaidBillsLink.querySelector('number-flow-react')?.textContent).toBe('2');
+    expect(unpaidBillsLink.querySelector('number-flow-react')).toBeNull();
+    expect(unpaidBillsLink).toHaveTextContent('2');
 
     // Check Own Fleet
     expect(screen.getAllByText('5').length).toBeGreaterThan(0);

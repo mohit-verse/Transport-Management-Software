@@ -17,7 +17,6 @@ import api from '../services/api';
 import { useAuthStore } from '../store/authStore';
 import { PageContainer } from '../components/PageContainer';
 import { AmountDisplay } from '../components/AmountDisplay';
-import { OdometerNumber } from '../components/ui/OdometerNumber';
 import { SubtleCardEntrance } from '../components/ui/MotionPrimitives';
 import { StatusBadge, type StatusType } from '../components/StatusBadge';
 import { DatePicker } from '../components/ui/DatePicker';
@@ -237,8 +236,8 @@ export const DashboardPage: React.FC = () => {
                     <Truck className="h-3.5 w-3.5" aria-hidden="true" />
                   </span>
                 </div>
-                <div className="font-mono text-2xl font-bold text-[#0A0A0A]">
-                  <OdometerNumber value={Math.round(data.businessSnapshot.totalTrips)} />
+                <div className="font-mono text-2xl font-bold tabular-nums text-[#0A0A0A]">
+                  {Math.round(data.businessSnapshot.totalTrips)}
                 </div>
                 <div className="flex items-center gap-1.5">
                   <span className="rounded-full bg-[#111111] px-2 py-0.5 font-mono text-[10px] font-semibold text-white">
@@ -287,8 +286,8 @@ export const DashboardPage: React.FC = () => {
                     <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
                   </span>
                 </div>
-                <div className="font-mono text-2xl font-bold text-[#0A0A0A]">
-                  <OdometerNumber value={Math.round(data.businessSnapshot.ownFleetTrips)} />
+                <div className="font-mono text-2xl font-bold tabular-nums text-[#0A0A0A]">
+                  {Math.round(data.businessSnapshot.ownFleetTrips)}
                 </div>
                 <span className="text-[11px] text-[#595959]">SRL-owned trucks</span>
               </Link>
@@ -305,7 +304,7 @@ export const DashboardPage: React.FC = () => {
                 <div>
                   <div className="mb-1.5 flex items-center justify-between text-xs">
                     <span className="font-semibold text-[#0A0A0A]">
-                      Incoming (<OdometerNumber value={incomingPct} suffix="%" />)
+                      Incoming ({incomingPct}%)
                     </span>
                     <AmountDisplay amount={incoming} className="text-xs" />
                   </div>
@@ -320,7 +319,7 @@ export const DashboardPage: React.FC = () => {
                 <div>
                   <div className="mb-1.5 flex items-center justify-between text-xs">
                     <span className="font-semibold text-[#0A0A0A]">
-                      Outgoing (<OdometerNumber value={outgoingPct} suffix="%" />)
+                      Outgoing ({outgoingPct}%)
                     </span>
                     <AmountDisplay amount={outgoing} className="text-xs" />
                   </div>
@@ -358,8 +357,8 @@ export const DashboardPage: React.FC = () => {
                   <Clock className="h-4 w-4 text-[#F8A888]" aria-hidden="true" />
                 </div>
                 <div className="flex items-end justify-between">
-                  <span className="font-mono text-[26px] font-bold text-white">
-                    <OdometerNumber value={String(Math.round(data.needsAttention.pendingPodTrips))} />
+                  <span className="font-mono text-[26px] font-bold tabular-nums text-white">
+                    {Math.round(data.needsAttention.pendingPodTrips)}
                   </span>
                   <span className="text-[11px] text-[#F8A888]">Awaiting POD</span>
                 </div>
@@ -374,8 +373,8 @@ export const DashboardPage: React.FC = () => {
                   <FileText className="h-4 w-4 text-[#0A0A0A]" aria-hidden="true" />
                 </div>
                 <div className="flex items-end justify-between">
-                  <span className="font-mono text-[26px] font-bold text-[#0A0A0A]">
-                    <OdometerNumber value={String(Math.round(data.needsAttention.unpaidBills))} />
+                  <span className="font-mono text-[26px] font-bold tabular-nums text-[#0A0A0A]">
+                    {Math.round(data.needsAttention.unpaidBills)}
                   </span>
                   <span className="text-[11px] text-[#595959]">Generated / Submitted</span>
                 </div>
@@ -390,8 +389,8 @@ export const DashboardPage: React.FC = () => {
                   <ShieldCheck className="h-4 w-4 text-[#0A0A0A]" aria-hidden="true" />
                 </div>
                 <div className="flex items-end justify-between">
-                  <span className="font-mono text-[26px] font-bold text-[#0A0A0A]">
-                    <OdometerNumber value={String(Math.round(data.businessSnapshot.ownFleetTrips))} />
+                  <span className="font-mono text-[26px] font-bold tabular-nums text-[#0A0A0A]">
+                    {Math.round(data.businessSnapshot.ownFleetTrips)}
                   </span>
                   <span className="text-[11px] text-[#595959]">Fleet trips</span>
                 </div>

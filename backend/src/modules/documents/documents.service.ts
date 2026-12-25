@@ -9,16 +9,23 @@ import { AppError } from '../../errors/AppError';
 import { createAudit } from '../../utils/audit';
 import { storageService } from '../../services/storage.service';
 
+const ALLOWED_STORAGE_EXTS = new Set(['.pdf', '.jpg', '.jpeg', '.png', '.webp']);
+
 const saveMockPhysicalFile = (originalName: string): string => {
-  const ext = path.extname(originalName) || '.pdf';
+  const rawExt = path.extname(originalName || '').toLowerCase();
+  const ext = ALLOWED_STORAGE_EXTS.has(rawExt) ? rawExt : '.pdf';
   const key = `documents/${crypto.randomUUID()}${ext}`;
-  const baseDir = config.storage.dir;
-  const fullPath = path.join(baseDir, key);
+  const baseDir = path.resolve(config.storage.dir);
+  const fullPath = path.resolve(baseDir, key);
+  if (!fullPath.startsWith(baseDir + path.sep)) {
+    throw new AppError('VALIDATION_ERROR', 'Invalid storage path detected.', 400);
+  }
   const dir = path.dirname(fullPath);
   if (!fs.existsSync(dir)) {
     fs.mkdirSync(dir, { recursive: true });
   }
-  fs.writeFileSync(fullPath, `%PDF-1.4 File content for ${originalName}`);
+  const safeName = String(originalName || 'document.pdf').replace(/[\r\n\0]/g, '');
+  fs.writeFileSync(fullPath, `%PDF-1.4 File content for ${safeName}`);
   return key;
 };
 

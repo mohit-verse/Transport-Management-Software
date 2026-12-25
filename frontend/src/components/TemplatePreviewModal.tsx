@@ -169,7 +169,7 @@ export const TemplatePreviewModal: React.FC<TemplatePreviewModalProps> = ({
                 <a
                   href={pdfUrl}
                   target="_blank"
-                  rel="noreferrer"
+                  rel="noopener noreferrer"
                   className="px-2.5 py-1 text-xs border border-gray-300 rounded hover:bg-gray-100 text-gray-700 flex items-center gap-1"
                   title="Open in New Tab"
                 >

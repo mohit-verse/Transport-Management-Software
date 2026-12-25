@@ -15,13 +15,13 @@ systemRouter.use(authenticate, requireRole(['OWNER']));
 
 const businessProfileSchema = z.object({
   body: z.object({
-    company_name: z.string().trim().min(1, 'Company name is required'),
-    tagline: z.string().optional(),
-    address: z.string().optional(),
-    phone: z.string().optional(),
-    email: z.string().optional(),
-    gstin: z.string().optional(),
-    pan: z.string().optional(),
+    company_name: z.string().trim().min(1, 'Company name is required').max(200),
+    tagline: z.string().max(250).optional(),
+    address: z.string().max(500).optional(),
+    phone: z.string().max(30).optional(),
+    email: z.string().max(150).optional(),
+    gstin: z.string().max(20).optional(),
+    pan: z.string().max(20).optional(),
   }),
 });
 
@@ -154,9 +154,14 @@ systemRouter.post(
   }
 );
 
+const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
 systemRouter.post('/financial-years/:id/activate', async (req: Request, res: Response, next: NextFunction) => {
   try {
     const id = req.params.id as string;
+    if (!UUID_REGEX.test(id)) {
+      throw new AppError('VALIDATION_ERROR', 'Invalid financial year ID format.', 400);
+    }
     const actorId = (req as any).user.id;
     const activated = await withTransaction(async (client) => {
       const check = await client.query('SELECT id, code, is_active FROM financial_years WHERE id = $1', [id]);
@@ -180,7 +185,7 @@ systemRouter.post('/financial-years/:id/activate', async (req: Request, res: Res
 
 systemRouter.get('/audit-logs', async (req: Request, res: Response, next: NextFunction) => {
   try {
-    const limit = Math.min(Number(req.query.limit) || 50, 200);
+    const limit = Math.max(1, Math.min(Number(req.query.limit) || 50, 200));
     const entityType = (req.query.entity_type as string) || '';
     const params: any[] = [];
     let where = '';

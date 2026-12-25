@@ -500,7 +500,7 @@ export default function OwnFleetDetail() {
                           <a
                             href={d.file_url}
                             target="_blank"
-                            rel="noreferrer"
+                            rel="noopener noreferrer"
                             className="text-[#2563EB] hover:underline"
                           >
                             View

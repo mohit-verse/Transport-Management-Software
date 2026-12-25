@@ -1,6 +1,7 @@
 import { pool } from '../../db';
+import { config } from '../../config';
 import { AppError } from '../../errors/AppError';
-import { execSync } from 'child_process';
+import { execFileSync } from 'child_process';
 import crypto from 'crypto';
 import fs from 'fs';
 import path from 'path';
@@ -19,6 +20,31 @@ export interface SyncConfigInput {
   r2_account_id?: string;
   r2_bucket_name?: string;
   hosted_db_configured?: boolean;
+}
+
+function buildPgDumpEnv(databaseUrl: string): NodeJS.ProcessEnv {
+  const parsed = new URL(databaseUrl);
+  const env: NodeJS.ProcessEnv = { ...process.env };
+  env.PGHOST = parsed.hostname;
+  env.PGPORT = parsed.port || '5432';
+  env.PGDATABASE = decodeURIComponent(parsed.pathname.replace(/^\//, ''));
+  if (parsed.username) env.PGUSER = decodeURIComponent(parsed.username);
+  if (parsed.password) env.PGPASSWORD = decodeURIComponent(parsed.password);
+  const sslMode = parsed.searchParams.get('sslmode');
+  if (sslMode) {
+    env.PGSSLMODE = sslMode;
+  } else if (config.db.ssl) {
+    env.PGSSLMODE = 'require';
+  }
+  return env;
+}
+
+function runPgDump(tmpDumpPath: string): void {
+  execFileSync('pg_dump', ['-Fc', '-f', tmpDumpPath], {
+    env: buildPgDumpEnv(config.db.url),
+    stdio: 'pipe',
+    timeout: 120_000,
+  });
 }
 
 export function evaluateCloudConfig(state: any) {
@@ -44,11 +70,14 @@ export function evaluateCloudConfig(state: any) {
   };
 }
 
-export async function getSyncStatus() {
+export async function getSyncStatus(userRole?: string) {
+  const isOwner = userRole === 'OWNER';
   const [stateRes, outboxRes, runsRes, dbSizeRes] = await Promise.all([
     pool.query('SELECT * FROM sync_state WHERE id = 1'),
     pool.query('SELECT count(*)::int AS pending_count FROM sync_outbox WHERE synced_at IS NULL'),
-    pool.query('SELECT * FROM sync_runs ORDER BY started_at DESC LIMIT 20'),
+    isOwner
+      ? pool.query('SELECT * FROM sync_runs ORDER BY started_at DESC LIMIT 20')
+      : Promise.resolve({ rows: [] }),
     pool.query('SELECT pg_database_size(current_database())::bigint AS db_bytes'),
   ]);
 
@@ -63,19 +92,38 @@ export async function getSyncStatus() {
   return {
     localDb: {
       status: 'CONNECTED',
-      database: 'srl_db',
+      database: isOwner ? 'srl_db' : undefined,
       sizeBytes: Number(dbSizeRes.rows[0]?.db_bytes || 0),
     },
-    cloudConfig,
+    cloudConfig: isOwner
+      ? cloudConfig
+      : {
+          r2Configured: cloudConfig.r2Configured,
+          hostedDbConfigured: cloudConfig.hostedDbConfigured,
+          overallConfigured: cloudConfig.overallConfigured,
+          missing: [],
+        },
     pendingOutboxCount: outboxRes.rows[0]?.pending_count || 0,
     state: rawState
       ? {
-          ...rawState,
+          auto_sync_enabled: rawState.auto_sync_enabled,
+          auto_sync_time: rawState.auto_sync_time,
           last_sync_status: honestStatus,
           last_sync_at: cloudConfig.overallConfigured ? rawState.last_sync_at : null,
+          ...(isOwner
+            ? {
+                catch_up_on_boot: rawState.catch_up_on_boot,
+                retry_on_failure: rawState.retry_on_failure,
+                retention_count: rawState.retention_count,
+                retention_days: rawState.retention_days,
+                r2_account_id: rawState.r2_account_id,
+                r2_bucket_name: rawState.r2_bucket_name,
+                hosted_db_configured: rawState.hosted_db_configured,
+              }
+            : {}),
         }
       : null,
-    runs: runsRes.rows,
+    runs: isOwner ? runsRes.rows : [],
   };
 }
 
@@ -144,11 +192,10 @@ export async function runManualSync(triggerType: 'MANUAL' | 'AUTO_DAILY' = 'MANU
     [triggerType]
   );
   const runId = runInsert.rows[0].id;
-  const tmpDump = path.join(os.tmpdir(), `srl_backup_${Date.now()}.dump`);
+  const tmpDump = path.join(os.tmpdir(), `srl_backup_${crypto.randomUUID()}.dump`);
 
   try {
-    const dbUrl = process.env.DATABASE_URL || 'postgresql://postgres:postgres@localhost:5432/srl_db';
-    execSync(`pg_dump -Fc "${dbUrl}" -f "${tmpDump}"`, { stdio: 'pipe' });
+    runPgDump(tmpDump);
     const stat = fs.statSync(tmpDump);
     const hash = crypto.createHash('sha256').update(fs.readFileSync(tmpDump)).digest('hex');
 
@@ -187,10 +234,9 @@ export async function runManualSync(triggerType: 'MANUAL' | 'AUTO_DAILY' = 'MANU
 }
 
 export async function createLocalBackupSnapshot() {
-  const tmpDump = path.join(os.tmpdir(), `srl_local_backup_${Date.now()}.dump`);
-  const dbUrl = process.env.DATABASE_URL || 'postgresql://postgres:postgres@localhost:5432/srl_db';
+  const tmpDump = path.join(os.tmpdir(), `srl_local_backup_${crypto.randomUUID()}.dump`);
   try {
-    execSync(`pg_dump -Fc "${dbUrl}" -f "${tmpDump}"`, { stdio: 'pipe' });
+    runPgDump(tmpDump);
     const buffer = fs.readFileSync(tmpDump);
     return {
       filename: `srl_backup_${new Date().toISOString().replace(/[:.]/g, '-')}.dump`,

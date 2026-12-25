@@ -4,22 +4,26 @@ import { query } from '../../db';
 import { config } from '../../config';
 import { AppError } from '../../errors/AppError';
 
+// Precomputed dummy bcrypt hash (cost 10) for constant-time comparison when user does not exist
+const DUMMY_BCRYPT_HASH = '$2b$10$CwTycUXWue0Thq9StjUM0uJ8lR8xJ2kH1pR4R0lE4u2R8aH3p8Q6W';
+
 export const login = async (mobileNumber: string, plainTextPassword: string): Promise<string> => {
   const res = await query('SELECT id, password_hash, role, is_active FROM users WHERE mobile_number = $1', [mobileNumber]);
-  
+
   if (res.rows.length === 0) {
+    await bcrypt.compare(plainTextPassword, DUMMY_BCRYPT_HASH);
     throw new AppError('UNAUTHENTICATED', 'Invalid credentials', 401);
   }
 
   const user = res.rows[0];
 
-  if (!user.is_active) {
-    throw new AppError('FORBIDDEN', 'Account is deactivated', 403);
-  }
-
   const isValid = await bcrypt.compare(plainTextPassword, user.password_hash);
   if (!isValid) {
     throw new AppError('UNAUTHENTICATED', 'Invalid credentials', 401);
+  }
+
+  if (!user.is_active) {
+    throw new AppError('FORBIDDEN', 'Account is deactivated', 403);
   }
 
   // Update last_login_at
@@ -28,7 +32,7 @@ export const login = async (mobileNumber: string, plainTextPassword: string): Pr
   const token = jwt.sign(
     { id: user.id, role: user.role },
     config.jwt.secret,
-    { expiresIn: '8h' }
+    { expiresIn: '8h', algorithm: 'HS256' }
   );
 
   return token;

@@ -134,9 +134,24 @@ export const getFile = async (req: Request, res: Response, next: NextFunction) =
 
     const stream = storageService.getStream(doc.storage_key);
     
-    res.setHeader('Content-Type', doc.mime_type || 'application/octet-stream');
-    res.setHeader('Content-Disposition', `attachment; filename="${doc.original_name}"`);
-    
+    const SAFE_MIME_TYPES = new Set([
+      'application/pdf',
+      'image/jpeg',
+      'image/png',
+      'image/jpg',
+      'image/webp',
+    ]);
+    const rawMime = (doc.mime_type || '').toLowerCase();
+    const safeMime = SAFE_MIME_TYPES.has(rawMime) ? rawMime : 'application/octet-stream';
+    const safeFileName = String(doc.original_name || 'document')
+      .replace(/[\r\n\0"\\]/g, '_')
+      .replace(/[^\x20-\x7E]/g, '_')
+      .slice(0, 200);
+
+    res.setHeader('Content-Type', safeMime);
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+    res.setHeader('Content-Disposition', `attachment; filename="${safeFileName}"`);
+
     stream.pipe(res);
     
     stream.on('error', (err) => {

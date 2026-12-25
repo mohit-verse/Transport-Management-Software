@@ -11,26 +11,34 @@ import { hashPassword } from '../auth/auth.service';
 export const usersRouter = Router();
 usersRouter.use(authenticate, requireRole(['OWNER']));
 
+const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+const assertUuid = (id: string) => {
+  if (!UUID_REGEX.test(id)) {
+    throw new AppError('VALIDATION_ERROR', 'Invalid user ID format.', 400);
+  }
+};
+
 const createUserSchema = z.object({
   body: z.object({
-    name: z.string().trim().min(1, 'Name is required'),
-    mobile_number: z.string().trim().min(10, 'Enter a valid 10-digit mobile number'),
+    name: z.string().trim().min(1, 'Name is required').max(150),
+    mobile_number: z.string().trim().min(10, 'Enter a valid 10-digit mobile number').max(20),
     role: z.enum(['OWNER', 'STAFF', 'CA']),
-    password: z.string().min(8, 'Password must be at least 8 characters'),
+    password: z.string().min(8, 'Password must be at least 8 characters').max(128),
   }),
 });
 
 const updateUserSchema = z.object({
   body: z.object({
-    name: z.string().trim().min(1).optional(),
-    mobile_number: z.string().trim().min(10).optional(),
+    name: z.string().trim().min(1).max(150).optional(),
+    mobile_number: z.string().trim().min(10).max(20).optional(),
     role: z.enum(['OWNER', 'STAFF', 'CA']).optional(),
   }),
 });
 
 const resetPasswordSchema = z.object({
   body: z.object({
-    password: z.string().min(8, 'Password must be at least 8 characters'),
+    password: z.string().min(8, 'Password must be at least 8 characters').max(128),
   }),
 });
 
@@ -83,12 +91,20 @@ usersRouter.post('/', validateRequest(createUserSchema), async (req: Request, re
 usersRouter.patch('/:id', validateRequest(updateUserSchema), async (req: Request, res: Response, next: NextFunction) => {
   try {
     const id = req.params.id as string;
+    assertUuid(id);
     const { rows: existingRows } = await query(
       'SELECT id, name, mobile_number, role, is_active FROM users WHERE id = $1',
       [id]
     );
     if (existingRows.length === 0) throw new AppError('NOT_FOUND', 'User not found', 404);
     const existing = existingRows[0];
+
+    if (req.body.mobile_number && req.body.mobile_number !== existing.mobile_number) {
+      const dup = await query('SELECT id FROM users WHERE mobile_number = $1 AND id <> $2', [req.body.mobile_number, id]);
+      if (dup.rows.length > 0) {
+        throw new AppError('CONFLICT', 'A user with this mobile number already exists.', 409);
+      }
+    }
 
     const nextRole = req.body.role ?? existing.role;
     if (existing.role === 'OWNER' && nextRole !== 'OWNER') {
@@ -125,6 +141,7 @@ usersRouter.patch('/:id', validateRequest(updateUserSchema), async (req: Request
 usersRouter.post('/:id/status', validateRequest(statusSchema), async (req: Request, res: Response, next: NextFunction) => {
   try {
     const id = req.params.id as string;
+    assertUuid(id);
     const actorId = (req as any).user.id;
     const { is_active } = req.body;
 
@@ -168,6 +185,7 @@ usersRouter.post('/:id/status', validateRequest(statusSchema), async (req: Reque
 usersRouter.post('/:id/reset-password', validateRequest(resetPasswordSchema), async (req: Request, res: Response, next: NextFunction) => {
   try {
     const id = req.params.id as string;
+    assertUuid(id);
     const { rows: existingRows } = await query('SELECT id, name, role FROM users WHERE id = $1', [id]);
     if (existingRows.length === 0) throw new AppError('NOT_FOUND', 'User not found', 404);
 

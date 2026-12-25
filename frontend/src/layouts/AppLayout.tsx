@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect } from 'react';
 import { Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { AnimatePresence, m } from 'motion/react';
 import { Sidebar } from './Sidebar';
@@ -13,7 +13,6 @@ export const AppLayout: React.FC = () => {
   const token = useAuthStore((state) => state.token);
   const location = useLocation();
   const navigate = useNavigate();
-  const mainRef = useRef<HTMLElement>(null);
 
   const sidebarHovered = useUIStore((s) => s.sidebarHovered);
   const setSidebarHovered = useUIStore((s) => s.setSidebarHovered);
@@ -27,11 +26,7 @@ export const AppLayout: React.FC = () => {
   const isSearchOpen = activeOverlays.includes('global-search');
 
   useEffect(() => {
-    if (mainRef.current) {
-      mainRef.current.scrollTop = 0;
-    } else {
-      window.scrollTo?.({ top: 0 });
-    }
+    window.scrollTo?.({ top: 0, behavior: 'auto' });
   }, [location.pathname]);
 
   // Global Ctrl+K / Cmd+K shortcut for Global Search
@@ -91,7 +86,7 @@ export const AppLayout: React.FC = () => {
   }
 
   return (
-    <div className="relative flex min-h-screen overflow-x-hidden srl-canvas-gradient">
+    <div className="relative flex min-h-screen overflow-x-clip">
       {/* Detached Floating Auto-Collapsing Sidebar (z-40) */}
       <ErrorBoundary resetKey="sidebar">
         <Sidebar />
@@ -162,12 +157,11 @@ export const AppLayout: React.FC = () => {
         )}
       </AnimatePresence>
 
-      {/* Main Content Area — No Top Navbar; offset 124px for detached floating rail */}
+      {/* Main Content Area — Single document scroll container for native trackpad & mouse-wheel scrolling */}
       <main
-        ref={mainRef}
-        className="relative flex-1 min-w-0 overflow-y-auto overscroll-contain focus:outline-none md:pl-[124px]"
+        className="relative flex-1 min-w-0 focus:outline-none md:pl-[124px]"
       >
-        <div className="mx-auto h-full max-w-[1320px] px-4 py-6 sm:px-6 md:px-5">
+        <div className="mx-auto min-h-full max-w-[1320px] px-4 py-6 sm:px-6 md:px-5">
           <ErrorBoundary resetKey={location.pathname}>
             <AnimatedOutlet />
           </ErrorBoundary>

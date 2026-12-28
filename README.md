@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="frontend/public/ssrl-logo-sm.png" alt="Shri Sanwariya Road Lines (SSRL)" width="108" height="108" />
+<img src="frontend/public/ssrl-logo-white.png" alt="Shri Sanwariya Road Lines (SSRL)" width="108" height="108" />
 
 # Shri Sanwariya Road Lines (SSRL)
 

@@ -65,7 +65,7 @@ export const DynamicFieldPickerModal: React.FC<DynamicFieldPickerModalProps> = (
         {/* Header */}
         <div className="flex items-center justify-between px-6 py-4 border-b border-gray-200 bg-gray-50">
           <div className="flex items-center space-x-2">
-            <Database className="w-5 h-5 text-blue-600" />
+            <Database className="w-5 h-5 text-[#111111]" />
             <h2 className="text-lg font-bold text-gray-900">Dynamic Field Directory</h2>
           </div>
           <button
@@ -78,8 +78,8 @@ export const DynamicFieldPickerModal: React.FC<DynamicFieldPickerModalProps> = (
         </div>
 
         {/* Currency & Formatting Notice */}
-        <div className="bg-blue-50 px-6 py-3 border-b border-blue-100 text-xs text-blue-800 flex items-start space-x-2">
-          <AlertCircle className="w-4 h-4 text-blue-600 flex-shrink-0 mt-0.5" />
+        <div className="bg-[#F7F7F7] px-6 py-3 border-b border-[#E4E4E4] text-xs text-[#0A0A0A] flex items-start space-x-2">
+          <AlertCircle className="w-4 h-4 text-[#111111] flex-shrink-0 mt-0.5" />
           <div>
             <p className="font-semibold">Formatting & Encoding Specification:</p>
             <p>
@@ -104,7 +104,7 @@ export const DynamicFieldPickerModal: React.FC<DynamicFieldPickerModalProps> = (
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder="Search dynamic fields by key, label, or description..."
-                className="w-full pl-9 pr-3 py-2 border border-gray-300 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="w-full pl-9 pr-3 py-2 border border-gray-300 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-[#111111]"
               />
             </div>
             <div className="flex items-center space-x-2">
@@ -113,7 +113,7 @@ export const DynamicFieldPickerModal: React.FC<DynamicFieldPickerModalProps> = (
                   type="checkbox"
                   checked={repeatableOnly}
                   onChange={(e) => setRepeatableOnly(e.target.checked)}
-                  className="rounded border-gray-300 text-blue-600 focus:ring-blue-500 mr-1.5"
+                  className="rounded border-gray-300 text-[#111111] focus:ring-[#111111] mr-1.5"
                 />
                 Repeatable rows only
               </label>
@@ -128,7 +128,7 @@ export const DynamicFieldPickerModal: React.FC<DynamicFieldPickerModalProps> = (
                 onClick={() => setSelectedCategory(cat.id)}
                 className={`px-2.5 py-1 text-xs font-medium rounded-md whitespace-nowrap transition-colors ${
                   selectedCategory === cat.id
-                    ? 'bg-blue-600 text-white'
+                    ? 'bg-[#111111] text-white'
                     : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
                 }`}
               >
@@ -142,7 +142,7 @@ export const DynamicFieldPickerModal: React.FC<DynamicFieldPickerModalProps> = (
         <div className="flex-1 overflow-y-auto p-4 divide-y divide-gray-100">
           {isLoading && (
             <div className="py-12 text-center text-sm text-gray-500">
-              <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600 mx-auto mb-2"></div>
+              <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-[#111111] mx-auto mb-2"></div>
               Loading canonical dynamic fields...
             </div>
           )}
@@ -171,7 +171,7 @@ export const DynamicFieldPickerModal: React.FC<DynamicFieldPickerModalProps> = (
                   <div className="flex-1 pr-4">
                     <div className="flex items-center space-x-2">
                       <span className="font-semibold text-sm text-gray-900">{field.field_label}</span>
-                      <code className="text-xs bg-gray-100 text-blue-700 px-1.5 py-0.5 rounded font-mono font-medium">
+                      <code className="text-xs bg-gray-100 text-[#111111] px-1.5 py-0.5 rounded font-mono font-medium">
                         {token}
                       </code>
                       <span className="text-[10px] uppercase font-bold px-1.5 py-0.5 rounded bg-gray-200 text-gray-700">
@@ -196,7 +196,7 @@ export const DynamicFieldPickerModal: React.FC<DynamicFieldPickerModalProps> = (
                     }}
                     className="flex-shrink-0"
                   >
-                    <Sparkles className="w-3.5 h-3.5 mr-1 text-blue-600" />
+                    <Sparkles className="w-3.5 h-3.5 mr-1 text-[#111111]" />
                     Insert
                   </Button>
                 </div>

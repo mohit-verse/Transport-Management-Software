@@ -7,6 +7,7 @@ import { Button } from '../components/Button';
 import { AmountDisplay } from '../components/AmountDisplay';
 import { TableSkeleton } from '../components/ui/Skeleton';
 import { Breadcrumb } from '../components/ui/Breadcrumb';
+import { DatePicker } from '../components/ui/DatePicker';
 import { useDebounce } from '../hooks/useDebounce';
 import { useAuthStore } from '../store/authStore';
 import { getPayments, type PaymentListParams } from '../services/api';
@@ -101,7 +102,7 @@ export default function Payments() {
             </div>
             <button
               onClick={handleResetFilters}
-              className="text-xs text-gray-500 hover:text-blue-600 flex items-center gap-1"
+              className="text-xs text-gray-500 hover:text-[#111111] flex items-center gap-1"
             >
               <RotateCcw className="w-3.5 h-3.5" />
               Reset Filters
@@ -119,30 +120,30 @@ export default function Payments() {
                   placeholder="Payment ID, Entity..."
                   value={search}
                   onChange={(e) => { setSearch(e.target.value); setPage(1); }}
-                  className="w-full pl-9 pr-3 py-2 text-sm border border-gray-300 rounded-md focus:outline-none focus:ring-1 focus:ring-blue-500"
+                  className="w-full pl-9 pr-3 py-2 text-sm border border-gray-300 rounded-md focus:outline-none focus:ring-1 focus:ring-[#111111]"
                 />
               </div>
             </div>
 
             {/* From Date */}
             <div>
-              <label className="block text-xs font-medium text-gray-600 mb-1">From Date</label>
-              <input
-                type="date"
+              <DatePicker
+                id="payments-from-date"
+                label="From Date"
+                size="sm"
                 value={fromDate}
-                onChange={(e) => { setFromDate(e.target.value); setPage(1); }}
-                className="w-full px-3 py-2 text-sm border border-gray-300 rounded-md focus:outline-none focus:ring-1 focus:ring-blue-500"
+                onChange={(v) => { setFromDate(v); setPage(1); }}
               />
             </div>
 
             {/* To Date */}
             <div>
-              <label className="block text-xs font-medium text-gray-600 mb-1">To Date</label>
-              <input
-                type="date"
+              <DatePicker
+                id="payments-to-date"
+                label="To Date"
+                size="sm"
                 value={toDate}
-                onChange={(e) => { setToDate(e.target.value); setPage(1); }}
-                className="w-full px-3 py-2 text-sm border border-gray-300 rounded-md focus:outline-none focus:ring-1 focus:ring-blue-500"
+                onChange={(v) => { setToDate(v); setPage(1); }}
               />
             </div>
 
@@ -152,7 +153,7 @@ export default function Payments() {
               <select
                 value={paymentType}
                 onChange={(e) => { setPaymentType(e.target.value as any); setCategory(''); setPage(1); }}
-                className="w-full px-3 py-2 text-sm border border-gray-300 rounded-md focus:outline-none focus:ring-1 focus:ring-blue-500"
+                className="w-full px-3 py-2 text-sm border border-gray-300 rounded-md focus:outline-none focus:ring-1 focus:ring-[#111111]"
               >
                 <option value="">All Directions</option>
                 <option value="INCOMING">Incoming (Receipts)</option>
@@ -166,7 +167,7 @@ export default function Payments() {
               <select
                 value={category}
                 onChange={(e) => { setCategory(e.target.value); setPage(1); }}
-                className="w-full px-3 py-2 text-sm border border-gray-300 rounded-md focus:outline-none focus:ring-1 focus:ring-blue-500"
+                className="w-full px-3 py-2 text-sm border border-gray-300 rounded-md focus:outline-none focus:ring-1 focus:ring-[#111111]"
               >
                 <option value="">All Categories</option>
                 {(!paymentType || paymentType === 'INCOMING') && (
@@ -192,7 +193,7 @@ export default function Payments() {
               <select
                 value={paymentMode}
                 onChange={(e) => { setPaymentMode(e.target.value as any); setPage(1); }}
-                className="w-full px-3 py-2 text-sm border border-gray-300 rounded-md focus:outline-none focus:ring-1 focus:ring-blue-500"
+                className="w-full px-3 py-2 text-sm border border-gray-300 rounded-md focus:outline-none focus:ring-1 focus:ring-[#111111]"
               >
                 <option value="">All Modes</option>
                 <option value="UPI">UPI</option>
@@ -207,7 +208,7 @@ export default function Payments() {
               <select
                 value={paymentStatus}
                 onChange={(e) => { setPaymentStatus(e.target.value as any); setPage(1); }}
-                className="w-full px-3 py-2 text-sm border border-gray-300 rounded-md focus:outline-none focus:ring-1 focus:ring-blue-500"
+                className="w-full px-3 py-2 text-sm border border-gray-300 rounded-md focus:outline-none focus:ring-1 focus:ring-[#111111]"
               >
                 <option value="">All Statuses</option>
                 <option value="ACTIVE">Active</option>
@@ -255,7 +256,7 @@ export default function Payments() {
 
                     return (
                       <tr key={p.id} className="hover:bg-gray-50/80 transition-colors">
-                        <td className="px-6 py-4 font-mono font-medium text-blue-600">
+                        <td className="px-6 py-4 font-mono font-medium text-[#111111]">
                           <Link to={`/payments/${p.id}`} className="hover:underline">
                             {p.payment_id}
                           </Link>
@@ -265,12 +266,12 @@ export default function Payments() {
                         </td>
                         <td className="px-6 py-4 whitespace-nowrap">
                           <span className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold ${
-                            isIncoming ? 'bg-emerald-100 text-emerald-800' : 'bg-blue-100 text-blue-800'
+                            isIncoming ? 'bg-emerald-100 text-emerald-800' : 'bg-[#F0F0F0] text-[#0A0A0A]'
                           }`}>
                             {isIncoming ? (
                               <ArrowDownLeft className="w-3 h-3 text-emerald-700" />
                             ) : (
-                              <ArrowUpRight className="w-3 h-3 text-blue-700" />
+                              <ArrowUpRight className="w-3 h-3 text-[#111111]" />
                             )}
                             {p.payment_type}
                           </span>
@@ -304,7 +305,7 @@ export default function Payments() {
                             onClick={() => navigate(`/payments/${p.id}`)}
                             title="View Details"
                           >
-                            <Eye className="w-4 h-4 text-gray-500 hover:text-blue-600" />
+                            <Eye className="w-4 h-4 text-gray-500 hover:text-[#111111]" />
                           </Button>
                         </td>
                       </tr>
@@ -324,7 +325,7 @@ export default function Payments() {
                 return (
                   <div key={p.id} className="p-4 space-y-3 hover:bg-gray-50">
                     <div className="flex items-center justify-between">
-                      <Link to={`/payments/${p.id}`} className="font-mono text-sm font-semibold text-blue-600">
+                      <Link to={`/payments/${p.id}`} className="font-mono text-sm font-semibold text-[#111111]">
                         {p.payment_id}
                       </Link>
                       <span className={`px-2 py-0.5 rounded-full text-xs font-semibold ${
@@ -351,13 +352,13 @@ export default function Payments() {
                     <div className="flex items-center justify-between text-xs text-gray-500 pt-1">
                       <div className="flex items-center gap-2">
                         <span className={`px-2 py-0.5 rounded-full text-xs font-semibold ${
-                          isIncoming ? 'bg-emerald-100 text-emerald-800' : 'bg-blue-100 text-blue-800'
+                          isIncoming ? 'bg-emerald-100 text-emerald-800' : 'bg-[#F0F0F0] text-[#0A0A0A]'
                         }`}>
                           {p.payment_type}
                         </span>
                         <span>{formatPaymentMode(p.payment_mode)}</span>
                       </div>
-                      <Link to={`/payments/${p.id}`} className="text-blue-600 font-medium hover:underline flex items-center gap-1">
+                      <Link to={`/payments/${p.id}`} className="text-[#111111] font-medium hover:underline flex items-center gap-1">
                         View <Eye className="w-3.5 h-3.5" />
                       </Link>
                     </div>

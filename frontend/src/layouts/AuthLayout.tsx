@@ -24,8 +24,15 @@ export const AuthLayout: React.FC = () => {
         className="w-full max-w-[440px] rounded-3xl border border-[#E4E4E4] bg-white/95 p-8 shadow-[0_20px_50px_rgba(0,0,0,0.08)]"
       >
         <div className="mb-6 flex flex-col items-center text-center">
-          <div className="mb-3 flex h-13 w-13 items-center justify-center rounded-2xl srl-gradient text-base font-bold tracking-tight text-[#0A0A0A] shadow-xs">
-            SRL
+          <div
+            data-srl-logo-anchor
+            className="mb-3 flex h-16 w-16 items-center justify-center overflow-hidden rounded-2xl border border-[#E4E4E4] bg-white p-1 shadow-sm"
+          >
+            <img
+              src="/ssrl-logo-sm.png"
+              alt="SSRL Logo"
+              className="h-full w-full object-contain"
+            />
           </div>
           <h1 className="text-[22px] font-bold leading-tight text-[#0A0A0A]">
             Shri Sanwariya Road Lines

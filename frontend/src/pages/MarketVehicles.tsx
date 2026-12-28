@@ -21,7 +21,7 @@ export default function MarketVehicles() {
   const actions = canEdit ? (
     <Link
       to="/market-vehicles/new"
-      className="inline-flex items-center gap-2 rounded-lg bg-[#2563EB] px-4 py-2 text-sm font-medium text-white hover:bg-[#1D4ED8] transition-colors"
+      className="inline-flex items-center gap-2 rounded-lg bg-[#111111] px-4 py-2 text-sm font-medium text-white hover:bg-[#1F1F1F] transition-colors"
     >
       <Plus className="h-4 w-4" />
       Add Market Vehicle
@@ -80,14 +80,14 @@ export default function MarketVehicles() {
                         state: buildFromState(location.pathname, location.search, 'Market Vehicles'),
                       })
                     }
-                    className="cursor-pointer transition-colors hover:bg-[#EFF6FF]/60"
+                    className="cursor-pointer transition-colors hover:bg-[#F7F7F7]/60"
                   >
                     <td className="whitespace-nowrap px-6 py-4 font-mono font-semibold text-[#111827]">
                       {vehicle.vehicle_number}
                     </td>
                     <td className="whitespace-nowrap px-6 py-4">
                       {vehicle.vehicle_type ? (
-                        <span className="inline-flex items-center rounded-full bg-[#EFF6FF] px-2.5 py-0.5 text-xs font-semibold text-[#1E40AF]">
+                        <span className="inline-flex items-center rounded-full bg-[#F7F7F7] px-2.5 py-0.5 text-xs font-semibold text-[#0A0A0A]">
                           {vehicle.vehicle_type}
                         </span>
                       ) : (
@@ -99,7 +99,7 @@ export default function MarketVehicles() {
                         to={`/vehicle-owners/${vehicle.vehicle_owner_id}`}
                         state={buildFromState(location.pathname, location.search, 'Market Vehicles')}
                         onClick={(e) => e.stopPropagation()}
-                        className="text-[#2563EB] hover:underline"
+                        className="text-[#111111] hover:underline"
                       >
                         {vehicle.owner_name}
                       </Link>
@@ -119,7 +119,7 @@ export default function MarketVehicles() {
                           }}
                           title="Edit"
                           aria-label={`Edit ${vehicle.vehicle_number}`}
-                          className="inline-flex rounded-lg p-1.5 text-[#6B7280] transition-colors hover:bg-[#DBEAFE] hover:text-[#2563EB]"
+                          className="inline-flex rounded-lg p-1.5 text-[#6B7280] transition-colors hover:bg-[#F0F0F0] hover:text-[#111111]"
                         >
                           <Pencil className="h-4 w-4" />
                         </button>

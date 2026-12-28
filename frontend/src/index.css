@@ -68,13 +68,35 @@
     cursor: pointer;
   }
   :focus-visible {
-    outline: 2px solid #E14F1F;
+    outline: 2px solid #111111;
     outline-offset: 2px;
+  }
+  input[type="checkbox"],
+  input[type="radio"] {
+    accent-color: #111111;
+  }
+  input[type="checkbox"] {
+    cursor: pointer;
+  }
+  input[type="checkbox"]:disabled {
+    cursor: not-allowed;
   }
   input:focus-visible,
   textarea:focus-visible,
   select:focus-visible {
     outline: none;
+  }
+
+  /* Independent scroll containment for sidebar, modals, popups, dropdowns, and scrollable panels */
+  aside,
+  [role="dialog"],
+  [role="listbox"],
+  [role="menu"],
+  .srl-scroll-region,
+  .srl-modal-backdrop,
+  .overflow-y-auto,
+  .overflow-auto {
+    overscroll-behavior: contain;
   }
 
   /* Global scrollbar styling (Firefox only) */
@@ -106,7 +128,7 @@
   }
 
   *::-webkit-scrollbar-thumb:active {
-    background-color: #E14F1F;
+    background-color: #111111;
   }
 
   *::-webkit-scrollbar-button {
@@ -191,4 +213,55 @@ tbody tr {
   animation: srl-shimmer 1.35s ease-in-out infinite;
 }
 
+.srl-scroll-region {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+}
 
+/* Segmented black pill tab bar (Reports, Billing Settings, etc.) */
+.srl-tab-pill-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.25rem;
+  border-radius: 9999px;
+  background-color: #F0F0F0;
+  border: 1px solid #E4E4E4;
+}
+
+.srl-tab-pill {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  border-radius: 9999px;
+  padding: 0.45rem 0.95rem;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  white-space: nowrap;
+  color: #4A4A4A;
+  transition: color 180ms cubic-bezier(0.33, 1, 0.68, 1),
+    background-color 180ms cubic-bezier(0.33, 1, 0.68, 1),
+    box-shadow 180ms cubic-bezier(0.33, 1, 0.68, 1),
+    transform 140ms ease;
+}
+
+.srl-tab-pill:hover:not(.srl-tab-pill-active) {
+  color: #0A0A0A;
+  background-color: rgba(255, 255, 255, 0.65);
+}
+
+.srl-tab-pill-active {
+  background-color: #111111;
+  color: #FFFFFF;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.16);
+}
+
+/* Prevent background page/sidebar scroll bleed while a modal dialog is open */
+body:has([role="dialog"][aria-modal="true"]) {
+  overflow: hidden;
+}
+body:has([role="dialog"][aria-modal="true"]) aside .overflow-y-auto {
+  overflow-y: hidden;
+}

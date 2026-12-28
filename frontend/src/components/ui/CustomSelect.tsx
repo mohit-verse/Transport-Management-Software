@@ -134,7 +134,7 @@ export const CustomSelect: React.FC<CustomSelectProps> = ({
           'flex w-full items-center justify-between rounded-lg border bg-white text-left transition-colors duration-150',
           size === 'sm' ? 'h-9 px-2.5 text-xs' : 'h-10 px-3 text-sm',
           open
-            ? 'border-[#2563EB] ring-2 ring-[#2563EB]/15'
+            ? 'border-[#111111] ring-2 ring-[#111111]/15'
             : error
             ? 'border-[#DC2626] ring-1 ring-[#DC2626]/20'
             : 'border-gray-300 hover:border-gray-400',
@@ -147,7 +147,7 @@ export const CustomSelect: React.FC<CustomSelectProps> = ({
         <ChevronDown
           className={cn(
             'ml-2 h-4 w-4 flex-shrink-0 text-[#6B7280] transition-transform duration-150',
-            open && 'rotate-180 text-[#2563EB]'
+            open && 'rotate-180 text-[#111111]'
           )}
         />
       </button>
@@ -170,7 +170,7 @@ export const CustomSelect: React.FC<CustomSelectProps> = ({
                     setActiveIdx(0);
                   }}
                   placeholder="Type to filter..."
-                  className="h-8 w-full rounded-md border border-gray-200 bg-[#F9FAFB] pl-8 pr-2.5 text-xs text-[#111827] placeholder:text-[#94A3B8] focus:border-[#2563EB] focus:bg-white focus:outline-none"
+                  className="h-8 w-full rounded-md border border-gray-200 bg-[#F9FAFB] pl-8 pr-2.5 text-xs text-[#111827] placeholder:text-[#94A3B8] focus:border-[#111111] focus:bg-white focus:outline-none"
                 />
               </div>
             </div>
@@ -192,7 +192,7 @@ export const CustomSelect: React.FC<CustomSelectProps> = ({
                     className={cn(
                       'flex cursor-pointer items-center justify-between px-3 py-2 text-sm transition-colors',
                       isSelected
-                        ? 'bg-[#EFF6FF] font-semibold text-[#1E40AF]'
+                        ? 'bg-[#F7F7F7] font-semibold text-[#0A0A0A]'
                         : isHighlighted
                         ? 'bg-[#F8FAFC] text-[#111827]'
                         : 'text-[#374151]',
@@ -207,7 +207,7 @@ export const CustomSelect: React.FC<CustomSelectProps> = ({
                         </div>
                       )}
                     </div>
-                    {isSelected && <Check className="ml-2 h-4 w-4 flex-shrink-0 text-[#2563EB]" />}
+                    {isSelected && <Check className="ml-2 h-4 w-4 flex-shrink-0 text-[#111111]" />}
                   </li>
                 );
               })

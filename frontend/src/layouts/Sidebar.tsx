@@ -173,7 +173,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ isMobile, onClose }) => {
       )}
     >
       {/* Top: Brand + Navigation */}
-      <div className="flex min-h-0 flex-1 flex-col gap-3.5 overflow-y-auto no-scrollbar">
+      <div className="flex min-h-0 flex-1 flex-col gap-3.5 overflow-y-auto overscroll-contain no-scrollbar">
         <div
           className={cn(
             'flex flex-shrink-0 items-center',
@@ -181,8 +181,15 @@ export const Sidebar: React.FC<SidebarProps> = ({ isMobile, onClose }) => {
           )}
         >
           <div className="flex items-center gap-2.5 overflow-hidden">
-            <div className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-xl srl-gradient text-xs font-bold tracking-tight text-[#0A0A0A]">
-              SRL
+            <div
+              data-srl-logo-anchor={!isMobile ? 'true' : undefined}
+              className="flex h-10 w-10 flex-shrink-0 items-center justify-center overflow-hidden rounded-xl border border-[#E4E4E4] bg-white p-0.5 shadow-xs"
+            >
+              <img
+                src="/ssrl-logo-sm.png"
+                alt="SSRL"
+                className="h-full w-full object-contain"
+              />
             </div>
             {expanded && (
               <div className="min-w-0 leading-tight whitespace-nowrap">

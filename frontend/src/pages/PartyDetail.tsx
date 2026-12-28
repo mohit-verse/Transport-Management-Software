@@ -156,7 +156,7 @@ export default function PartyDetail() {
               </button>
               <button
                 onClick={() => navigate(`/parties/${id}/edit`, { state: backState })}
-                className="rounded-lg bg-[#2563EB] px-4 py-2 text-sm font-medium text-white hover:bg-[#1D4ED8] transition-colors"
+                className="rounded-lg bg-[#111111] px-4 py-2 text-sm font-medium text-white hover:bg-[#1F1F1F] transition-colors"
               >
                 Edit Master Info
               </button>
@@ -304,9 +304,9 @@ export default function PartyDetail() {
                   <tr
                     key={c.credit_allocation_id}
                     onClick={() => navigate(`/payments/${c.payment_id}`, { state: backState })}
-                    className="cursor-pointer transition-colors hover:bg-[#EFF6FF]/60"
+                    className="cursor-pointer transition-colors hover:bg-[#F7F7F7]/60"
                   >
-                    <td className="whitespace-nowrap px-6 py-3 font-mono font-semibold text-[#2563EB]">
+                    <td className="whitespace-nowrap px-6 py-3 font-mono font-semibold text-[#111111]">
                       {c.payment_id_code || c.payment_id?.slice(0, 8)}
                     </td>
                     <td className="whitespace-nowrap px-6 py-3 text-[#374151]">
@@ -351,7 +351,7 @@ export default function PartyDetail() {
             {user?.role === 'OWNER' && !isEditingBilling && (
               <button
                 onClick={handleEditBilling}
-                className="text-sm font-medium text-[#2563EB] hover:underline"
+                className="text-sm font-medium text-[#111111] hover:underline"
               >
                 Edit Config
               </button>
@@ -360,7 +360,7 @@ export default function PartyDetail() {
           {isEditingBilling ? (
             <div className="space-y-4">
               <textarea
-                className="h-32 w-full rounded-lg border border-gray-300 p-2.5 font-mono text-sm focus:border-[#2563EB] focus:outline-none"
+                className="h-32 w-full rounded-lg border border-gray-300 p-2.5 font-mono text-sm focus:border-[#111111] focus:outline-none"
                 value={billingConfigJson}
                 onChange={(e) => setBillingConfigJson(e.target.value)}
               />
@@ -413,9 +413,9 @@ export default function PartyDetail() {
                     <tr
                       key={t.id}
                       onClick={() => navigate(`/trips/${t.id}`, { state: backState })}
-                      className="cursor-pointer hover:bg-[#EFF6FF]/60"
+                      className="cursor-pointer hover:bg-[#F7F7F7]/60"
                     >
-                      <td className="px-4 py-2.5 font-mono font-medium text-[#2563EB]">
+                      <td className="px-4 py-2.5 font-mono font-medium text-[#111111]">
                         {t.lr_number || t.trip_number || t.id.slice(0, 8)}
                       </td>
                       <td className="px-4 py-2.5 text-[#374151]">
@@ -456,9 +456,9 @@ export default function PartyDetail() {
                     <tr
                       key={b.id}
                       onClick={() => navigate(`/bills/${b.id}`, { state: backState })}
-                      className="cursor-pointer hover:bg-[#EFF6FF]/60"
+                      className="cursor-pointer hover:bg-[#F7F7F7]/60"
                     >
-                      <td className="px-4 py-2.5 font-mono font-medium text-[#2563EB]">{b.bill_number}</td>
+                      <td className="px-4 py-2.5 font-mono font-medium text-[#111111]">{b.bill_number}</td>
                       <td className="px-4 py-2.5 text-[#374151]">
                         {new Date(b.bill_date || b.created_at).toLocaleDateString('en-IN')}
                       </td>
@@ -497,9 +497,9 @@ export default function PartyDetail() {
                     <tr
                       key={p.id}
                       onClick={() => navigate(`/payments/${p.id}`, { state: backState })}
-                      className="cursor-pointer hover:bg-[#EFF6FF]/60"
+                      className="cursor-pointer hover:bg-[#F7F7F7]/60"
                     >
-                      <td className="px-4 py-2.5 font-mono font-medium text-[#2563EB]">
+                      <td className="px-4 py-2.5 font-mono font-medium text-[#111111]">
                         <Link
                           to={`/payments/${p.id}`}
                           state={backState}

@@ -92,7 +92,7 @@ export const SearchableCombobox: React.FC<SearchableComboboxProps> = ({
     return (
       <>
         {text.slice(0, idx)}
-        <mark className="rounded bg-[#DBEAFE] px-0.5 text-[#1E40AF]">
+        <mark className="rounded bg-[#F0F0F0] px-0.5 text-[#0A0A0A]">
           {text.slice(idx, idx + trimmed.length)}
         </mark>
         {text.slice(idx + trimmed.length)}
@@ -137,7 +137,7 @@ export const SearchableCombobox: React.FC<SearchableComboboxProps> = ({
             {required && <span className="ml-0.5 text-[#DC2626]">*</span>}
           </label>
           {isCreating && (
-            <span className="rounded-full bg-[#DBEAFE] px-2 py-0.5 text-[10px] font-semibold text-[#1E40AF]">
+            <span className="rounded-full bg-[#F0F0F0] px-2 py-0.5 text-[10px] font-semibold text-[#0A0A0A]">
               {createBadgeLabel}
             </span>
           )}
@@ -170,11 +170,11 @@ export const SearchableCombobox: React.FC<SearchableComboboxProps> = ({
           className={cn(
             'h-10 w-full rounded-lg border bg-white pl-9 pr-8 text-sm text-[#111827] placeholder:text-[#94A3B8] transition-colors duration-150 focus:outline-none',
             open
-              ? 'border-[#2563EB] ring-2 ring-[#2563EB]/15'
+              ? 'border-[#111111] ring-2 ring-[#111111]/15'
               : error
               ? 'border-[#DC2626]'
               : isCreating
-              ? 'border-[#2563EB] bg-[#EFF6FF]/40'
+              ? 'border-[#111111] bg-[#F7F7F7]/40'
               : 'border-gray-300 hover:border-gray-400',
             disabled && 'cursor-not-allowed bg-gray-100 text-gray-500'
           )}
@@ -214,7 +214,7 @@ export const SearchableCombobox: React.FC<SearchableComboboxProps> = ({
                   className={cn(
                     'flex cursor-pointer items-center justify-between px-3 py-2 text-sm transition-colors',
                     isSelected
-                      ? 'bg-[#EFF6FF] font-semibold text-[#1E40AF]'
+                      ? 'bg-[#F7F7F7] font-semibold text-[#0A0A0A]'
                       : isHighlighted
                       ? 'bg-[#F8FAFC] text-[#111827]'
                       : 'text-[#374151]'
@@ -228,7 +228,7 @@ export const SearchableCombobox: React.FC<SearchableComboboxProps> = ({
                       </div>
                     )}
                   </div>
-                  {isSelected && <Check className="ml-2 h-4 w-4 flex-shrink-0 text-[#2563EB]" />}
+                  {isSelected && <Check className="ml-2 h-4 w-4 flex-shrink-0 text-[#111111]" />}
                 </li>
               );
             })}
@@ -249,8 +249,8 @@ export const SearchableCombobox: React.FC<SearchableComboboxProps> = ({
                   setQuery('');
                 }}
                 className={cn(
-                  'mx-1 mt-1 flex cursor-pointer items-center gap-2 rounded-lg border border-dashed border-[#93C5FD] px-3 py-2 text-sm font-medium text-[#2563EB] transition-colors',
-                  activeIdx === filtered.length ? 'bg-[#EFF6FF]' : 'bg-[#F8FAFC] hover:bg-[#EFF6FF]'
+                  'mx-1 mt-1 flex cursor-pointer items-center gap-2 rounded-lg border border-dashed border-[#CFCFCF] px-3 py-2 text-sm font-medium text-[#111111] transition-colors',
+                  activeIdx === filtered.length ? 'bg-[#F7F7F7]' : 'bg-[#F8FAFC] hover:bg-[#F7F7F7]'
                 )}
               >
                 <Plus className="h-4 w-4 flex-shrink-0" />

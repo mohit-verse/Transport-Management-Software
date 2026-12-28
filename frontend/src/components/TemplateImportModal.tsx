@@ -92,7 +92,7 @@ export const TemplateImportModal: React.FC<TemplateImportModalProps> = ({
         {/* Header */}
         <div className="flex items-center justify-between px-6 py-4 border-b border-gray-200 bg-gray-50">
           <div className="flex items-center space-x-2">
-            <Upload className="w-5 h-5 text-blue-600" />
+            <Upload className="w-5 h-5 text-[#111111]" />
             <h2 className="text-lg font-bold text-gray-900">Import Reference Bill Template</h2>
           </div>
           <button
@@ -124,7 +124,7 @@ export const TemplateImportModal: React.FC<TemplateImportModalProps> = ({
         <div className="p-6 space-y-4">
           {!result ? (
             <div className="space-y-4">
-              <div className="border-2 border-dashed border-gray-300 rounded-lg p-6 text-center hover:border-blue-400 transition-colors">
+              <div className="border-2 border-dashed border-gray-300 rounded-lg p-6 text-center hover:border-[#CFCFCF] transition-colors">
                 <FileText className="w-10 h-10 text-gray-400 mx-auto mb-2" />
                 <p className="text-sm font-medium text-gray-700">
                   Select a reference bill document (PDF, PNG, or JPEG)
@@ -138,7 +138,7 @@ export const TemplateImportModal: React.FC<TemplateImportModalProps> = ({
                     onChange={handleFileChange}
                     className="hidden"
                   />
-                  <span className="cursor-pointer inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-blue-600 hover:bg-blue-700">
+                  <span className="cursor-pointer inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-[#111111] hover:bg-[#1F1F1F]">
                     Choose Document
                   </span>
                 </label>

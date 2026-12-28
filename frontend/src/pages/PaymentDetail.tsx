@@ -253,7 +253,7 @@ export default function PaymentDetail() {
 
       {!isReversed && isOwner && (
         <Button variant="secondary" onClick={handleOpenReallocate} className="flex items-center gap-1.5">
-          <Layers className="w-4 h-4 text-indigo-600" />
+          <Layers className="w-4 h-4 text-[#111111]" />
           Reallocate
         </Button>
       )}
@@ -316,12 +316,12 @@ export default function PaymentDetail() {
               </div>
               <div className="flex items-center gap-2">
                 <span className={`inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-semibold ${
-                  isIncoming ? 'bg-emerald-100 text-emerald-800' : 'bg-blue-100 text-blue-800'
+                  isIncoming ? 'bg-emerald-100 text-emerald-800' : 'bg-[#F0F0F0] text-[#0A0A0A]'
                 }`}>
                   {isIncoming ? (
                     <ArrowDownLeft className="w-3.5 h-3.5 text-emerald-700" />
                   ) : (
-                    <ArrowUpRight className="w-3.5 h-3.5 text-blue-700" />
+                    <ArrowUpRight className="w-3.5 h-3.5 text-[#111111]" />
                   )}
                   {payment.payment_type}
                 </span>
@@ -387,7 +387,7 @@ export default function PaymentDetail() {
                   <span className="text-xs text-gray-500 block">Party / Company</span>
                   <Link 
                     to={`/parties/${payment.party_id}`}
-                    className="text-base font-semibold text-blue-600 hover:underline block"
+                    className="text-base font-semibold text-[#111111] hover:underline block"
                   >
                     {payment.party_name || 'View Party'}
                   </Link>
@@ -407,7 +407,7 @@ export default function PaymentDetail() {
                   <span className="text-xs text-gray-500 block">Vehicle Owner</span>
                   <Link 
                     to={`/vehicle-owners/${payment.vehicle_owner_id}`}
-                    className="text-base font-semibold text-blue-600 hover:underline block"
+                    className="text-base font-semibold text-[#111111] hover:underline block"
                   >
                     {payment.vehicle_owner_name || 'View Vehicle Owner'}
                   </Link>
@@ -441,7 +441,7 @@ export default function PaymentDetail() {
           <div className="p-5 border-b flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
             <div>
               <h3 className="text-base font-semibold text-gray-900 flex items-center gap-2">
-                <FileCheck className="w-5 h-5 text-blue-600" />
+                <FileCheck className="w-5 h-5 text-[#111111]" />
                 Payment Allocations
               </h3>
               <p className="text-xs text-gray-500">
@@ -497,7 +497,7 @@ export default function PaymentDetail() {
                             <Link
                               to={`/bills/${alloc.bill_id}`}
                               state={{ from: { pathname: `/payments/${payment.id}`, search: '', label: `Payment ${payment.payment_id || ''}`.trim() } }}
-                              className="text-blue-600 font-mono hover:underline"
+                              className="text-[#111111] font-mono hover:underline"
                             >
                               {alloc.bill_number || alloc.bill_id}
                             </Link>
@@ -505,7 +505,7 @@ export default function PaymentDetail() {
                             <Link
                               to={`/trips/${alloc.trip_id}`}
                               state={{ from: { pathname: `/payments/${payment.id}`, search: '', label: `Payment ${payment.payment_id || ''}`.trim() } }}
-                              className="text-blue-600 font-mono hover:underline"
+                              className="text-[#111111] font-mono hover:underline"
                             >
                               {alloc.trip_number || alloc.trip_id}
                             </Link>
@@ -548,7 +548,7 @@ export default function PaymentDetail() {
         {(payment.fifo_runs || []).length > 0 && (
           <div className="bg-white rounded-lg border border-gray-200 shadow-sm p-6 space-y-4">
             <h3 className="text-base font-semibold text-gray-900 flex items-center gap-2">
-              <History className="w-5 h-5 text-indigo-600" />
+              <History className="w-5 h-5 text-[#111111]" />
               FIFO Automated Allocation Records
             </h3>
 
@@ -575,7 +575,7 @@ export default function PaymentDetail() {
                         {(run.allocations || []).map((ra: any) => (
                           <tr key={ra.id || ra.allocation_ref_id}>
                             <td className="px-3 py-2 font-mono">{ra.allocation_sequence}</td>
-                            <td className="px-3 py-2 font-mono text-blue-600">
+                            <td className="px-3 py-2 font-mono text-[#111111]">
                               {ra.bill_number ? `Bill: ${ra.bill_number}` : ra.trip_number ? `Trip: ${ra.trip_number}` : '-'}
                             </td>
                             <td className="px-3 py-2 text-right">
@@ -626,7 +626,7 @@ export default function PaymentDetail() {
               {(payment.documents || []).map((doc: any) => (
                 <div key={doc.id} className="border border-gray-200 rounded-lg p-3 flex items-center justify-between hover:bg-gray-50">
                   <div className="flex items-center gap-3">
-                    <FileText className="w-5 h-5 text-blue-600 shrink-0" />
+                    <FileText className="w-5 h-5 text-[#111111] shrink-0" />
                     <div className="text-xs">
                       <p className="font-medium text-gray-900 truncate max-w-[200px]">{doc.original_name || 'Receipt Document'}</p>
                       <p className="text-gray-500">{doc.document_type || 'PAYMENT_RECEIPT'}</p>
@@ -636,7 +636,7 @@ export default function PaymentDetail() {
                     href={`/api/documents/${doc.id}/file`}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="p-1.5 text-gray-500 hover:text-blue-600 rounded"
+                    className="p-1.5 text-gray-500 hover:text-[#111111] rounded"
                     title="Download document"
                   >
                     <Download className="w-4 h-4" />
@@ -661,7 +661,7 @@ export default function PaymentDetail() {
           ) : (
             <div className="space-y-3">
               {(payment.audit_history || []).map((audit) => (
-                <div key={audit.id} className="text-xs border-l-2 border-blue-500 pl-3 py-1 space-y-1">
+                <div key={audit.id} className="text-xs border-l-2 border-[#111111] pl-3 py-1 space-y-1">
                   <div className="flex items-center justify-between text-gray-600">
                     <span className="font-semibold text-gray-800">{audit.action_type}</span>
                     <span>{audit.event_time ? new Date(audit.event_time).toLocaleString('en-IN') : '-'}</span>
@@ -739,7 +739,7 @@ export default function PaymentDetail() {
       >
         <div className="flex items-center justify-between border-b pb-3">
           <div className="flex items-center gap-2">
-            <Layers className="w-5 h-5 text-indigo-600" />
+            <Layers className="w-5 h-5 text-[#111111]" />
             <h3 className="text-lg font-bold text-gray-900">Reallocate Payment Funds</h3>
           </div>
           <span className="text-xs font-mono bg-gray-100 px-2 py-1 rounded">
@@ -840,7 +840,7 @@ export default function PaymentDetail() {
             value={reallocateReason}
             onChange={(e) => setReallocateReason(e.target.value)}
             placeholder="Optional audit reason (min 3 chars if provided)..."
-            className="w-full text-xs border border-gray-300 rounded p-2 focus:outline-none focus:ring-1 focus:ring-blue-500"
+            className="w-full text-xs border border-gray-300 rounded p-2 focus:outline-none focus:ring-1 focus:ring-[#111111]"
           />
         </div>
 

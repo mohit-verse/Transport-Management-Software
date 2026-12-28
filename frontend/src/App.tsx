@@ -6,6 +6,7 @@ import { AppLayout } from './layouts/AppLayout';
 import { AuthLayout } from './layouts/AuthLayout';
 import { ErrorBoundary } from './components/ui/ErrorBoundary';
 import { MotionProvider } from './components/motion/MotionProvider';
+import { AppPreloader } from './components/AppPreloader';
 import { useAuthStore, type UserRole } from './store/authStore';
 import * as Pages from './pages/Placeholders';
 import DashboardPage from './pages/Dashboard';
@@ -70,7 +71,8 @@ function App() {
         <QueryClientProvider client={queryClient}>
           <Router>
             <AuthProvider>
-          <Routes>
+              <AppPreloader />
+              <Routes>
             <Route element={<AuthLayout />}>
               <Route path="/login" element={<Pages.LoginPage />} />
             </Route>

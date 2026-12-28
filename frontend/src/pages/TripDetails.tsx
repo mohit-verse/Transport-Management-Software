@@ -186,7 +186,7 @@ const TripDetails = () => {
                 <button
                   type="button"
                   onClick={() => navigate(`/parties/${party.id}`, { state: backState })}
-                  className="text-left font-medium text-[#2563EB] hover:underline"
+                  className="text-left font-medium text-[#111111] hover:underline"
                 >
                   {party.name}
                 </button>
@@ -210,7 +210,7 @@ const TripDetails = () => {
                 <button
                   type="button"
                   onClick={() => navigate(`/market-vehicles/${market_vehicle.id}`, { state: backState })}
-                  className="font-medium text-[#2563EB] hover:underline"
+                  className="font-medium text-[#111111] hover:underline"
                 >
                   {market_vehicle.vehicle_number}
                 </button>
@@ -222,7 +222,7 @@ const TripDetails = () => {
                 <button
                   type="button"
                   onClick={() => navigate(`/vehicle-owners/${vehicle_owner.id}`, { state: backState })}
-                  className="font-medium text-[#2563EB] hover:underline"
+                  className="font-medium text-[#111111] hover:underline"
                 >
                   {vehicle_owner.owner_name || vehicle_owner.name}
                 </button>
@@ -234,7 +234,7 @@ const TripDetails = () => {
                 <button
                   type="button"
                   onClick={() => navigate(`/own-fleet/${own_fleet_vehicle.id}`, { state: backState })}
-                  className="font-medium text-[#2563EB] hover:underline"
+                  className="font-medium text-[#111111] hover:underline"
                 >
                   {own_fleet_vehicle.vehicle_number}
                 </button>
@@ -276,7 +276,7 @@ const TripDetails = () => {
               <div className="mt-4">
                 <label className="block mb-2 text-sm font-medium text-gray-900">Upload POD</label>
                 <input type="file" accept="image/*,.pdf" onChange={handlePodUpload} disabled={uploadPodMutation.isPending} className="block w-full text-sm text-gray-900 border border-gray-300 rounded-lg cursor-pointer bg-gray-50" />
-                {uploadPodMutation.isPending && <p className="text-sm text-blue-500 mt-1">Uploading...</p>}
+                {uploadPodMutation.isPending && <p className="text-sm text-[#111111] mt-1">Uploading...</p>}
               </div>
             )}
           </CardContent>
@@ -325,7 +325,7 @@ const TripDetails = () => {
                     <div className="flex justify-between"><dt className="text-gray-600">Freight Amount</dt><dd><AmountDisplay amount={Number(partyFin.freight_amount || 0)} /></dd></div>
                     <div className="flex justify-between"><dt className="text-gray-600">Detention Amount</dt><dd><AmountDisplay amount={Number(partyFin.detention_amount || 0)} /></dd></div>
                     <div className="flex justify-between"><dt className="text-gray-600">TDS Amount</dt><dd><AmountDisplay amount={Number(partyFin.tds_amount || 0)} /></dd></div>
-                    <div className="flex justify-between border-t pt-1.5"><dt className="font-semibold">Net Receivable</dt><dd><AmountDisplay amount={Number(partyReceivable)} className="font-bold text-[#1E40AF]" /></dd></div>
+                    <div className="flex justify-between border-t pt-1.5"><dt className="font-semibold">Net Receivable</dt><dd><AmountDisplay amount={Number(partyReceivable)} className="font-bold text-[#0A0A0A]" /></dd></div>
                   </dl>
                 ) : (
                   <p className="text-gray-500">No party financials.</p>
@@ -397,7 +397,7 @@ const TripDetails = () => {
                       onClick={() => navigate(`/payments/${p.id}`, { state: backState })}
                       className="cursor-pointer border-b hover:bg-gray-50"
                     >
-                      <td className="px-4 py-2 font-mono font-medium text-[#2563EB]">{p.payment_id || p.reference_number || p.id.substring(0, 8)}</td>
+                      <td className="px-4 py-2 font-mono font-medium text-[#111111]">{p.payment_id || p.reference_number || p.id.substring(0, 8)}</td>
                       <td className="px-4 py-2">{p.payment_date ? new Date(p.payment_date).toLocaleDateString('en-IN') : 'N/A'}</td>
                       <td className="px-4 py-2">{p.allocation_type}</td>
                       <td className="px-4 py-2 font-mono">{p.allocation_amount}</td>
@@ -475,7 +475,7 @@ const TripDetails = () => {
                       onClick={() => navigate(`/bills/${b.id}`, { state: backState })}
                       className="cursor-pointer border-b hover:bg-gray-50"
                     >
-                      <td className="px-4 py-2 font-mono font-medium text-[#2563EB]">{b.bill_number}</td>
+                      <td className="px-4 py-2 font-mono font-medium text-[#111111]">{b.bill_number}</td>
                       <td className="px-4 py-2">{b.bill_date ? new Date(b.bill_date).toLocaleDateString('en-IN') : 'N/A'}</td>
                       <td className="px-4 py-2 font-mono">{b.total_amount}</td>
                       <td className="px-4 py-2">{b.bill_status || b.status}</td>

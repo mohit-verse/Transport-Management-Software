@@ -22,7 +22,7 @@ export default function VehicleOwners() {
     user?.role !== 'CA' ? (
       <button
         onClick={() => navigate('/vehicle-owners/new')}
-        className="inline-flex items-center gap-1.5 rounded-lg bg-[#2563EB] px-4 py-2 text-sm font-medium text-white hover:bg-[#1D4ED8] transition-colors"
+        className="inline-flex items-center gap-1.5 rounded-lg bg-[#111111] px-4 py-2 text-sm font-medium text-white hover:bg-[#1F1F1F] transition-colors"
       >
         <Plus className="h-4 w-4" />
         Add Vehicle Owner
@@ -94,14 +94,14 @@ export default function VehicleOwners() {
                           });
                         }
                       }}
-                      className="cursor-pointer transition-colors hover:bg-[#EFF6FF]/60 focus-visible:bg-[#EFF6FF]/80"
+                      className="cursor-pointer transition-colors hover:bg-[#F7F7F7]/60 focus-visible:bg-[#F7F7F7]/80"
                     >
                       <td className="whitespace-nowrap px-6 py-4 font-medium text-[#111827]">{owner.name}</td>
                       <td className="whitespace-nowrap px-6 py-4 font-mono text-xs text-[#6B7280]">{owner.mobile_number}</td>
                       <td className="px-6 py-4">
                         {vehicleList.length > 0 ? (
                           <div className="flex flex-wrap items-center gap-1.5">
-                            <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-[#EFF6FF] px-1.5 text-[10px] font-bold tabular-nums text-[#1E40AF]">
+                            <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-[#F7F7F7] px-1.5 text-[10px] font-bold tabular-nums text-[#0A0A0A]">
                               {vehicleList.length}
                             </span>
                             {vehicleList.slice(0, 3).map((num) => (
@@ -144,7 +144,7 @@ export default function VehicleOwners() {
                             }}
                             title="Edit"
                             aria-label={`Edit ${owner.name}`}
-                            className="inline-flex rounded-lg p-1.5 text-[#6B7280] transition-colors hover:bg-[#DBEAFE] hover:text-[#2563EB]"
+                            className="inline-flex rounded-lg p-1.5 text-[#6B7280] transition-colors hover:bg-[#F0F0F0] hover:text-[#111111]"
                           >
                             <Pencil className="h-4 w-4" />
                           </button>

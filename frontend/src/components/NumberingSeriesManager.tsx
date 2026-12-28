@@ -150,7 +150,7 @@ export const NumberingSeriesManager: React.FC = () => {
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
           <h2 className="text-lg font-bold text-gray-900 flex items-center">
-            <Hash className="w-5 h-5 text-blue-600 mr-2" />
+            <Hash className="w-5 h-5 text-[#111111] mr-2" />
             Numbering Series Configuration
           </h2>
           <p className="text-xs text-gray-500 mt-1">
@@ -178,7 +178,7 @@ export const NumberingSeriesManager: React.FC = () => {
           <select
             value={selectedPartyId}
             onChange={(e) => setSelectedPartyId(e.target.value)}
-            className="w-full text-xs border border-gray-300 rounded-md p-2 bg-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+            className="w-full text-xs border border-gray-300 rounded-md p-2 bg-white focus:outline-none focus:ring-2 focus:ring-[#111111]"
           >
             <option value="">All Parties</option>
             {parties.map((p: any) => (
@@ -194,7 +194,7 @@ export const NumberingSeriesManager: React.FC = () => {
           <select
             value={selectedFyId}
             onChange={(e) => setSelectedFyId(e.target.value)}
-            className="w-full text-xs border border-gray-300 rounded-md p-2 bg-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+            className="w-full text-xs border border-gray-300 rounded-md p-2 bg-white focus:outline-none focus:ring-2 focus:ring-[#111111]"
           >
             <option value="">All Financial Years</option>
             {financialYears.map((fy: any) => (
@@ -210,7 +210,7 @@ export const NumberingSeriesManager: React.FC = () => {
           <select
             value={activeFilter}
             onChange={(e) => setActiveFilter(e.target.value)}
-            className="w-full text-xs border border-gray-300 rounded-md p-2 bg-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+            className="w-full text-xs border border-gray-300 rounded-md p-2 bg-white focus:outline-none focus:ring-2 focus:ring-[#111111]"
           >
             <option value="all">All Statuses</option>
             <option value="active">Active Only</option>
@@ -223,7 +223,7 @@ export const NumberingSeriesManager: React.FC = () => {
       <div className="bg-white border border-gray-200 rounded-lg shadow-sm overflow-hidden">
         {isLoading && (
           <div className="py-12 text-center text-sm text-gray-500">
-            <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600 mx-auto mb-2"></div>
+            <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-[#111111] mx-auto mb-2"></div>
             Loading numbering series...
           </div>
         )}
@@ -259,7 +259,7 @@ export const NumberingSeriesManager: React.FC = () => {
                   <tr key={series.id} className="hover:bg-gray-50 transition-colors">
                     <td className="px-4 py-3 font-medium text-gray-900">{series.party_name || '-'}</td>
                     <td className="px-4 py-3 font-mono font-medium">FY {series.financial_year_code || '-'}</td>
-                    <td className="px-4 py-3 font-mono text-blue-700 font-medium">{series.series_code}</td>
+                    <td className="px-4 py-3 font-mono text-[#111111] font-medium">{series.series_code}</td>
                     <td className="px-4 py-3 font-mono bg-gray-50 font-semibold">{series.prefix}</td>
                     <td className="px-4 py-3 text-right font-mono font-bold text-gray-900">
                       {series.current_number}
@@ -279,7 +279,7 @@ export const NumberingSeriesManager: React.FC = () => {
                       <td className="px-4 py-3 text-right space-x-2 whitespace-nowrap">
                         <button
                           onClick={() => handleOpenEdit(series)}
-                          className="text-blue-600 hover:text-blue-800 p-1"
+                          className="text-[#111111] hover:text-[#0A0A0A] p-1"
                           title="Edit Series"
                         >
                           <Edit2 className="w-3.5 h-3.5 inline" />
@@ -324,7 +324,7 @@ export const NumberingSeriesManager: React.FC = () => {
             <select
               value={formPartyId}
               onChange={(e) => setFormPartyId(e.target.value)}
-              className="w-full border border-gray-300 rounded p-2 focus:ring-2 focus:ring-blue-500"
+              className="w-full border border-gray-300 rounded p-2 focus:ring-2 focus:ring-[#111111]"
               required
             >
               <option value="">Select Party</option>
@@ -341,7 +341,7 @@ export const NumberingSeriesManager: React.FC = () => {
             <select
               value={formFyId}
               onChange={(e) => setFormFyId(e.target.value)}
-              className="w-full border border-gray-300 rounded p-2 focus:ring-2 focus:ring-blue-500"
+              className="w-full border border-gray-300 rounded p-2 focus:ring-2 focus:ring-[#111111]"
               required
             >
               <option value="">Select Financial Year</option>
@@ -360,7 +360,7 @@ export const NumberingSeriesManager: React.FC = () => {
               value={formSeriesCode}
               onChange={(e) => setFormSeriesCode(e.target.value)}
               placeholder="e.g. SRL-26"
-              className="w-full border border-gray-300 rounded p-2 focus:ring-2 focus:ring-blue-500 font-mono"
+              className="w-full border border-gray-300 rounded p-2 focus:ring-2 focus:ring-[#111111] font-mono"
               required
             />
           </div>
@@ -372,7 +372,7 @@ export const NumberingSeriesManager: React.FC = () => {
               value={formPrefix}
               onChange={(e) => setFormPrefix(e.target.value)}
               placeholder="e.g. SRL/26-27/"
-              className="w-full border border-gray-300 rounded p-2 focus:ring-2 focus:ring-blue-500 font-mono"
+              className="w-full border border-gray-300 rounded p-2 focus:ring-2 focus:ring-[#111111] font-mono"
               required
             />
             <p className="text-[11px] text-gray-500 mt-1">
@@ -435,7 +435,7 @@ export const NumberingSeriesManager: React.FC = () => {
                   type="text"
                   value={formSeriesCode}
                   onChange={(e) => setFormSeriesCode(e.target.value)}
-                  className="w-full border border-gray-300 rounded p-2 focus:ring-2 focus:ring-blue-500 font-mono"
+                  className="w-full border border-gray-300 rounded p-2 focus:ring-2 focus:ring-[#111111] font-mono"
                 />
               </div>
 
@@ -449,7 +449,7 @@ export const NumberingSeriesManager: React.FC = () => {
                   className={`w-full border rounded p-2 font-mono ${
                     editingSeries.current_number > 0
                       ? 'bg-gray-100 text-gray-500 cursor-not-allowed border-gray-200'
-                      : 'border-gray-300 focus:ring-2 focus:ring-blue-500'
+                      : 'border-gray-300 focus:ring-2 focus:ring-[#111111]'
                   }`}
                 />
                 {editingSeries.current_number > 0 && (

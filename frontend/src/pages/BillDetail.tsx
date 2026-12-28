@@ -183,7 +183,7 @@ export default function BillDetail() {
     return (
       <PageContainer title="Bill Details">
         <div className="bg-white p-12 text-center border border-gray-200 rounded-lg shadow-sm" role="status">
-          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600 mx-auto mb-4" />
+          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-[#111111] mx-auto mb-4" />
           <p className="text-gray-500 text-sm">Loading bill details...</p>
         </div>
       </PageContainer>
@@ -239,7 +239,7 @@ export default function BillDetail() {
           {canMutate && isGenerated && (
             <Button
               onClick={() => { setShowSubmitModal(true); setSubmitError(''); }}
-              className="text-xs flex items-center gap-1.5 bg-blue-600 hover:bg-blue-700"
+              className="text-xs flex items-center gap-1.5 bg-[#111111] hover:bg-[#1F1F1F]"
             >
               <Send className="w-3.5 h-3.5" />
               Submit Bill
@@ -306,7 +306,7 @@ export default function BillDetail() {
             <div>
               <div className="flex items-center gap-3">
                 <h1 className="text-xl font-bold text-gray-900">{bill.bill_number}</h1>
-                <span className="bg-blue-100 text-blue-800 text-xs px-2 py-0.5 rounded font-mono font-semibold">
+                <span className="bg-[#F0F0F0] text-[#0A0A0A] text-xs px-2 py-0.5 rounded font-mono font-semibold">
                   v{bill.current_version}
                 </span>
                 <StatusBadge status={bill.bill_status} />
@@ -362,7 +362,7 @@ export default function BillDetail() {
         {/* Billed Party Information */}
         <div className="bg-white p-6 rounded-lg border border-gray-200 shadow-sm space-y-3">
           <div className="flex items-center gap-2 pb-2 border-b border-gray-100">
-            <Building2 className="w-5 h-5 text-blue-600" />
+            <Building2 className="w-5 h-5 text-[#111111]" />
             <h2 className="text-base font-semibold text-gray-800">Billed Customer / Party Details</h2>
           </div>
 
@@ -370,7 +370,7 @@ export default function BillDetail() {
             <div className="space-y-1.5">
               <div>
                 <span className="text-gray-500 font-medium">Party Name: </span>
-                <Link to={`/parties/${bill.party.id}`} className="text-blue-600 hover:underline font-semibold">
+                <Link to={`/parties/${bill.party.id}`} className="text-[#111111] hover:underline font-semibold">
                   {bill.party.name}
                 </Link>
               </div>
@@ -405,7 +405,7 @@ export default function BillDetail() {
         <div className="bg-white p-6 rounded-lg border border-gray-200 shadow-sm space-y-4">
           <div className="flex items-center justify-between pb-2 border-b border-gray-100">
             <div className="flex items-center gap-2">
-              <Layers className="w-5 h-5 text-blue-600" />
+              <Layers className="w-5 h-5 text-[#111111]" />
               <h2 className="text-base font-semibold text-gray-800">Line Items & Trip References</h2>
             </div>
             <span className="text-xs text-gray-500">{bill.items.length} items</span>
@@ -439,7 +439,7 @@ export default function BillDetail() {
                         <Link
                           to={`/trips/${item.trip_id}`}
                           state={{ from: { pathname: `/bills/${bill.id}`, search: '', label: `Bill ${bill.bill_number || ''}`.trim() } }}
-                          className="text-blue-600 hover:underline"
+                          className="text-[#111111] hover:underline"
                         >
                           {item.trip_number || 'View Trip'}
                         </Link>
@@ -483,7 +483,7 @@ export default function BillDetail() {
         <div className="bg-white p-6 rounded-lg border border-gray-200 shadow-sm space-y-4">
           <div className="flex items-center justify-between pb-2 border-b border-gray-100">
             <div className="flex items-center gap-2">
-              <History className="w-5 h-5 text-blue-600" />
+              <History className="w-5 h-5 text-[#111111]" />
               <h2 className="text-base font-semibold text-gray-800">Version History & Snapshots</h2>
             </div>
             <span className="text-xs text-gray-500">{bill.versions.length} versions recorded</span>
@@ -497,7 +497,7 @@ export default function BillDetail() {
                   key={v.id} 
                   className={`p-4 rounded-lg border transition-colors ${
                     isCurrent 
-                      ? 'border-blue-200 bg-blue-50/20' 
+                      ? 'border-[#E4E4E4] bg-[#F7F7F7]/20' 
                       : 'border-gray-200 bg-white'
                   }`}
                 >
@@ -557,7 +557,7 @@ export default function BillDetail() {
         <div className="bg-white p-6 rounded-lg border border-gray-200 shadow-sm space-y-4">
           <div className="flex items-center justify-between pb-2 border-b border-gray-100">
             <div className="flex items-center gap-2">
-              <CreditCard className="w-5 h-5 text-blue-600" />
+              <CreditCard className="w-5 h-5 text-[#111111]" />
               <h2 className="text-base font-semibold text-gray-800">Payment Allocations</h2>
             </div>
             <span className="text-xs text-gray-500">{bill.allocations.length} allocations</span>
@@ -584,7 +584,7 @@ export default function BillDetail() {
                 <tbody className="divide-y divide-gray-100">
                   {bill.allocations.map((alloc) => (
                     <tr key={alloc.id} className="hover:bg-gray-50/70">
-                      <td className="px-3 py-2 font-semibold text-blue-600">
+                      <td className="px-3 py-2 font-semibold text-[#111111]">
                         {alloc.payment_id ? (
                           <Link to={`/payments/${alloc.payment_id}`} className="hover:underline">
                             {alloc.payment_number || alloc.payment_id.slice(0, 8)}
@@ -636,7 +636,7 @@ export default function BillDetail() {
         className="max-w-md p-6 space-y-4"
       >
         <div className="flex items-center gap-2 text-gray-900 font-semibold text-base">
-          <Send className="w-5 h-5 text-blue-600" />
+          <Send className="w-5 h-5 text-[#111111]" />
           <span>Submit Bill {bill.bill_number}</span>
         </div>
         <p className="text-xs text-gray-600">
@@ -739,7 +739,7 @@ export default function BillDetail() {
       >
         <div className="flex items-center justify-between border-b pb-3">
           <div className="flex items-center gap-2 text-gray-900 font-semibold text-base">
-            <Edit3 className="w-5 h-5 text-blue-600" />
+            <Edit3 className="w-5 h-5 text-[#111111]" />
             <span>Correct Bill — Create Version {bill.current_version + 1}</span>
           </div>
           <span className="text-xs bg-gray-100 text-gray-600 px-2 py-0.5 rounded">
@@ -747,8 +747,8 @@ export default function BillDetail() {
           </span>
         </div>
 
-        <div className="text-xs text-gray-600 bg-blue-50 p-3 rounded border border-blue-100 space-y-1">
-          <p className="font-semibold text-blue-800">Version Immutability Rule:</p>
+        <div className="text-xs text-gray-600 bg-[#F7F7F7] p-3 rounded border border-[#E4E4E4] space-y-1">
+          <p className="font-semibold text-[#0A0A0A]">Version Immutability Rule:</p>
           <p>
             Corrections will create a new Version ({bill.current_version + 1}) under the same Bill Number. 
             All historical version snapshots (v1 to v{bill.current_version}) remain permanently immutable.

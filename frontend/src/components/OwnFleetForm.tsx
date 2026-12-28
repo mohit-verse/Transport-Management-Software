@@ -42,7 +42,7 @@ export const OwnFleetForm: React.FC<OwnFleetFormProps> = ({ initialData, onSubmi
           placeholder="e.g. RJ14GA1234"
           value={vehicleNumber}
           onChange={(e) => setVehicleNumber(e.target.value)}
-          className="h-10 w-full rounded-lg border border-gray-300 bg-white px-3 font-mono text-sm uppercase text-[#111827] placeholder:font-sans placeholder:normal-case placeholder:text-[#94A3B8] focus:border-[#2563EB] focus:outline-none focus:ring-2 focus:ring-[#2563EB]/15"
+          className="h-10 w-full rounded-lg border border-gray-300 bg-white px-3 font-mono text-sm uppercase text-[#111827] placeholder:font-sans placeholder:normal-case placeholder:text-[#94A3B8] focus:border-[#111111] focus:outline-none focus:ring-2 focus:ring-[#111111]/15"
         />
       </div>
 
@@ -70,7 +70,7 @@ export const OwnFleetForm: React.FC<OwnFleetFormProps> = ({ initialData, onSubmi
         <button
           type="submit"
           disabled={isLoading || !vehicleNumber.trim()}
-          className="flex-1 rounded-lg bg-[#2563EB] py-2.5 px-4 text-sm font-semibold text-white transition-colors hover:bg-[#1D4ED8] disabled:opacity-50"
+          className="flex-1 rounded-lg bg-[#111111] py-2.5 px-4 text-sm font-semibold text-white transition-colors hover:bg-[#1F1F1F] disabled:opacity-50"
         >
           {isLoading ? 'Saving...' : 'Save'}
         </button>

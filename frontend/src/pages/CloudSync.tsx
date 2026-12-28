@@ -232,7 +232,7 @@ export default function CloudSync() {
               <CardContent className="pt-4">
                 <div className="mb-2 flex items-center justify-between">
                   <span className="flex items-center gap-1.5 text-sm font-medium text-[#6B7280]">
-                    <Database className="h-4 w-4 text-[#2563EB]" /> Local PostgreSQL
+                    <Database className="h-4 w-4 text-[#111111]" /> Local PostgreSQL
                   </span>
                   <StatusBadge status="success" label={data?.localDb?.status || 'CONNECTED'} />
                 </div>
@@ -247,7 +247,7 @@ export default function CloudSync() {
               <CardContent className="pt-4">
                 <div className="mb-2 flex items-center justify-between">
                   <span className="flex items-center gap-1.5 text-sm font-medium text-[#6B7280]">
-                    <RefreshCw className="h-4 w-4 text-[#2563EB]" /> 2-Way Sync Outbox
+                    <RefreshCw className="h-4 w-4 text-[#111111]" /> 2-Way Sync Outbox
                   </span>
                   <StatusBadge
                     status={!cloudConfigured ? 'LOCAL_ONLY' : data?.pendingOutboxCount === 0 ? 'SYNCED' : 'warning'}
@@ -266,7 +266,7 @@ export default function CloudSync() {
                 <div className="mb-2 flex items-center justify-between">
                   <span className="flex items-center gap-1.5 text-sm font-medium text-[#6B7280]">
                     {cloudConfigured ? (
-                      <Cloud className="h-4 w-4 text-[#2563EB]" />
+                      <Cloud className="h-4 w-4 text-[#111111]" />
                     ) : (
                       <CloudOff className="h-4 w-4 text-[#92400E]" />
                     )}
@@ -305,7 +305,7 @@ export default function CloudSync() {
             <Card>
               <CardHeader>
                 <div className="flex items-center gap-2 font-semibold text-[#111827]">
-                  <Clock className="h-4 w-4 text-[#2563EB]" />
+                  <Clock className="h-4 w-4 text-[#111111]" />
                   Everyday Automatic Sync Schedule
                 </div>
               </CardHeader>
@@ -316,7 +316,7 @@ export default function CloudSync() {
                     type="checkbox"
                     checked={autoSyncEnabled}
                     onChange={(e) => setAutoSyncEnabled(e.target.checked)}
-                    className="h-4 w-4 rounded text-[#2563EB]"
+                    className="h-4 w-4 rounded text-[#111111]"
                   />
                 </label>
                 <div>
@@ -325,7 +325,7 @@ export default function CloudSync() {
                     type="time"
                     value={autoSyncTime}
                     onChange={(e) => setAutoSyncTime(e.target.value)}
-                    className="h-10 w-full rounded-lg border border-gray-300 px-3 text-sm focus:border-[#2563EB] focus:outline-none focus:ring-2 focus:ring-[#2563EB]/15"
+                    className="h-10 w-full rounded-lg border border-gray-300 px-3 text-sm focus:border-[#111111] focus:outline-none focus:ring-2 focus:ring-[#111111]/15"
                   />
                 </div>
                 <label className="flex items-center justify-between">
@@ -334,7 +334,7 @@ export default function CloudSync() {
                     type="checkbox"
                     checked={catchUpOnBoot}
                     onChange={(e) => setCatchUpOnBoot(e.target.checked)}
-                    className="h-4 w-4 rounded text-[#2563EB]"
+                    className="h-4 w-4 rounded text-[#111111]"
                   />
                 </label>
                 <label className="flex items-center justify-between">
@@ -343,7 +343,7 @@ export default function CloudSync() {
                     type="checkbox"
                     checked={retryOnFailure}
                     onChange={(e) => setRetryOnFailure(e.target.checked)}
-                    className="h-4 w-4 rounded text-[#2563EB]"
+                    className="h-4 w-4 rounded text-[#111111]"
                   />
                 </label>
                 <div>
@@ -354,7 +354,7 @@ export default function CloudSync() {
                     max={365}
                     value={retentionCount}
                     onChange={(e) => setRetentionCount(Number(e.target.value))}
-                    className="h-10 w-full rounded-lg border border-gray-300 px-3 text-sm focus:border-[#2563EB] focus:outline-none focus:ring-2 focus:ring-[#2563EB]/15"
+                    className="h-10 w-full rounded-lg border border-gray-300 px-3 text-sm focus:border-[#111111] focus:outline-none focus:ring-2 focus:ring-[#111111]/15"
                   />
                 </div>
                 <div className="flex justify-end pt-2">
@@ -368,7 +368,7 @@ export default function CloudSync() {
             <Card>
               <CardHeader>
                 <div className="flex items-center gap-2 font-semibold text-[#111827]">
-                  <Shield className="h-4 w-4 text-[#2563EB]" />
+                  <Shield className="h-4 w-4 text-[#111111]" />
                   Cloudflare R2 &amp; Hosted DB Configuration
                 </div>
               </CardHeader>
@@ -380,7 +380,7 @@ export default function CloudSync() {
                     value={r2AccountId}
                     onChange={(e) => setR2AccountId(e.target.value)}
                     placeholder="Not configured"
-                    className="h-10 w-full rounded-lg border border-gray-300 px-3 font-mono text-sm focus:border-[#2563EB] focus:outline-none focus:ring-2 focus:ring-[#2563EB]/15"
+                    className="h-10 w-full rounded-lg border border-gray-300 px-3 font-mono text-sm focus:border-[#111111] focus:outline-none focus:ring-2 focus:ring-[#111111]/15"
                   />
                 </div>
                 <div>
@@ -390,7 +390,7 @@ export default function CloudSync() {
                     value={r2BucketName}
                     onChange={(e) => setR2BucketName(e.target.value)}
                     placeholder="e.g. srl-storage-backups"
-                    className="h-10 w-full rounded-lg border border-gray-300 px-3 font-mono text-sm focus:border-[#2563EB] focus:outline-none focus:ring-2 focus:ring-[#2563EB]/15"
+                    className="h-10 w-full rounded-lg border border-gray-300 px-3 font-mono text-sm focus:border-[#111111] focus:outline-none focus:ring-2 focus:ring-[#111111]/15"
                   />
                 </div>
                 <div className="rounded-lg border border-gray-200 bg-[#F9FAFB] p-3 text-xs space-y-1">

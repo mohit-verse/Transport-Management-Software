@@ -22,12 +22,12 @@ function formatSize(bytes: number) {
 
 export const FileDropzone: React.FC<FileDropzoneProps> = ({
   label,
-  accept = '.pdf,.jpg,.jpeg,.png',
-  maxSizeMb = 15,
+  accept = '.pdf,.jpg,.jpeg,.png,.webp',
+  maxSizeMb = 10,
   multiple = false,
   files,
   onFilesChange,
-  helperText = 'PDF, JPG, or PNG up to 15 MB',
+  helperText = 'PDF, JPG, PNG, or WEBP up to 10 MB',
   error,
   className,
 }) => {
@@ -78,16 +78,16 @@ export const FileDropzone: React.FC<FileDropzoneProps> = ({
         className={cn(
           'flex flex-col items-center justify-center rounded-xl border-2 border-dashed px-4 py-6 text-center transition-colors duration-150',
           dragging
-            ? 'border-[#2563EB] bg-[#EFF6FF] scale-[1.01]'
+            ? 'border-[#111111] bg-[#F7F7F7] scale-[1.01]'
             : displayError
             ? 'border-[#DC2626] bg-[#FEF2F2]/50'
-            : 'border-gray-300 bg-[#F9FAFB] hover:border-[#93C5FD] hover:bg-[#EFF6FF]/40'
+            : 'border-gray-300 bg-[#F9FAFB] hover:border-[#CFCFCF] hover:bg-[#F7F7F7]/40'
         )}
       >
         <div
           className={cn(
             'mb-2.5 flex h-11 w-11 items-center justify-center rounded-full transition-colors',
-            dragging ? 'bg-[#DBEAFE] text-[#2563EB]' : 'bg-white text-[#2563EB] shadow-sm border border-gray-200'
+            dragging ? 'bg-[#F0F0F0] text-[#111111]' : 'bg-white text-[#111111] shadow-sm border border-gray-200'
           )}
         >
           <UploadCloud className="h-5 w-5" />
@@ -99,7 +99,7 @@ export const FileDropzone: React.FC<FileDropzoneProps> = ({
         <button
           type="button"
           onClick={() => inputRef.current?.click()}
-          className="mt-3 inline-flex items-center rounded-lg border border-gray-300 bg-white px-3.5 py-1.5 text-xs font-semibold text-[#111827] shadow-xs hover:border-[#2563EB] hover:text-[#2563EB] transition-colors"
+          className="mt-3 inline-flex items-center rounded-lg border border-gray-300 bg-white px-3.5 py-1.5 text-xs font-semibold text-[#111827] shadow-xs hover:border-[#111111] hover:text-[#111111] transition-colors"
         >
           Choose File
         </button>
@@ -124,7 +124,7 @@ export const FileDropzone: React.FC<FileDropzoneProps> = ({
               className="flex items-center justify-between rounded-lg border border-gray-200 bg-white px-3 py-2 text-xs"
             >
               <div className="flex min-w-0 items-center gap-2">
-                <FileText className="h-4 w-4 flex-shrink-0 text-[#2563EB]" />
+                <FileText className="h-4 w-4 flex-shrink-0 text-[#111111]" />
                 <span className="truncate font-medium text-[#111827]">{file.name}</span>
                 <span className="flex-shrink-0 font-mono text-[10px] text-[#6B7280]">
                   {formatSize(file.size)}

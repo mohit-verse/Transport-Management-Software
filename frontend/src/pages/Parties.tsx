@@ -23,7 +23,7 @@ export default function Parties() {
     user?.role !== 'CA' ? (
       <button
         onClick={() => navigate('/parties/new')}
-        className="inline-flex items-center gap-1.5 rounded-lg bg-[#2563EB] px-4 py-2 text-sm font-medium text-white hover:bg-[#1D4ED8] transition-colors"
+        className="inline-flex items-center gap-1.5 rounded-lg bg-[#111111] px-4 py-2 text-sm font-medium text-white hover:bg-[#1F1F1F] transition-colors"
       >
         <Plus className="h-4 w-4" />
         Add Party
@@ -75,7 +75,7 @@ export default function Parties() {
                         state: buildFromState(location.pathname, location.search, 'Parties'),
                       })
                     }
-                    className="cursor-pointer transition-colors hover:bg-[#EFF6FF]/60"
+                    className="cursor-pointer transition-colors hover:bg-[#F7F7F7]/60"
                   >
                     <td className="whitespace-nowrap px-6 py-4 font-medium text-[#111827]">{party.name}</td>
                     <td className="whitespace-nowrap px-6 py-4 font-mono text-xs text-[#6B7280]">{party.primary_mobile}</td>
@@ -114,7 +114,7 @@ export default function Parties() {
                           }}
                           title="Edit"
                           aria-label={`Edit ${party.name}`}
-                          className="inline-flex rounded-lg p-1.5 text-[#6B7280] transition-colors hover:bg-[#DBEAFE] hover:text-[#2563EB]"
+                          className="inline-flex rounded-lg p-1.5 text-[#6B7280] transition-colors hover:bg-[#F0F0F0] hover:text-[#111111]"
                         >
                           <Pencil className="h-4 w-4" />
                         </button>

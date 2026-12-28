@@ -81,7 +81,7 @@ export const TopHeader: React.FC<TopHeaderProps> = ({ onToggleMobileMenu }) => {
       ? 'bg-[#DCFCE7] text-[#166534] border-[#BBF7D0]'
       : lastStatus === 'FAILED'
       ? 'bg-[#FEE2E2] text-[#991B1B] border-[#FECACA]'
-      : 'bg-[#EFF6FF] text-[#1E40AF] border-[#DBEAFE]';
+      : 'bg-[#F7F7F7] text-[#0A0A0A] border-[#F0F0F0]';
 
   const pillText =
     !configured
@@ -98,7 +98,7 @@ export const TopHeader: React.FC<TopHeaderProps> = ({ onToggleMobileMenu }) => {
         <button
           type="button"
           onClick={onToggleMobileMenu}
-          className="border-r border-gray-200 px-4 text-gray-500 focus:outline-none focus:ring-2 focus:ring-inset focus:ring-[#2563EB] md:hidden"
+          className="border-r border-gray-200 px-4 text-gray-500 focus:outline-none focus:ring-2 focus:ring-inset focus:ring-[#111111] md:hidden"
         >
           <span className="sr-only">Open sidebar</span>
           <Menu className="h-6 w-6" aria-hidden="true" />
@@ -142,7 +142,7 @@ export const TopHeader: React.FC<TopHeaderProps> = ({ onToggleMobileMenu }) => {
             </div>
 
             {activeFy && (
-              <span className="hidden items-center rounded-md border border-[#DBEAFE] bg-[#EFF6FF] px-2 py-1 font-mono text-xs font-semibold text-[#1E40AF] lg:inline-flex">
+              <span className="hidden items-center rounded-md border border-[#F0F0F0] bg-[#F7F7F7] px-2 py-1 font-mono text-xs font-semibold text-[#0A0A0A] lg:inline-flex">
                 {activeFy}
               </span>
             )}
@@ -150,7 +150,7 @@ export const TopHeader: React.FC<TopHeaderProps> = ({ onToggleMobileMenu }) => {
             <button
               type="button"
               onClick={() => setIsSyncOpen((v) => !v)}
-              className="rounded-full bg-white p-1.5 text-[#6B7280] hover:bg-gray-100 hover:text-[#111827] focus:outline-none focus:ring-2 focus:ring-[#2563EB]"
+              className="rounded-full bg-white p-1.5 text-[#6B7280] hover:bg-gray-100 hover:text-[#111827] focus:outline-none focus:ring-2 focus:ring-[#111111]"
               title="System & Sync Status"
             >
               <span className="sr-only">View notifications</span>
@@ -161,7 +161,7 @@ export const TopHeader: React.FC<TopHeaderProps> = ({ onToggleMobileMenu }) => {
               <div className="hidden flex-col items-end leading-tight sm:flex">
                 <span className="text-[13px] font-semibold text-[#111827]">{user?.name}</span>
                 {user?.role && (
-                  <span className="text-[10px] font-semibold uppercase tracking-wide text-[#2563EB]">
+                  <span className="text-[10px] font-semibold uppercase tracking-wide text-[#111111]">
                     {user.role}
                   </span>
                 )}

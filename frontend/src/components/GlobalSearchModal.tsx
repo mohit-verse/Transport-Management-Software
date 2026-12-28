@@ -134,7 +134,7 @@ export const GlobalSearchModal: React.FC<GlobalSearchModalProps> = ({ isOpen, on
 
           {isLoading && (
             <div className="flex flex-col items-center justify-center h-full pt-16 text-gray-500">
-              <Loader2 className="w-8 h-8 text-blue-500 animate-spin mb-4" data-testid="search-loading" />
+              <Loader2 className="w-8 h-8 text-[#111111] animate-spin mb-4" data-testid="search-loading" />
               <p>Searching...</p>
             </div>
           )}

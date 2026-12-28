@@ -76,7 +76,7 @@ export const createTripSchema = z.object({
     .superRefine((body, ctx) => {
       if (body.trip_type === 'MARKET' && body.vehicle_relationship === 'OWN_FLEET') {
         ctx.addIssue({
-          code: z.ZodIssueCode.custom,
+          code: 'custom',
           path: ['trip_type'],
           message: 'Own Fleet trips must have Trip Type set to Company.',
         });
@@ -84,21 +84,21 @@ export const createTripSchema = z.object({
       if (body.vehicle_relationship === 'MARKET') {
         if (!body.vehicle_owner_id) {
           ctx.addIssue({
-            code: z.ZodIssueCode.custom,
+            code: 'custom',
             path: ['vehicle_owner_id'],
             message: 'Vehicle Owner is required for a Market Vehicle trip.',
           });
         }
         if (!body.market_vehicle_id) {
           ctx.addIssue({
-            code: z.ZodIssueCode.custom,
+            code: 'custom',
             path: ['market_vehicle_id'],
             message: 'Market Vehicle is required for a Market Vehicle trip.',
           });
         }
       } else if (!body.own_fleet_vehicle_id) {
         ctx.addIssue({
-          code: z.ZodIssueCode.custom,
+          code: 'custom',
           path: ['own_fleet_vehicle_id'],
           message: 'Own Fleet Vehicle is required for an Own Fleet trip.',
         });

@@ -73,7 +73,7 @@ export const Breadcrumb: React.FC<BreadcrumbProps> = ({
               {item.to && !isLast ? (
                 <Link
                   to={item.to}
-                  className="font-medium text-[#6B7280] hover:text-[#2563EB] transition-colors"
+                  className="font-medium text-[#6B7280] hover:text-[#111111] transition-colors"
                 >
                   {item.label}
                 </Link>

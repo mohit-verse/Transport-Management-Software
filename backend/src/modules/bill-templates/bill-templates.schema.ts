@@ -21,8 +21,8 @@ export const componentSchema = z.object({
   position_y: z.number().nullable().optional(),
   width: z.number().nullable().optional(),
   height: z.number().nullable().optional(),
-  style_json: z.record(z.any()).optional().default({}),
-  content_json: z.record(z.any()).optional().default({})
+  style_json: z.record(z.string(), z.any()).optional().default({}),
+  content_json: z.record(z.string(), z.any()).optional().default({})
 });
 
 export const dynamicFieldBindingSchema = z.object({
@@ -48,7 +48,7 @@ export const createTemplateSchema = z.object({
     name: z.string().min(1).max(200),
     template_type: z.enum(['INDIVIDUAL', 'CONSOLIDATED', 'MULTI_PAGE']),
     status: z.enum(['DRAFT', 'ACTIVE', 'ARCHIVED']).optional().default('DRAFT'),
-    layout_json: z.record(z.any()).optional().default({}),
+    layout_json: z.record(z.string(), z.any()).optional().default({}),
     components: z.array(componentSchema).optional().default([]),
     dynamic_fields: z.array(dynamicFieldBindingSchema).optional().default([])
   })
@@ -59,7 +59,7 @@ export const updateTemplateSchema = z.object({
     name: z.string().min(1).max(200).optional(),
     template_type: z.enum(['INDIVIDUAL', 'CONSOLIDATED', 'MULTI_PAGE']).optional(),
     status: z.enum(['DRAFT', 'ACTIVE', 'ARCHIVED']).optional(),
-    layout_json: z.record(z.any()).optional(),
+    layout_json: z.record(z.string(), z.any()).optional(),
     components: z.array(componentSchema).optional(),
     dynamic_fields: z.array(dynamicFieldBindingSchema).optional()
   })
@@ -94,10 +94,10 @@ export const previewTemplateSchema = z.object({
       z.string().uuid().optional()
     ),
     template_type: z.enum(['INDIVIDUAL', 'CONSOLIDATED', 'MULTI_PAGE']).optional().default('CONSOLIDATED'),
-    layout_json: z.record(z.any()).optional().default({}),
+    layout_json: z.record(z.string(), z.any()).optional().default({}),
     components: z.array(componentSchema).optional().default([]),
     dynamic_fields: z.array(previewDynamicFieldBindingSchema).optional().default([]),
-    sample_data: z.record(z.any()).optional(),
+    sample_data: z.record(z.string(), z.any()).optional(),
     format: z.enum(['pdf', 'json']).optional().default('pdf')
   })
 });

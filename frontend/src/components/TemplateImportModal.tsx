@@ -84,17 +84,17 @@ export const TemplateImportModal: React.FC<TemplateImportModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 overflow-y-auto srl-modal-backdrop flex items-center justify-center p-4">
-      <div className="bg-white rounded-lg shadow-xl max-w-2xl w-full flex flex-col overflow-hidden">
+    <div className="fixed inset-0 z-50 overflow-y-auto overscroll-contain srl-modal-backdrop flex items-center justify-center p-4">
+      <div className="animate-modal-pop bg-white rounded-2xl border border-[#E4E4E4] shadow-2xl max-w-2xl w-full max-h-[90vh] flex flex-col overflow-hidden">
         {/* Header */}
-        <div className="flex items-center justify-between px-6 py-4 border-b border-gray-200 bg-gray-50">
+        <div className="flex items-center justify-between px-6 py-4 border-b border-[#E4E4E4] bg-[#F7F7F7]">
           <div className="flex items-center space-x-2">
-            <Upload className="w-5 h-5 text-blue-600" />
-            <h2 className="text-lg font-bold text-gray-900">Import Reference Bill Template</h2>
+            <Upload className="w-5 h-5 text-[#111111]" />
+            <h2 className="text-lg font-bold text-[#0A0A0A]">Import Reference Bill Template</h2>
           </div>
           <button
             onClick={onClose}
-            className="text-gray-400 hover:text-gray-600 focus:outline-none p-1 rounded-full hover:bg-gray-100"
+            className="text-[#595959] hover:text-[#0A0A0A] focus:outline-none p-1 rounded-full hover:bg-[#F0F0F0]"
             aria-label="Close dialog"
           >
             <X className="w-5 h-5" />
@@ -102,15 +102,15 @@ export const TemplateImportModal: React.FC<TemplateImportModalProps> = ({
         </div>
 
         {/* Informative Guidance Banner */}
-        <div className="bg-amber-50 px-6 py-3 border-b border-amber-100 text-xs text-amber-800 flex items-start space-x-2">
-          <AlertTriangle className="w-4 h-4 text-amber-600 flex-shrink-0 mt-0.5" />
+        <div className="bg-[#FDEEE8] px-6 py-3 border-b border-[#F8A888]/50 text-xs text-[#7C2D12] flex items-start space-x-2">
+          <AlertTriangle className="w-4 h-4 text-[#B8390F] flex-shrink-0 mt-0.5" />
           <div>
             <p className="font-semibold">Architectural Non-Negotiable Rule:</p>
             <p>
               Imported documents are reconstructed into an <strong>editable draft component tree</strong>. The uploaded
               blank bill is <strong>NEVER</strong> used as a permanent static background image.
             </p>
-            <p className="mt-1 text-amber-700">
+            <p className="mt-1 text-[#9A3412]">
               Scanned PDFs and raster images are reconstructed using geometric layout heuristics without OCR; text
               and field bindings must be reviewed and manually finalized in the designer.
             </p>
@@ -118,15 +118,15 @@ export const TemplateImportModal: React.FC<TemplateImportModalProps> = ({
         </div>
 
         {/* Content */}
-        <div className="p-6 space-y-4">
+        <div className="srl-scroll-region p-6 space-y-4 overflow-y-auto overscroll-contain">
           {!result ? (
             <div className="space-y-4">
-              <div className="border-2 border-dashed border-gray-300 rounded-lg p-6 text-center hover:border-blue-400 transition-colors">
-                <FileText className="w-10 h-10 text-gray-400 mx-auto mb-2" />
-                <p className="text-sm font-medium text-gray-700">
+              <div className="border-2 border-dashed border-[#CFCFCF] rounded-xl p-6 text-center hover:border-[#111111] transition-colors bg-[#F7F7F7]/60">
+                <FileText className="w-10 h-10 text-[#595959] mx-auto mb-2" />
+                <p className="text-sm font-medium text-[#0A0A0A]">
                   Select a reference bill document (PDF, PNG, or JPEG)
                 </p>
-                <p className="text-xs text-gray-500 mt-1">Maximum file size: 10 MB</p>
+                <p className="text-xs text-[#595959] mt-1">Maximum file size: 10 MB</p>
 
                 <label className="mt-4 inline-block">
                   <input
@@ -135,7 +135,7 @@ export const TemplateImportModal: React.FC<TemplateImportModalProps> = ({
                     onChange={handleFileChange}
                     className="hidden"
                   />
-                  <span className="cursor-pointer inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-blue-600 hover:bg-blue-700">
+                  <span className="cursor-pointer inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-lg shadow-sm text-white bg-[#111111] hover:bg-[#1F1F1F] transition-colors">
                     Choose Document
                   </span>
                 </label>

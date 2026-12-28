@@ -84,7 +84,7 @@ export default function EditParty() {
             value={formData.name || ''} 
             onChange={handleChange} 
             required 
-            className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 p-2 border" 
+            className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-[#111111] focus:ring-[#111111] p-2 border" 
           />
         </div>
         
@@ -96,7 +96,7 @@ export default function EditParty() {
             value={formData.primary_mobile || ''} 
             onChange={handleChange} 
             required 
-            className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 p-2 border" 
+            className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-[#111111] focus:ring-[#111111] p-2 border" 
           />
         </div>
 
@@ -107,7 +107,7 @@ export default function EditParty() {
             name="address" 
             value={formData.address || ''} 
             onChange={handleChange} 
-            className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 p-2 border" 
+            className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-[#111111] focus:ring-[#111111] p-2 border" 
           />
         </div>
 
@@ -119,7 +119,7 @@ export default function EditParty() {
               name="city" 
               value={formData.city || ''} 
               onChange={handleChange} 
-              className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 p-2 border" 
+              className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-[#111111] focus:ring-[#111111] p-2 border" 
             />
           </div>
           <div>
@@ -129,7 +129,7 @@ export default function EditParty() {
               name="state" 
               value={formData.state || ''} 
               onChange={handleChange} 
-              className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 p-2 border" 
+              className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-[#111111] focus:ring-[#111111] p-2 border" 
             />
           </div>
           <div>
@@ -139,7 +139,7 @@ export default function EditParty() {
               name="pin_code" 
               value={formData.pin_code || ''} 
               onChange={handleChange} 
-              className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 p-2 border" 
+              className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-[#111111] focus:ring-[#111111] p-2 border" 
             />
           </div>
         </div>
@@ -151,7 +151,7 @@ export default function EditParty() {
             name="gstin" 
             value={formData.gstin || ''} 
             onChange={handleChange} 
-            className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 p-2 border" 
+            className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-[#111111] focus:ring-[#111111] p-2 border" 
           />
         </div>
 
@@ -162,7 +162,7 @@ export default function EditParty() {
             name="pan_number" 
             value={formData.pan_number || ''} 
             onChange={handleChange} 
-            className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 p-2 border" 
+            className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-[#111111] focus:ring-[#111111] p-2 border" 
           />
         </div>
         
@@ -173,7 +173,7 @@ export default function EditParty() {
               name="is_tds_applicable" 
               checked={!!formData.is_tds_applicable} 
               onChange={handleChange} 
-              className="rounded border-gray-300 text-blue-600 shadow-sm focus:border-blue-300 focus:ring focus:ring-blue-200 focus:ring-opacity-50 h-5 w-5" 
+              className="rounded border-gray-300 text-[#111111] shadow-sm focus:border-[#CFCFCF] focus:ring focus:ring-[#111111] focus:ring-opacity-50 h-5 w-5" 
             />
             <span className="ml-2 text-sm text-gray-700">TDS Applicable</span>
           </label>
@@ -190,7 +190,7 @@ export default function EditParty() {
           <button 
             type="submit" 
             disabled={mutation.isPending}
-            className="px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 disabled:opacity-50"
+            className="px-4 py-2 bg-[#111111] text-white rounded-md hover:bg-[#1F1F1F] disabled:opacity-50"
           >
             {mutation.isPending ? 'Saving...' : 'Update Party'}
           </button>

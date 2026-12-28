@@ -67,7 +67,7 @@ export const PageContainer: React.FC<PageContainerProps> = ({
               onClick={handleBack}
               aria-label="Go back"
               title="Back (Esc)"
-              className="inline-flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-lg border border-gray-200 bg-white text-[#374151] shadow-2xs transition-colors hover:border-gray-300 hover:bg-gray-50 hover:text-[#111827] focus-visible:border-[#2563EB]"
+              className="inline-flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-lg border border-gray-200 bg-white text-[#374151] shadow-2xs transition-colors hover:border-gray-300 hover:bg-gray-50 hover:text-[#111827] focus-visible:border-[#111111]"
             >
               <ArrowLeft className="h-4 w-4" aria-hidden="true" />
             </button>

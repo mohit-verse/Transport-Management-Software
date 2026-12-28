@@ -1,7 +1,7 @@
 import fs from 'fs';
 import path from 'path';
 import crypto from 'crypto';
-import { execSync } from 'child_process';
+import { execFileSync } from 'child_process';
 import { config } from '../config';
 import { logger } from '../utils/logger';
 
@@ -211,8 +211,9 @@ export async function createBackup(options?: BackupOptions): Promise<BackupResul
     // 2. Execute pg_dump -Fc
     logger.info({ dumpFile: dumpFileName }, 'Creating PostgreSQL custom-format dump...');
     try {
-      execSync(
-        `pg_dump -Fc -h "${dbParams.host}" -p "${dbParams.port}" -U "${dbParams.user}" -d "${dbParams.database}" -f "${dumpFilePath}"`,
+      execFileSync(
+        'pg_dump',
+        ['-Fc', '-h', String(dbParams.host), '-p', String(dbParams.port), '-U', dbParams.user, '-d', dbParams.database, '-f', dumpFilePath],
         {
           env: {
             ...process.env,
@@ -222,7 +223,8 @@ export async function createBackup(options?: BackupOptions): Promise<BackupResul
         }
       );
     } catch (err: any) {
-      const sanitizedStderr = err.stderr ? err.stderr.toString().replace(new RegExp(dbParams.password, 'g'), '***') : err.message;
+      const rawStderr = err.stderr ? err.stderr.toString() : err.message;
+      const sanitizedStderr = dbParams.password ? rawStderr.split(dbParams.password).join('***') : rawStderr;
       throw new Error(`pg_dump execution failed: ${sanitizedStderr}`);
     }
 
@@ -238,7 +240,7 @@ export async function createBackup(options?: BackupOptions): Promise<BackupResul
     // 3. Inspect archive integrity with pg_restore -l
     logger.info('Inspecting backup archive table of contents with pg_restore -l...');
     try {
-      const toc = execSync(`pg_restore -l "${dumpFilePath}"`, {
+      const toc = execFileSync('pg_restore', ['-l', dumpFilePath], {
         stdio: 'pipe',
         encoding: 'utf8',
       });

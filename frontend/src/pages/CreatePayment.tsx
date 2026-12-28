@@ -306,11 +306,11 @@ export default function CreatePayment() {
                   onClick={() => handleDirectionChange('OUTGOING')}
                   className={`flex items-center justify-center gap-2 p-3 rounded-lg border text-sm font-medium transition-all ${
                     direction === 'OUTGOING'
-                      ? 'border-blue-600 bg-blue-50 text-blue-800 ring-2 ring-blue-500/20'
+                      ? 'border-[#111111] bg-[#F7F7F7] text-[#0A0A0A] ring-2 ring-[#111111]/20'
                       : 'border-gray-300 hover:bg-gray-50 text-gray-700'
                   }`}
                 >
-                  <ArrowUpRight className="w-4 h-4 text-blue-600" />
+                  <ArrowUpRight className="w-4 h-4 text-[#111111]" />
                   Outgoing (Payment)
                 </button>
               </div>
@@ -322,7 +322,7 @@ export default function CreatePayment() {
               <select
                 value={category}
                 onChange={(e) => handleCategoryChange(e.target.value as PaymentCategory)}
-                className="w-full p-2.5 text-sm border border-gray-300 rounded-md focus:outline-none focus:ring-1 focus:ring-blue-500 bg-white"
+                className="w-full p-2.5 text-sm border border-gray-300 rounded-md focus:outline-none focus:ring-1 focus:ring-[#111111] bg-white"
               >
                 {direction === 'INCOMING' ? (
                   <>
@@ -357,7 +357,7 @@ export default function CreatePayment() {
                 id="party-select"
                 value={selectedPartyId}
                 onChange={(e) => { setSelectedPartyId(e.target.value); setAllocations([]); }}
-                className="w-full p-2.5 text-sm border border-gray-300 rounded-md focus:outline-none focus:ring-1 focus:ring-blue-500 bg-white"
+                className="w-full p-2.5 text-sm border border-gray-300 rounded-md focus:outline-none focus:ring-1 focus:ring-[#111111] bg-white"
                 required
               >
                 <option value="">-- Choose Party --</option>
@@ -379,7 +379,7 @@ export default function CreatePayment() {
                 id="owner-select"
                 value={selectedOwnerId}
                 onChange={(e) => { setSelectedOwnerId(e.target.value); setAllocations([]); }}
-                className="w-full p-2.5 text-sm border border-gray-300 rounded-md focus:outline-none focus:ring-1 focus:ring-blue-500 bg-white"
+                className="w-full p-2.5 text-sm border border-gray-300 rounded-md focus:outline-none focus:ring-1 focus:ring-[#111111] bg-white"
                 required
               >
                 <option value="">-- Choose Vehicle Owner --</option>
@@ -401,7 +401,7 @@ export default function CreatePayment() {
                 id="other-cat-select"
                 value={selectedOtherCatId}
                 onChange={(e) => setSelectedOtherCatId(e.target.value)}
-                className="w-full p-2.5 text-sm border border-gray-300 rounded-md focus:outline-none focus:ring-1 focus:ring-blue-500 bg-white"
+                className="w-full p-2.5 text-sm border border-gray-300 rounded-md focus:outline-none focus:ring-1 focus:ring-[#111111] bg-white"
                 required
               >
                 <option value="">-- Choose Category --</option>
@@ -423,7 +423,7 @@ export default function CreatePayment() {
                 id="own-fleet-select"
                 value={selectedOwnFleetId}
                 onChange={(e) => setSelectedOwnFleetId(e.target.value)}
-                className="w-full p-2.5 text-sm border border-gray-300 rounded-md focus:outline-none focus:ring-1 focus:ring-blue-500 bg-white"
+                className="w-full p-2.5 text-sm border border-gray-300 rounded-md focus:outline-none focus:ring-1 focus:ring-[#111111] bg-white"
               >
                 <option value="">-- General Own Fleet Expense --</option>
                 {ownFleet.map((v) => (
@@ -462,7 +462,7 @@ export default function CreatePayment() {
                 id="payment-mode"
                 value={paymentMode}
                 onChange={(e) => setPaymentMode(e.target.value as any)}
-                className="w-full p-2.5 text-sm border border-gray-300 rounded-md focus:outline-none focus:ring-1 focus:ring-blue-500 bg-white"
+                className="w-full p-2.5 text-sm border border-gray-300 rounded-md focus:outline-none focus:ring-1 focus:ring-[#111111] bg-white"
                 required
               >
                 <option value="UPI">UPI</option>
@@ -484,7 +484,7 @@ export default function CreatePayment() {
                 placeholder="0.00"
                 value={amount}
                 onChange={(e) => handleAmountChange(e.target.value)}
-                className="w-full p-2.5 text-sm font-semibold border border-gray-300 rounded-md focus:outline-none focus:ring-1 focus:ring-blue-500"
+                className="w-full p-2.5 text-sm font-semibold border border-gray-300 rounded-md focus:outline-none focus:ring-1 focus:ring-[#111111]"
                 required
               />
             </div>

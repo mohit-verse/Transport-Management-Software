@@ -321,7 +321,16 @@ describe('Documents & Storage Management Page (Phase 4N)', () => {
   });
 
   describe('Upload Modal Flow', () => {
-    it('opens upload modal and submits metadata and file', async () => {
+    it('opens upload modal, selects entity without UUID input, and submits file bytes', async () => {
+      vi.mocked(api.default.get).mockResolvedValue({
+        data: {
+          success: true,
+          data: [
+            { id: '550e8400-e29b-41d4-a716-446655440000', trip_number: 'TRP-2026-0099', party_name: 'UltraTech' },
+          ],
+        },
+      } as any);
+      vi.mocked(api.readFileAsBase64).mockResolvedValue('JVBERi0xLjQ=');
       vi.mocked(api.uploadDocument).mockResolvedValue({
         success: true,
         data: {
@@ -344,9 +353,12 @@ describe('Documents & Storage Management Page (Phase 4N)', () => {
       fireEvent.click(screen.getByText('Upload Document'));
 
       expect(screen.getByRole('heading', { name: 'Upload Document' })).toBeInTheDocument();
+      expect(screen.queryByPlaceholderText('e.g. 550e8400-e29b-41d4-a716-446655440000')).not.toBeInTheDocument();
 
-      const entityIdInput = screen.getByPlaceholderText('e.g. 550e8400-e29b-41d4-a716-446655440000');
-      fireEvent.change(entityIdInput, { target: { value: '550e8400-e29b-41d4-a716-446655440000' } });
+      const entityCombo = await screen.findByPlaceholderText(/Search and select trip/i);
+      await waitFor(() => expect(entityCombo).not.toBeDisabled());
+      fireEvent.focus(entityCombo);
+      fireEvent.mouseDown(await screen.findByText('TRP-2026-0099'));
 
       const file = new File(['mock content'], 'test_upload.pdf', { type: 'application/pdf' });
       const fileInput = document.querySelector('input[type="file"]') as HTMLInputElement;
@@ -360,15 +372,38 @@ describe('Documents & Storage Management Page (Phase 4N)', () => {
           expect.objectContaining({
             entity_type: 'TRIP',
             entity_id: '550e8400-e29b-41d4-a716-446655440000',
-            original_name: 'test_upload.pdf',
+            file_name: 'test_upload.pdf',
+            file_content_base64: 'JVBERi0xLjQ=',
           })
         );
       });
+    });
+
+    it('restricts MARKET_VEHICLE to POD and BILL with no expiry date input', async () => {
+      vi.mocked(api.default.get).mockResolvedValue({ data: { success: true, data: [] } } as any);
+      vi.mocked(api.getMarketVehicles).mockResolvedValue({ success: true, data: [] });
+
+      renderWithProviders(<Documents />);
+
+      await waitFor(() => {
+        expect(screen.getByText('Document Index (4)')).toBeInTheDocument();
+      });
+
+      fireEvent.click(screen.getByText('Upload Document'));
+
+      const entityTypeSelect = screen.getByLabelText(/Associated Entity Type/i);
+      fireEvent.change(entityTypeSelect, { target: { value: 'MARKET_VEHICLE' } });
+
+      const docTypeSelect = screen.getByLabelText(/Document Type/i) as HTMLSelectElement;
+      const optionValues = Array.from(docTypeSelect.options).map((o) => o.value);
+      expect(optionValues).toEqual(['POD', 'BILL']);
+      expect(screen.queryByText(/Document Expiry Date/i)).not.toBeInTheDocument();
     });
   });
 
   describe('Owner Replace & Delete Modals', () => {
     it('opens replace modal with mandatory reason prompt', async () => {
+      vi.mocked(api.readFileAsBase64).mockResolvedValue('JVBERi0xLjQ=');
       vi.mocked(api.replaceDocument).mockResolvedValue({
         success: true,
         data: { ...mockDocs[0], original_name: 'replaced.pdf' },
@@ -402,7 +437,8 @@ describe('Documents & Storage Management Page (Phase 4N)', () => {
         expect(api.replaceDocument).toHaveBeenCalledWith(
           'doc-1',
           expect.objectContaining({
-            original_name: 'replaced.pdf',
+            file_name: 'replaced.pdf',
+            file_content_base64: 'JVBERi0xLjQ=',
             reason: 'Updated signed POD received from client',
           })
         );

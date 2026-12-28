@@ -99,7 +99,7 @@ export const CloudSyncPopover: React.FC<CloudSyncPopoverProps> = ({ data, onClos
       <div className="mb-3 flex items-center justify-between">
         <div className="flex items-center gap-2 text-sm font-semibold text-[#111827]">
           {configured ? (
-            <Cloud className="h-4 w-4 text-[#2563EB]" />
+            <Cloud className="h-4 w-4 text-[#111111]" />
           ) : (
             <CloudOff className="h-4 w-4 text-[#92400E]" />
           )}
@@ -152,7 +152,7 @@ export const CloudSyncPopover: React.FC<CloudSyncPopoverProps> = ({ data, onClos
             type="button"
             onClick={() => syncMutation.mutate()}
             disabled={syncMutation.isPending}
-            className="inline-flex h-9 items-center justify-center gap-1.5 rounded-lg bg-[#2563EB] px-3 text-[13px] font-medium text-white hover:bg-[#1D4ED8] disabled:opacity-60"
+            className="inline-flex h-9 items-center justify-center gap-1.5 rounded-lg bg-[#111111] px-3 text-[13px] font-medium text-white hover:bg-[#1F1F1F] disabled:opacity-60"
           >
             <RefreshCw className={`h-3.5 w-3.5 ${syncMutation.isPending ? 'animate-spin' : ''}`} />
             <span>{syncMutation.isPending ? 'Syncing...' : 'Sync Now'}</span>

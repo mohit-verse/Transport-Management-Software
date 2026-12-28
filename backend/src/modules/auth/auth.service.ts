@@ -43,5 +43,6 @@ export const getUserById = async (id: string) => {
 };
 
 export const hashPassword = async (password: string) => {
-  return bcrypt.hash(password, 10);
+  const rounds = process.env.NODE_ENV === 'test' ? 10 : 12;
+  return bcrypt.hash(password, rounds);
 };

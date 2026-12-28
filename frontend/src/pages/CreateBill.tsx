@@ -214,7 +214,7 @@ export default function CreateBill() {
         {/* Step 1: Party and Billing Mode */}
         <div className="bg-white p-6 rounded-lg border border-gray-200 shadow-sm space-y-4">
           <div className="flex items-center gap-2 pb-2 border-b border-gray-100">
-            <Building className="w-5 h-5 text-blue-600" />
+            <Building className="w-5 h-5 text-[#111111]" />
             <h2 className="text-base font-semibold text-gray-800">1. Select Party & Billing Mode</h2>
           </div>
 
@@ -227,7 +227,7 @@ export default function CreateBill() {
                 id="party-dropdown"
                 value={selectedPartyId}
                 onChange={(e) => setSelectedPartyId(e.target.value)}
-                className="w-full px-3 py-2 text-sm border border-gray-300 rounded-md focus:outline-none focus:ring-1 focus:ring-blue-500 bg-white"
+                className="w-full px-3 py-2 text-sm border border-gray-300 rounded-md focus:outline-none focus:ring-1 focus:ring-[#111111] bg-white"
                 required
               >
                 <option value="">-- Choose Party --</option>
@@ -257,7 +257,7 @@ export default function CreateBill() {
                   }}
                   className={`px-3 py-2 text-xs font-medium rounded-md border text-center transition-colors cursor-pointer ${
                     billingMode === 'CONSOLIDATED'
-                      ? 'border-blue-600 bg-blue-50 text-blue-700 font-semibold'
+                      ? 'border-[#111111] bg-[#F7F7F7] text-[#111111] font-semibold'
                       : 'border-gray-300 bg-white text-gray-700 hover:bg-gray-50'
                   }`}
                 >
@@ -274,7 +274,7 @@ export default function CreateBill() {
                   }}
                   className={`px-3 py-2 text-xs font-medium rounded-md border text-center transition-colors cursor-pointer ${
                     billingMode === 'INDIVIDUAL'
-                      ? 'border-blue-600 bg-blue-50 text-blue-700 font-semibold'
+                      ? 'border-[#111111] bg-[#F7F7F7] text-[#111111] font-semibold'
                       : 'border-gray-300 bg-white text-gray-700 hover:bg-gray-50'
                   }`}
                 >
@@ -290,14 +290,14 @@ export default function CreateBill() {
         <div className="bg-white p-6 rounded-lg border border-gray-200 shadow-sm space-y-4">
           <div className="flex items-center justify-between pb-2 border-b border-gray-100">
             <div className="flex items-center gap-2">
-              <FileText className="w-5 h-5 text-blue-600" />
+              <FileText className="w-5 h-5 text-[#111111]" />
               <h2 className="text-base font-semibold text-gray-800">2. Select Trips for Billing</h2>
             </div>
             {billingMode === 'CONSOLIDATED' && eligibleTrips.length > 0 && (
               <button
                 type="button"
                 onClick={handleSelectAllTrips}
-                className="text-xs text-blue-600 hover:underline font-medium cursor-pointer"
+                className="text-xs text-[#111111] hover:underline font-medium cursor-pointer"
               >
                 {selectedTripIds.length === eligibleTrips.length ? 'Deselect All' : 'Select All'}
               </button>
@@ -310,7 +310,7 @@ export default function CreateBill() {
             </div>
           ) : isLoadingTrips ? (
             <div className="p-8 text-center text-gray-500 text-sm">
-              <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-blue-600 mx-auto mb-2" />
+              <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-[#111111] mx-auto mb-2" />
               Discovering unbilled trips with received PODs...
             </div>
           ) : isTripsError ? (
@@ -348,7 +348,7 @@ export default function CreateBill() {
                           key={trip.id}
                           onClick={() => handleTripToggle(trip.id)}
                           className={`cursor-pointer transition-colors ${
-                            isSelected ? 'bg-blue-50/70' : 'hover:bg-gray-50'
+                            isSelected ? 'bg-[#F7F7F7]/70' : 'hover:bg-gray-50'
                           }`}
                         >
                           <td className="px-3 py-2 text-center" onClick={(e) => e.stopPropagation()}>
@@ -357,7 +357,7 @@ export default function CreateBill() {
                               name="trip_selection"
                               checked={isSelected}
                               onChange={() => handleTripToggle(trip.id)}
-                              className="rounded border-gray-300 text-blue-600 focus:ring-blue-500 cursor-pointer"
+                              className="rounded border-gray-300 text-[#111111] focus:ring-[#111111] cursor-pointer"
                               aria-label={`Select trip ${trip.trip_number}`}
                             />
                           </td>
@@ -392,7 +392,7 @@ export default function CreateBill() {
               </div>
 
               <div className="flex items-center justify-between text-xs text-gray-600 px-1">
-                <span>Selected: <span className="font-semibold text-blue-600">{selectedTripIds.length}</span> of {eligibleTrips.length} trips</span>
+                <span>Selected: <span className="font-semibold text-[#111111]">{selectedTripIds.length}</span> of {eligibleTrips.length} trips</span>
                 <span>Subtotal Receivable: <span className="font-semibold text-gray-900"><AmountDisplay amount={previewTotalReceivable} /></span></span>
               </div>
             </div>
@@ -402,7 +402,7 @@ export default function CreateBill() {
         {/* Step 3: Financial Year, Numbering Series & Date */}
         <div className="bg-white p-6 rounded-lg border border-gray-200 shadow-sm space-y-4">
           <div className="flex items-center gap-2 pb-2 border-b border-gray-100">
-            <Hash className="w-5 h-5 text-blue-600" />
+            <Hash className="w-5 h-5 text-[#111111]" />
             <h2 className="text-base font-semibold text-gray-800">3. Document Series & Date</h2>
           </div>
 
@@ -416,7 +416,7 @@ export default function CreateBill() {
                 id="fy-dropdown"
                 value={selectedFyId}
                 onChange={(e) => setSelectedFyId(e.target.value)}
-                className="w-full px-3 py-2 text-sm border border-gray-300 rounded-md focus:outline-none focus:ring-1 focus:ring-blue-500 bg-white"
+                className="w-full px-3 py-2 text-sm border border-gray-300 rounded-md focus:outline-none focus:ring-1 focus:ring-[#111111] bg-white"
                 required
               >
                 <option value="">-- Choose FY --</option>
@@ -437,7 +437,7 @@ export default function CreateBill() {
                 id="series-dropdown"
                 value={selectedSeriesId}
                 onChange={(e) => setSelectedSeriesId(e.target.value)}
-                className="w-full px-3 py-2 text-sm border border-gray-300 rounded-md focus:outline-none focus:ring-1 focus:ring-blue-500 bg-white"
+                className="w-full px-3 py-2 text-sm border border-gray-300 rounded-md focus:outline-none focus:ring-1 focus:ring-[#111111] bg-white"
                 disabled={!selectedPartyId || !selectedFyId}
                 required
               >

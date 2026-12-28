@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { DatePicker } from '../components/ui/DatePicker';
 import { FileDropzone } from '../components/ui/FileDropzone';
+import { SearchableCombobox, type ComboboxOption } from '../components/ui/SearchableCombobox';
 import { Link } from 'react-router-dom';
 import {
   FileText,
@@ -24,28 +25,45 @@ import { PageContainer } from '../components/PageContainer';
 import { Button } from '../components/Button';
 import { Card, CardHeader, CardContent } from '../components/Card';
 import { useAuthStore } from '../store/authStore';
-import {
+import api, {
   getDocuments,
   uploadDocument,
   replaceDocument,
   deleteDocument,
   downloadDocumentFile,
   previewDocumentFile,
+  readFileAsBase64,
+  getOwnFleetVehicles,
+  getMarketVehicles,
+  getParties,
+  getVehicleOwners,
+  getPayments,
+  getBills,
   type DocumentItem,
   type DocumentListParams,
   type UploadDocumentPayload
 } from '../services/api';
+import {
+  getDocumentOptionsForEntity,
+  isExpiryDisallowed,
+  isExpiryRequired,
+} from '../utils/documentRules';
 
 const DOCUMENT_TYPES = [
   'POD',
+  'BILL',
+  'BILL_PDF',
+  'PURCHASE_DOCUMENT',
   'RC',
   'FITNESS',
   'PERMIT',
   'INSURANCE',
+  'PUC',
   'POLLUTION',
+  'TAX_RECEIPT',
   'PAYMENT_RECEIPT',
-  'BILL_PDF',
   'COURIER_ENVELOPE',
+  'LR_COPY',
   'OTHER'
 ];
 
@@ -92,11 +110,11 @@ export const getEntityLink = (entityType?: string | null, entityId?: string | nu
 export const getDocTypeBadgeClass = (docType: string): string => {
   switch (docType.toUpperCase()) {
     case 'POD':
-      return 'bg-blue-100 text-blue-800 border-blue-200';
+      return 'bg-[#F0F0F0] text-[#0A0A0A] border-[#E4E4E4]';
     case 'RC':
       return 'bg-purple-100 text-purple-800 border-purple-200';
     case 'FITNESS':
-      return 'bg-indigo-100 text-indigo-800 border-indigo-200';
+      return 'bg-[#F0F0F0] text-[#0A0A0A] border-[#E4E4E4]';
     case 'PERMIT':
       return 'bg-teal-100 text-teal-800 border-teal-200';
     case 'INSURANCE':
@@ -106,7 +124,7 @@ export const getDocTypeBadgeClass = (docType: string): string => {
     case 'PAYMENT_RECEIPT':
       return 'bg-green-100 text-green-800 border-green-200';
     case 'BILL_PDF':
-      return 'bg-cyan-100 text-cyan-800 border-cyan-200';
+      return 'bg-[#F0F0F0] text-[#0A0A0A] border-[#E4E4E4]';
     default:
       return 'bg-gray-100 text-gray-800 border-gray-200';
   }
@@ -241,11 +259,11 @@ export default function Documents() {
       <div className="space-y-6">
         {/* CA Read-Only Banner */}
         {isCA && (
-          <div className="bg-blue-50 border border-blue-200 text-blue-800 p-4 rounded-lg flex items-start gap-3">
-            <Info className="w-5 h-5 text-blue-600 flex-shrink-0 mt-0.5" />
+          <div className="bg-[#F7F7F7] border border-[#E4E4E4] text-[#0A0A0A] p-4 rounded-lg flex items-start gap-3">
+            <Info className="w-5 h-5 text-[#111111] flex-shrink-0 mt-0.5" />
             <div>
               <p className="font-semibold text-sm">CA Read-Only Document Access</p>
-              <p className="text-xs text-blue-700 mt-0.5">
+              <p className="text-xs text-[#111111] mt-0.5">
                 Your role provides read-only inspection and download access to operational, compliance, payment, and billing supporting records.
                 Document uploading, file replacement, and deletion are restricted to operational staff and owners.
               </p>
@@ -344,7 +362,7 @@ export default function Documents() {
                   placeholder="Search file, type, or entity..."
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
-                  className="w-full pl-9 pr-3 py-2 text-sm border border-gray-300 rounded-md focus:outline-none focus:ring-1 focus:ring-blue-500"
+                  className="w-full pl-9 pr-3 py-2 text-sm border border-gray-300 rounded-md focus:outline-none focus:ring-1 focus:ring-[#111111]"
                 />
               </div>
 
@@ -353,7 +371,7 @@ export default function Documents() {
                 <select
                   value={selectedDocType}
                   onChange={(e) => setSelectedDocType(e.target.value)}
-                  className="w-full px-3 py-2 text-sm border border-gray-300 rounded-md focus:outline-none focus:ring-1 focus:ring-blue-500 bg-white"
+                  className="w-full px-3 py-2 text-sm border border-gray-300 rounded-md focus:outline-none focus:ring-1 focus:ring-[#111111] bg-white"
                 >
                   <option value="">All Document Types</option>
                   {DOCUMENT_TYPES.map((type) => (
@@ -369,7 +387,7 @@ export default function Documents() {
                 <select
                   value={selectedEntityType}
                   onChange={(e) => setSelectedEntityType(e.target.value)}
-                  className="w-full px-3 py-2 text-sm border border-gray-300 rounded-md focus:outline-none focus:ring-1 focus:ring-blue-500 bg-white"
+                  className="w-full px-3 py-2 text-sm border border-gray-300 rounded-md focus:outline-none focus:ring-1 focus:ring-[#111111] bg-white"
                 >
                   <option value="">All Associated Entities</option>
                   {ENTITY_TYPES.map((entity) => (
@@ -385,7 +403,7 @@ export default function Documents() {
                 <select
                   value={selectedExpiryStatus}
                   onChange={(e) => setSelectedExpiryStatus(e.target.value as any)}
-                  className="w-full px-3 py-2 text-sm border border-gray-300 rounded-md focus:outline-none focus:ring-1 focus:ring-blue-500 bg-white"
+                  className="w-full px-3 py-2 text-sm border border-gray-300 rounded-md focus:outline-none focus:ring-1 focus:ring-[#111111] bg-white"
                 >
                   <option value="ALL">All Expiry Statuses</option>
                   <option value="EXPIRED">Expired</option>
@@ -416,7 +434,7 @@ export default function Documents() {
               <span>Document Index ({documents.length})</span>
             </div>
             {isFiltered && (
-              <span className="text-xs text-blue-600 bg-blue-50 px-2 py-1 rounded border border-blue-200">
+              <span className="text-xs text-[#111111] bg-[#F7F7F7] px-2 py-1 rounded border border-[#E4E4E4]">
                 Filtered view active
               </span>
             )}
@@ -483,10 +501,10 @@ export default function Documents() {
                               <div>
                                 <Link
                                   to={entityUrl}
-                                  className="text-blue-600 hover:text-blue-800 hover:underline font-medium inline-flex items-center gap-1 text-xs"
+                                  className="text-[#111111] hover:text-[#0A0A0A] hover:underline font-medium inline-flex items-center gap-1 text-xs"
                                 >
                                   <span>{doc.entity_reference || `${doc.entity_type}: ${doc.entity_id.slice(0, 8)}`}</span>
-                                  <ExternalLink className="w-3 h-3 text-blue-500" />
+                                  <ExternalLink className="w-3 h-3 text-[#111111]" />
                                 </Link>
                                 <div className="text-[11px] text-gray-400 uppercase mt-0.5">
                                   {doc.entity_type.replace(/_/g, ' ')}
@@ -547,7 +565,7 @@ export default function Documents() {
                                 size="sm"
                                 onClick={() => setPreviewDoc(doc)}
                                 title="Preview Document"
-                                className="p-1.5 text-gray-600 hover:text-blue-600"
+                                className="p-1.5 text-gray-600 hover:text-[#111111]"
                               >
                                 <Eye className="w-4 h-4" />
                               </Button>
@@ -673,12 +691,105 @@ function UploadModal({ onClose, onSuccess }: UploadModalProps) {
   const [uploadError, setUploadError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
+  const docOptions = getDocumentOptionsForEntity(entityType);
+  const expiryDisabled = isExpiryDisallowed(entityType);
+  const expiryMandatory = isExpiryRequired(entityType, documentType);
+
+  // Fetch human-readable entity options so users never need to type a raw UUID
+  const { data: entityOptions = [], isLoading: isEntitiesLoading } = useQuery<ComboboxOption[]>({
+    queryKey: ['document-upload-entities', entityType],
+    staleTime: 60_000,
+    queryFn: async () => {
+      const toArr = (res: any): any[] =>
+        Array.isArray(res) ? res : Array.isArray(res?.data) ? res.data : Array.isArray(res?.data?.data) ? res.data.data : [];
+
+      switch (entityType) {
+        case 'TRIP': {
+          const res = await api.get('/api/trips', { params: { page: 1, limit: 100 } });
+          return toArr(res?.data).map((t) => ({
+            id: t.id,
+            label: t.trip_number || t.id,
+            sublabel: [t.party_name, t.vehicle_number, t.origin && t.destination ? `${t.origin} → ${t.destination}` : null]
+              .filter(Boolean)
+              .join(' • '),
+          }));
+        }
+        case 'OWN_FLEET_VEHICLE': {
+          const res = await getOwnFleetVehicles();
+          return toArr(res).map((v) => ({
+            id: v.id,
+            label: v.vehicle_number,
+            sublabel: v.vehicle_type || 'Own Fleet Vehicle',
+          }));
+        }
+        case 'MARKET_VEHICLE': {
+          const res = await getMarketVehicles();
+          return toArr(res).map((v) => ({
+            id: v.id,
+            label: v.vehicle_number,
+            sublabel: v.owner_name ? `Owner: ${v.owner_name}` : 'Market Vehicle',
+          }));
+        }
+        case 'PARTY': {
+          const res = await getParties();
+          return toArr(res).map((p) => ({
+            id: p.id,
+            label: p.name,
+            sublabel: [p.party_type, p.primary_mobile].filter(Boolean).join(' • '),
+          }));
+        }
+        case 'VEHICLE_OWNER': {
+          const res = await getVehicleOwners();
+          return toArr(res).map((o) => ({
+            id: o.id,
+            label: o.name,
+            sublabel: o.mobile_number || '',
+          }));
+        }
+        case 'PAYMENT': {
+          const res = await getPayments({ page: 1, limit: 100 });
+          return toArr(res).map((p) => ({
+            id: p.id,
+            label: p.payment_id || p.id,
+            sublabel: [p.category?.replace(/_/g, ' '), p.party_name || p.owner_name, p.amount ? `₹${Math.round(Number(p.amount)).toLocaleString('en-IN')}` : null]
+              .filter(Boolean)
+              .join(' • '),
+          }));
+        }
+        case 'BILL': {
+          const res = await getBills({ page: 1, limit: 100 });
+          return toArr(res).map((b) => ({
+            id: b.id,
+            label: b.bill_number || b.id,
+            sublabel: [b.party_name, b.total_amount ? `₹${Math.round(Number(b.total_amount)).toLocaleString('en-IN')}` : null]
+              .filter(Boolean)
+              .join(' • '),
+          }));
+        }
+        default:
+          return [];
+      }
+    },
+  });
+
+  const handleEntityTypeChange = (nextType: UploadDocumentPayload['entity_type']) => {
+    setEntityType(nextType);
+    setEntityId('');
+    setCustomDocType('');
+    setUploadError(null);
+    const nextOptions = getDocumentOptionsForEntity(nextType);
+    setDocumentType(nextOptions[0]?.value || 'POD');
+    if (isExpiryDisallowed(nextType)) {
+      setExpiryDate('');
+    }
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setUploadError(null);
 
     if (!entityId.trim()) {
-      setUploadError('Associated Entity ID is required.');
+      setUploadError('Please select an associated record.');
       return;
     }
 
@@ -687,46 +798,65 @@ function UploadModal({ onClose, onSuccess }: UploadModalProps) {
       return;
     }
 
-    const finalDocType = documentType === 'OTHER' && customDocType.trim() ? customDocType.trim().toUpperCase() : documentType;
+    if (expiryMandatory && !expiryDate) {
+      setUploadError(`Expiry date is mandatory for Own Fleet ${documentType} documents.`);
+      return;
+    }
+
+    const oversized = selectedFiles.find((f) => f.size > 10 * 1024 * 1024);
+    if (oversized) {
+      setUploadError(`"${oversized.name}" exceeds the 10 MB maximum file size.`);
+      return;
+    }
+
+    const allowCustom = entityType !== 'MARKET_VEHICLE' && entityType !== 'OWN_FLEET_VEHICLE';
+    const finalDocType =
+      allowCustom && documentType === 'OTHER' && customDocType.trim()
+        ? customDocType.trim().toUpperCase()
+        : documentType;
 
     setIsSubmitting(true);
     try {
       for (const file of selectedFiles) {
+        const file_content_base64 = await readFileAsBase64(file);
         await uploadDocument({
           entity_type: entityType,
           entity_id: entityId.trim(),
           document_type: finalDocType,
-          original_name: file.name,
-          mime_type: file.type || 'application/octet-stream',
+          file_name: file.name,
+          mime_type: file.type || 'application/pdf',
           file_size_bytes: file.size,
-          expiry_date: expiryDate ? expiryDate : null,
+          file_content_base64,
+          expiry_date: expiryDisabled ? null : expiryDate ? expiryDate : null,
         });
       }
       onSuccess(`Successfully uploaded ${selectedFiles.length} document(s).`);
     } catch (err: any) {
       console.error('Upload failed:', err);
-      setUploadError(err.response?.data?.message || err.message || 'Failed to upload document.');
+      setUploadError(err.response?.data?.message || err.response?.data?.error?.message || err.message || 'Failed to upload document.');
     } finally {
       setIsSubmitting(false);
     }
   };
 
+  const selectedEntityLabel = ENTITY_TYPES.find((e) => e.value === entityType)?.label || 'Record';
+
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center srl-modal-backdrop p-4">
-      <div className="bg-white rounded-lg shadow-xl w-full max-w-lg overflow-hidden flex flex-col max-h-[90vh]">
-        <div className="px-6 py-4 border-b border-gray-200 flex justify-between items-center bg-gray-50">
+    <div className="fixed inset-0 z-50 flex items-center justify-center srl-modal-backdrop p-4 overscroll-contain">
+      <div className="animate-modal-pop bg-white rounded-2xl border border-[#E4E4E4] shadow-2xl w-full max-w-lg overflow-hidden flex flex-col max-h-[90vh]">
+        <div className="px-6 py-4 border-b border-[#E4E4E4] flex justify-between items-center bg-[#F7F7F7]">
           <div className="flex items-center gap-2">
-            <Upload className="w-5 h-5 text-blue-600" />
-            <h3 className="text-lg font-bold text-gray-900">Upload Document</h3>
+            <Upload className="w-5 h-5 text-[#111111]" />
+            <h3 className="text-lg font-bold text-[#0A0A0A]">Upload Document</h3>
           </div>
-          <button onClick={onClose} className="text-gray-400 hover:text-gray-600">
+          <button type="button" onClick={onClose} className="text-[#595959] hover:text-[#0A0A0A] rounded-full p-1 hover:bg-[#F0F0F0]">
             <X className="w-5 h-5" />
           </button>
         </div>
 
-        <form onSubmit={handleSubmit} className="p-6 space-y-4 overflow-y-auto">
+        <form onSubmit={handleSubmit} className="srl-scroll-region p-6 space-y-4 overflow-y-auto overscroll-contain">
           {uploadError && (
-            <div className="p-3 bg-red-50 border border-red-200 text-red-700 text-sm rounded-md flex items-center gap-2">
+            <div className="p-3 bg-red-50 border border-red-200 text-red-700 text-sm rounded-lg flex items-center gap-2" role="alert">
               <AlertTriangle className="w-4 h-4 flex-shrink-0" />
               <span>{uploadError}</span>
             </div>
@@ -734,13 +864,14 @@ function UploadModal({ onClose, onSuccess }: UploadModalProps) {
 
           {/* Associated Entity Type */}
           <div>
-            <label className="block text-xs font-semibold text-gray-700 uppercase mb-1">
+            <label htmlFor="upload-entity-type" className="block text-xs font-semibold text-[#4A4A4A] uppercase mb-1">
               Associated Entity Type *
             </label>
             <select
+              id="upload-entity-type"
               value={entityType}
-              onChange={(e) => setEntityType(e.target.value as any)}
-              className="w-full px-3 py-2 text-sm border border-gray-300 rounded-md focus:ring-1 focus:ring-blue-500 bg-white"
+              onChange={(e) => handleEntityTypeChange(e.target.value as UploadDocumentPayload['entity_type'])}
+              className="w-full px-3 py-2 text-sm border border-[#CFCFCF] rounded-lg focus:border-[#111111] focus:ring-1 focus:ring-[#111111] bg-white"
             >
               {ENTITY_TYPES.map((e) => (
                 <option key={e.value} value={e.value}>
@@ -750,75 +881,93 @@ function UploadModal({ onClose, onSuccess }: UploadModalProps) {
             </select>
           </div>
 
-          {/* Entity ID / UUID */}
+          {/* Human-readable Entity Selector (Replaces manual UUID input) */}
           <div>
-            <label className="block text-xs font-semibold text-gray-700 uppercase mb-1">
-              Associated Entity ID (UUID) *
-            </label>
-            <input
-              type="text"
-              placeholder="e.g. 550e8400-e29b-41d4-a716-446655440000"
-              value={entityId}
-              onChange={(e) => setEntityId(e.target.value)}
-              className="w-full px-3 py-2 text-sm border border-gray-300 rounded-md focus:ring-1 focus:ring-blue-500"
+            <SearchableCombobox
+              id="upload-entity-record"
+              label={`Select ${selectedEntityLabel}`}
               required
+              allowCreate={false}
+              disabled={isEntitiesLoading}
+              value={entityId}
+              options={entityOptions}
+              onSelect={(id) => {
+                setEntityId(id);
+                setUploadError(null);
+              }}
+              onClear={() => setEntityId('')}
+              placeholder={isEntitiesLoading ? `Loading ${selectedEntityLabel.toLowerCase()} records...` : `Search and select ${selectedEntityLabel.toLowerCase()}...`}
             />
-            <p className="text-[11px] text-gray-500 mt-1">
-              Must match an existing record of the chosen entity type.
-            </p>
           </div>
 
-          {/* Document Type */}
+          {/* Document Type (Scoped strictly by entity business rules) */}
           <div>
-            <label className="block text-xs font-semibold text-gray-700 uppercase mb-1">
+            <label htmlFor="upload-doc-type" className="block text-xs font-semibold text-[#4A4A4A] uppercase mb-1">
               Document Type *
             </label>
             <select
+              id="upload-doc-type"
               value={documentType}
-              onChange={(e) => setDocumentType(e.target.value)}
-              className="w-full px-3 py-2 text-sm border border-gray-300 rounded-md focus:ring-1 focus:ring-blue-500 bg-white"
+              onChange={(e) => {
+                setDocumentType(e.target.value);
+                setUploadError(null);
+              }}
+              className="w-full px-3 py-2 text-sm border border-[#CFCFCF] rounded-lg focus:border-[#111111] focus:ring-1 focus:ring-[#111111] bg-white"
             >
-              {DOCUMENT_TYPES.map((type) => (
-                <option key={type} value={type}>
-                  {type}
+              {docOptions.map((opt) => (
+                <option key={opt.value} value={opt.value}>
+                  {opt.label}{entityType === 'OWN_FLEET_VEHICLE' && opt.requiresExpiry ? ' *' : ''}
                 </option>
               ))}
             </select>
-            {documentType === 'OTHER' && (
+            {entityType === 'MARKET_VEHICLE' && (
+              <p className="text-[11px] text-[#595959] mt-1">
+                Market Vehicles accept only <strong>POD</strong> and <strong>Bill</strong> documents (no expiration dates allowed).
+              </p>
+            )}
+            {entityType !== 'MARKET_VEHICLE' && entityType !== 'OWN_FLEET_VEHICLE' && documentType === 'OTHER' && (
               <input
                 type="text"
                 placeholder="Enter custom document type..."
                 value={customDocType}
                 onChange={(e) => setCustomDocType(e.target.value)}
-                className="w-full mt-2 px-3 py-2 text-sm border border-gray-300 rounded-md focus:ring-1 focus:ring-blue-500"
+                className="w-full mt-2 px-3 py-2 text-sm border border-[#CFCFCF] rounded-lg focus:border-[#111111] focus:ring-1 focus:ring-[#111111]"
                 required
               />
             )}
           </div>
 
-          {/* Expiry Date (Optional / Recommended for Compliance) */}
-          <div>
-            <DatePicker
-              label="Document Expiry Date (Optional)"
-              value={expiryDate}
-              onChange={setExpiryDate}
-              placeholder="Select expiry date"
-            />
-            <p className="text-[11px] text-gray-500 mt-1">
-              Recommended for Own-Fleet compliance documents (RC, Fitness, Insurance, Pollution, Permit).
-            </p>
-          </div>
+          {/* Expiry Date — Hidden completely for Market Vehicles, mandatory for Own Fleet compliance docs */}
+          {!expiryDisabled && (
+            <div>
+              <DatePicker
+                id="upload-expiry-date"
+                label={expiryMandatory ? 'Document Expiry Date (Required)' : 'Document Expiry Date (Optional)'}
+                required={expiryMandatory}
+                clearable={!expiryMandatory}
+                value={expiryDate}
+                onChange={setExpiryDate}
+                placeholder="Select expiry date"
+              />
+              <p className="text-[11px] text-[#595959] mt-1">
+                {entityType === 'OWN_FLEET_VEHICLE'
+                  ? 'Expiry date is mandatory for RC, Insurance, PUC, Fitness, and Permit documents.'
+                  : 'Optional expiry date for tracking validity.'}
+              </p>
+            </div>
+          )}
 
           {/* Drag-and-drop File Dropzone */}
           <FileDropzone
             label="Select File(s) *"
+            maxSizeMb={10}
             multiple
             files={selectedFiles}
             onFilesChange={setSelectedFiles}
-            helperText="Drag & drop or choose PDF, JPG, PNG (max 15 MB each)"
+            helperText="Drag & drop or choose PDF, JPG, PNG, WEBP (max 10 MB each)"
           />
 
-          <div className="flex justify-end gap-2 pt-4 border-t border-gray-100">
+          <div className="flex justify-end gap-2 pt-4 border-t border-[#E4E4E4]">
             <Button type="button" variant="ghost" onClick={onClose} disabled={isSubmitting}>
               Cancel
             </Button>
@@ -881,7 +1030,7 @@ function PreviewModal({ doc, previewUrl, isLoading, error, onClose, onDownload }
         <div className="p-4 flex-1 overflow-auto flex items-center justify-center bg-gray-100 min-h-[400px]">
           {isLoading ? (
             <div className="text-center text-gray-500">
-              <RefreshCw className="w-8 h-8 animate-spin mx-auto text-blue-600 mb-2" />
+              <RefreshCw className="w-8 h-8 animate-spin mx-auto text-[#111111] mb-2" />
               <p className="text-sm">Retrieving secure file stream...</p>
             </div>
           ) : error ? (
@@ -938,10 +1087,13 @@ interface ReplaceModalProps {
 
 function ReplaceModal({ doc, onClose, onSuccess }: ReplaceModalProps) {
   const [newFile, setNewFile] = useState<File | null>(null);
-  const [expiryDate, setExpiryDate] = useState(doc.expiry_date || '');
+  const [expiryDate, setExpiryDate] = useState(doc.expiry_date ? doc.expiry_date.slice(0, 10) : '');
   const [reason, setReason] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
+
+  const expiryDisabled = isExpiryDisallowed(doc.entity_type);
+  const expiryMandatory = isExpiryRequired(doc.entity_type, doc.document_type);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -952,6 +1104,16 @@ function ReplaceModal({ doc, onClose, onSuccess }: ReplaceModalProps) {
       return;
     }
 
+    if (newFile.size > 10 * 1024 * 1024) {
+      setError('File size must not exceed 10 MB.');
+      return;
+    }
+
+    if (expiryMandatory && !expiryDate) {
+      setError(`Expiry date is mandatory for Own Fleet ${doc.document_type} documents.`);
+      return;
+    }
+
     if (!reason.trim() || reason.trim().length < 5) {
       setError('A valid replacement reason (at least 5 characters) is required for audit history.');
       return;
@@ -959,84 +1121,89 @@ function ReplaceModal({ doc, onClose, onSuccess }: ReplaceModalProps) {
 
     setIsSubmitting(true);
     try {
+      const file_content_base64 = await readFileAsBase64(newFile);
       await replaceDocument(doc.id, {
-        original_name: newFile.name,
-        mime_type: newFile.type || 'application/octet-stream',
+        file_name: newFile.name,
+        mime_type: newFile.type || 'application/pdf',
         file_size_bytes: newFile.size,
-        expiry_date: expiryDate ? expiryDate : null,
+        file_content_base64,
+        expiry_date: expiryDisabled ? null : expiryDate ? expiryDate : null,
         reason: reason.trim(),
       });
       onSuccess(`Document "${doc.original_name}" replaced with "${newFile.name}".`);
     } catch (err: any) {
       console.error('Replace failed:', err);
-      setError(err.response?.data?.message || err.message || 'Failed to replace document.');
+      setError(err.response?.data?.message || err.response?.data?.error?.message || err.message || 'Failed to replace document.');
     } finally {
       setIsSubmitting(false);
     }
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center srl-modal-backdrop p-4">
-      <div className="bg-white rounded-lg shadow-xl w-full max-w-lg overflow-hidden flex flex-col">
-        <div className="px-6 py-4 border-b border-gray-200 flex justify-between items-center bg-amber-50">
+    <div className="fixed inset-0 z-50 flex items-center justify-center srl-modal-backdrop p-4 overscroll-contain">
+      <div className="animate-modal-pop bg-white rounded-2xl border border-[#E4E4E4] shadow-2xl w-full max-w-lg max-h-[90vh] overflow-hidden flex flex-col">
+        <div className="px-6 py-4 border-b border-[#E4E4E4] flex justify-between items-center bg-[#FDEEE8]">
           <div className="flex items-center gap-2">
-            <RefreshCw className="w-5 h-5 text-amber-600" />
-            <h3 className="text-lg font-bold text-gray-900">Replace Document (Owner Authority)</h3>
+            <RefreshCw className="w-5 h-5 text-[#B8390F]" />
+            <h3 className="text-lg font-bold text-[#0A0A0A]">Replace Document (Owner Authority)</h3>
           </div>
-          <button onClick={onClose} className="text-gray-400 hover:text-gray-600">
+          <button type="button" onClick={onClose} className="text-[#595959] hover:text-[#0A0A0A] rounded-full p-1 hover:bg-white/60">
             <X className="w-5 h-5" />
           </button>
         </div>
 
-        <form onSubmit={handleSubmit} className="p-6 space-y-4">
-          <div className="p-3 bg-amber-50 border border-amber-200 text-amber-900 text-xs rounded-md">
+        <form onSubmit={handleSubmit} className="srl-scroll-region p-6 space-y-4 overflow-y-auto overscroll-contain">
+          <div className="p-3 bg-[#FDEEE8]/60 border border-[#F8A888]/60 text-[#7C2D12] text-xs rounded-lg">
             Replacing this document will archive the existing version and upload the new file linked to the same business entity. The audit log will record your replacement reason.
           </div>
 
           {error && (
-            <div className="p-3 bg-red-50 border border-red-200 text-red-700 text-sm rounded-md flex items-center gap-2">
+            <div className="p-3 bg-red-50 border border-red-200 text-red-700 text-sm rounded-lg flex items-center gap-2" role="alert">
               <AlertTriangle className="w-4 h-4 flex-shrink-0" />
               <span>{error}</span>
             </div>
           )}
 
           <div>
-            <span className="text-xs font-semibold text-gray-500 uppercase">Target Document:</span>
-            <p className="text-sm font-semibold text-gray-800">{doc.original_name}</p>
-            <p className="text-xs text-gray-500">
+            <span className="text-xs font-semibold text-[#595959] uppercase">Target Document:</span>
+            <p className="text-sm font-semibold text-[#0A0A0A]">{doc.original_name}</p>
+            <p className="text-xs text-[#595959]">
               Type: {doc.document_type} • Linked: {doc.entity_reference || doc.entity_id}
             </p>
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-gray-700 uppercase mb-1">
-              New File *
+            <label className="block text-xs font-semibold text-[#4A4A4A] uppercase mb-1">
+              New File (PDF, JPG, PNG, WEBP · Max 10 MB) *
             </label>
             <input
               type="file"
+              accept=".pdf,.jpg,.jpeg,.png,.webp"
               onChange={(e) => {
                 if (e.target.files && e.target.files[0]) {
                   setNewFile(e.target.files[0]);
                 }
               }}
-              className="w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-md file:border-0 file:text-sm file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100"
+              className="w-full text-sm text-[#4A4A4A] file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-semibold file:bg-[#111111] file:text-white hover:file:bg-[#1F1F1F] file:cursor-pointer"
             />
           </div>
 
-          <div>
-            <label className="block text-xs font-semibold text-gray-700 uppercase mb-1">
-              New Expiry Date (Optional)
-            </label>
-            <input
-              type="date"
-              value={expiryDate}
-              onChange={(e) => setExpiryDate(e.target.value)}
-              className="w-full px-3 py-2 text-sm border border-gray-300 rounded-md focus:ring-1 focus:ring-blue-500 bg-white"
-            />
-          </div>
+          {!expiryDisabled && (
+            <div>
+              <DatePicker
+                id="replace-expiry-date"
+                label={expiryMandatory ? 'New Expiry Date (Required)' : 'New Expiry Date (Optional)'}
+                required={expiryMandatory}
+                clearable={!expiryMandatory}
+                value={expiryDate}
+                onChange={setExpiryDate}
+                placeholder="Select expiry date"
+              />
+            </div>
+          )}
 
           <div>
-            <label className="block text-xs font-semibold text-gray-700 uppercase mb-1">
+            <label className="block text-xs font-semibold text-[#4A4A4A] uppercase mb-1">
               Replacement Reason (Mandatory Audit Requirement) *
             </label>
             <textarea
@@ -1044,12 +1211,12 @@ function ReplaceModal({ doc, onClose, onSuccess }: ReplaceModalProps) {
               placeholder="e.g. Renewed fitness certificate uploaded from RTO."
               value={reason}
               onChange={(e) => setReason(e.target.value)}
-              className="w-full px-3 py-2 text-sm border border-gray-300 rounded-md focus:ring-1 focus:ring-blue-500"
+              className="w-full px-3 py-2 text-sm border border-[#CFCFCF] rounded-lg focus:border-[#111111] focus:ring-1 focus:ring-[#111111]"
               required
             />
           </div>
 
-          <div className="flex justify-end gap-2 pt-4 border-t border-gray-100">
+          <div className="flex justify-end gap-2 pt-4 border-t border-[#E4E4E4]">
             <Button type="button" variant="ghost" onClick={onClose} disabled={isSubmitting}>
               Cancel
             </Button>
@@ -1137,7 +1304,7 @@ function DeleteModal({ doc, onClose, onSuccess }: DeleteModalProps) {
               placeholder="e.g. Document was uploaded in error for wrong trip."
               value={reason}
               onChange={(e) => setReason(e.target.value)}
-              className="w-full px-3 py-2 text-sm border border-gray-300 rounded-md focus:ring-1 focus:ring-blue-500"
+              className="w-full px-3 py-2 text-sm border border-gray-300 rounded-md focus:ring-1 focus:ring-[#111111]"
               required
             />
           </div>

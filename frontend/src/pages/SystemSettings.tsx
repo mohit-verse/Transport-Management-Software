@@ -140,7 +140,7 @@ export default function SystemSettings() {
           <Card>
             <CardHeader>
               <div className="flex items-center gap-2 font-semibold text-[#111827]">
-                <Building2 className="h-4 w-4 text-[#2563EB]" />
+                <Building2 className="h-4 w-4 text-[#111111]" />
                 Business Profile
               </div>
             </CardHeader>
@@ -176,7 +176,7 @@ export default function SystemSettings() {
               <CardHeader>
                 <div className="flex items-center justify-between">
                   <span className="flex items-center gap-2 font-semibold text-[#111827]">
-                    <Calendar className="h-4 w-4 text-[#2563EB]" />
+                    <Calendar className="h-4 w-4 text-[#111111]" />
                     Financial Years
                   </span>
                   <Button size="sm" variant="secondary" onClick={() => setShowFyModal(true)}>
@@ -210,10 +210,10 @@ export default function SystemSettings() {
               <CardHeader>
                 <div className="flex items-center justify-between">
                   <span className="flex items-center gap-2 font-semibold text-[#111827]">
-                    <Database className="h-4 w-4 text-[#2563EB]" />
+                    <Database className="h-4 w-4 text-[#111111]" />
                     Local Database &amp; Storage
                   </span>
-                  <Link to="/settings/sync" className="text-xs font-medium text-[#2563EB] hover:underline">
+                  <Link to="/settings/sync" className="text-xs font-medium text-[#111111] hover:underline">
                     Open Sync Center
                   </Link>
                 </div>
@@ -250,7 +250,7 @@ export default function SystemSettings() {
             <CardHeader>
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <span className="flex items-center gap-2 font-semibold text-[#111827]">
-                  <History className="h-4 w-4 text-[#2563EB]" />
+                  <History className="h-4 w-4 text-[#111111]" />
                   System Audit Log (Append-Only)
                 </span>
                 <div className="w-52">

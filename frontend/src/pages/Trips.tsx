@@ -112,7 +112,7 @@ export const TripsPage = () => {
                 placeholder="Search trip no, vehicle, party, route, LR..."
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                className="h-10 w-full rounded-lg border border-gray-300 bg-white pl-9 pr-3 text-sm text-[#111827] placeholder:text-[#94A3B8] transition-colors focus:border-[#2563EB] focus:outline-none focus:ring-2 focus:ring-[#2563EB]/15"
+                className="h-10 w-full rounded-lg border border-gray-300 bg-white pl-9 pr-3 text-sm text-[#111827] placeholder:text-[#94A3B8] transition-colors focus:border-[#111111] focus:outline-none focus:ring-2 focus:ring-[#111111]/15"
               />
             </div>
             <div className="w-full sm:w-48">
@@ -169,13 +169,13 @@ export const TripsPage = () => {
                   tabIndex={0}
                   onClick={() => navigate(`/trips/${trip.id}`, { state: backState })}
                   onKeyDown={(e) => handleCardKeyDown(e, idx, trip.id)}
-                  className="group flex cursor-pointer flex-col justify-between rounded-xl border border-gray-200 bg-white p-4 shadow-xs transition-all duration-150 hover:border-[#93C5FD] hover:shadow-md focus-visible:border-[#2563EB] focus-visible:ring-2 focus-visible:ring-[#2563EB]/25"
+                  className="group flex cursor-pointer flex-col justify-between rounded-xl border border-gray-200 bg-white p-4 shadow-xs transition-all duration-150 hover:border-[#CFCFCF] hover:shadow-md focus-visible:border-[#111111] focus-visible:ring-2 focus-visible:ring-[#111111]/25"
                 >
                   <div>
                     {/* Header: Trip No + Status */}
                     <div className="flex items-start justify-between gap-2">
                       <div className="min-w-0">
-                        <div className="truncate font-mono text-sm font-bold text-[#2563EB] group-hover:text-[#1D4ED8]">
+                        <div className="truncate font-mono text-sm font-bold text-[#111111] group-hover:text-[#1F1F1F]">
                           {trip.trip_number}
                         </div>
                         <div className="mt-1 flex flex-wrap items-center gap-1.5">
@@ -200,7 +200,7 @@ export const TripsPage = () => {
                     {/* Route Strip */}
                     <div className="mt-3.5 flex items-center gap-2 rounded-lg bg-[#F8FAFC] px-3 py-2 text-xs">
                       <span className="truncate font-semibold text-[#111827]">{trip.route_from || '—'}</span>
-                      <ArrowRight className="h-3.5 w-3.5 flex-shrink-0 text-[#2563EB]" />
+                      <ArrowRight className="h-3.5 w-3.5 flex-shrink-0 text-[#111111]" />
                       <span className="truncate font-semibold text-[#111827]">{trip.route_to || '—'}</span>
                     </div>
 
@@ -238,7 +238,7 @@ export const TripsPage = () => {
                     ) : (
                       <span className="text-[#94A3B8]">Open trip details</span>
                     )}
-                    <span className="font-medium text-[#2563EB] opacity-80 transition-transform group-hover:translate-x-0.5 group-hover:opacity-100">
+                    <span className="font-medium text-[#111111] opacity-80 transition-transform group-hover:translate-x-0.5 group-hover:opacity-100">
                       View →
                     </span>
                   </div>

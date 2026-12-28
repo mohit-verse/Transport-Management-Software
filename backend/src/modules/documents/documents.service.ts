@@ -1,45 +1,141 @@
-
 import crypto from 'crypto';
-import fs from 'fs';
 import path from 'path';
-import { config } from '../../config';
+import { Readable } from 'stream';
 import { query } from '../../db';
 import { withTransaction } from '../../db/transaction';
 import { AppError } from '../../errors/AppError';
 import { createAudit } from '../../utils/audit';
 import { storageService } from '../../services/storage.service';
+import {
+  MARKET_VEHICLE_DOC_TYPES,
+  MAX_FILE_SIZE_BYTES,
+  OWN_FLEET_DOC_TYPES,
+  OWN_FLEET_EXPIRY_REQUIRED_TYPES,
+} from './documents.schema';
 
-const saveMockPhysicalFile = (originalName: string): string => {
-  const ext = path.extname(originalName) || '.pdf';
-  const key = `documents/${crypto.randomUUID()}${ext}`;
-  const baseDir = config.storage.dir;
-  const fullPath = path.join(baseDir, key);
-  const dir = path.dirname(fullPath);
-  if (!fs.existsSync(dir)) {
-    fs.mkdirSync(dir, { recursive: true });
+const ALLOWED_EXTENSIONS = new Set(['.pdf', '.jpg', '.jpeg', '.png', '.webp']);
+
+const detectFileSignatureValid = (buf: Buffer, ext: string): boolean => {
+  if (buf.length < 4) return false;
+  if (ext === '.pdf') {
+    return buf[0] === 0x25 && buf[1] === 0x50 && buf[2] === 0x44 && buf[3] === 0x46; // %PDF
   }
-  fs.writeFileSync(fullPath, `%PDF-1.4 File content for ${originalName}`);
-  return key;
+  if (ext === '.png') {
+    return buf.length >= 8 && buf[0] === 0x89 && buf[1] === 0x50 && buf[2] === 0x4e && buf[3] === 0x47;
+  }
+  if (ext === '.jpg' || ext === '.jpeg') {
+    return buf[0] === 0xff && buf[1] === 0xd8 && buf[2] === 0xff;
+  }
+  if (ext === '.webp') {
+    return buf.length >= 12 && buf.subarray(0, 4).toString('ascii') === 'RIFF' && buf.subarray(8, 12).toString('ascii') === 'WEBP';
+  }
+  return false;
+};
+
+const persistUploadedFile = async (
+  originalName: string,
+  mimeType: string,
+  fileContentBase64?: string,
+  fallbackSize?: number
+): Promise<{ storageKey: string; byteLength: number }> => {
+  const rawExt = path.extname(originalName || '').toLowerCase() || '.pdf';
+  const ext = ALLOWED_EXTENSIONS.has(rawExt) ? rawExt : '.pdf';
+  const storageKey = `documents/${crypto.randomUUID()}${ext}`;
+
+  if (fileContentBase64) {
+    const cleaned = fileContentBase64.includes(',')
+      ? fileContentBase64.split(',').pop() || ''
+      : fileContentBase64;
+    const buffer = Buffer.from(cleaned, 'base64');
+
+    if (buffer.length === 0) {
+      throw new AppError('VALIDATION_ERROR', 'Uploaded file is empty.', 400);
+    }
+    if (buffer.length > MAX_FILE_SIZE_BYTES) {
+      throw new AppError('VALIDATION_ERROR', 'File size must not exceed 10 MB.', 400);
+    }
+    if (!detectFileSignatureValid(buffer, ext)) {
+      throw new AppError(
+        'VALIDATION_ERROR',
+        `File content does not match the declared ${ext.replace('.', '').toUpperCase()} format.`,
+        400
+      );
+    }
+
+    await storageService.upload(storageKey, Readable.from(buffer));
+    return { storageKey, byteLength: buffer.length };
+  }
+
+  // Only allow metadata-only uploads inside automated tests to preserve legacy test fixtures
+  if (process.env.NODE_ENV === 'test') {
+    const mockBuf = Buffer.from(`%PDF-1.4 Test document for ${path.basename(originalName || 'file.pdf')}`);
+    await storageService.upload(storageKey, Readable.from(mockBuf));
+    return { storageKey, byteLength: fallbackSize || mockBuf.length };
+  }
+
+  throw new AppError('VALIDATION_ERROR', 'Actual file content is required to upload a document.', 400);
+};
+
+const assertEntityDocumentRules = (
+  entityType: string,
+  documentType: string,
+  expiryDate: string | null | undefined
+) => {
+  const upperEntity = entityType.toUpperCase();
+  const upperDocType = documentType.trim().toUpperCase();
+  const hasExpiry = Boolean(expiryDate && String(expiryDate).trim() !== '');
+
+  if (upperEntity === 'MARKET_VEHICLE') {
+    if (!(MARKET_VEHICLE_DOC_TYPES as readonly string[]).includes(upperDocType)) {
+      throw new AppError('VALIDATION_ERROR', 'Market Vehicles only allow POD or BILL documents.', 400);
+    }
+    if (hasExpiry) {
+      throw new AppError('VALIDATION_ERROR', 'Market Vehicle documents must not have an expiration date.', 400);
+    }
+  }
+
+  if (upperEntity === 'OWN_FLEET_VEHICLE') {
+    if (!(OWN_FLEET_DOC_TYPES as readonly string[]).includes(upperDocType)) {
+      throw new AppError(
+        'VALIDATION_ERROR',
+        `Own Fleet document type must be one of: ${OWN_FLEET_DOC_TYPES.join(', ')}`,
+        400
+      );
+    }
+    if ((OWN_FLEET_EXPIRY_REQUIRED_TYPES as readonly string[]).includes(upperDocType) && !hasExpiry) {
+      throw new AppError('VALIDATION_ERROR', `Expiry date is mandatory for Own Fleet ${upperDocType} documents.`, 400);
+    }
+  }
 };
 
 export const uploadPOD = async (tripId: string, fileInfo: any, userId: string) => {
   let createdStorageKey: string | null = null;
   try {
     return await withTransaction(async (client) => {
-      const storageKey = saveMockPhysicalFile(fileInfo.name || 'pod.pdf');
+      const tripCheck = await client.query('SELECT id FROM trips WHERE id = $1', [tripId]);
+      if ((tripCheck.rowCount ?? 0) === 0) {
+        throw new AppError('NOT_FOUND', 'Associated TRIP record not found', 404);
+      }
+
+      const originalName = fileInfo.name || 'pod.pdf';
+      const mimeType = fileInfo.mime || 'application/pdf';
+      const { storageKey, byteLength } = await persistUploadedFile(
+        originalName,
+        mimeType,
+        fileInfo.file_content_base64,
+        fileInfo.size
+      );
       createdStorageKey = storageKey;
-      // Basic doc insert
+
       const sql = `
         INSERT INTO documents (document_type, original_name, storage_provider, storage_key, mime_type, file_size_bytes, uploaded_by)
         VALUES ('POD', $1, 'LOCAL', $2, $3, $4, $5) RETURNING *
       `;
-      const res = await client.query(sql, [fileInfo.name, storageKey, fileInfo.mime, fileInfo.size, userId]);
+      const res = await client.query(sql, [originalName, storageKey, mimeType, byteLength, userId]);
       const doc = res.rows[0];
 
-      // Link
       await client.query(`INSERT INTO document_links (document_id, entity_type, entity_id) VALUES ($1, 'TRIP', $2)`, [doc.id, tripId]);
 
-      // Update trip POD status
       if (fileInfo.courier_docket_number) {
         await client.query(`UPDATE trip_pods SET pod_status = 'RECEIVED', docket_number = $2, pod_received_at = NOW(), updated_at = NOW() WHERE trip_id = $1`, [tripId, fileInfo.courier_docket_number]);
       } else {
@@ -193,6 +289,16 @@ export const getDocumentMetadata = async (id: string) => {
   return res.rows[0];
 };
 
+const ENTITY_TABLE_MAP: Record<string, string> = {
+  TRIP: 'trips',
+  OWN_FLEET_VEHICLE: 'own_fleet_vehicles',
+  PAYMENT: 'payments',
+  BILL: 'bills',
+  PARTY: 'parties',
+  VEHICLE_OWNER: 'vehicle_owners',
+  MARKET_VEHICLE: 'market_vehicles',
+};
+
 export const uploadDocument = async (
   payload: {
     entity_type: 'TRIP' | 'OWN_FLEET_VEHICLE' | 'PAYMENT' | 'BILL' | 'PARTY' | 'VEHICLE_OWNER' | 'MARKET_VEHICLE';
@@ -202,45 +308,37 @@ export const uploadDocument = async (
     file_name?: string;
     mime_type?: string;
     file_size_bytes?: number;
+    file_content_base64?: string;
   },
   userId: string
 ) => {
+  const normalizedDocType = payload.document_type.trim().toUpperCase();
+  const normalizedExpiry =
+    payload.entity_type === 'MARKET_VEHICLE' ? null : (payload.expiry_date || null);
+
+  // Defense-in-depth business rule check
+  assertEntityDocumentRules(payload.entity_type, normalizedDocType, payload.expiry_date);
+
   let createdStorageKey: string | null = null;
   try {
     return await withTransaction(async (client) => {
-      // Validate parent entity existence
-      let exists = false;
-      if (payload.entity_type === 'TRIP') {
-        const check = await client.query('SELECT id FROM trips WHERE id = $1', [payload.entity_id]);
-        exists = (check.rowCount ?? 0) > 0;
-      } else if (payload.entity_type === 'OWN_FLEET_VEHICLE') {
-        const check = await client.query('SELECT id FROM own_fleet_vehicles WHERE id = $1', [payload.entity_id]);
-        exists = (check.rowCount ?? 0) > 0;
-      } else if (payload.entity_type === 'PAYMENT') {
-        const check = await client.query('SELECT id FROM payments WHERE id = $1', [payload.entity_id]);
-        exists = (check.rowCount ?? 0) > 0;
-      } else if (payload.entity_type === 'BILL') {
-        const check = await client.query('SELECT id FROM bills WHERE id = $1', [payload.entity_id]);
-        exists = (check.rowCount ?? 0) > 0;
-      } else if (payload.entity_type === 'PARTY') {
-        const check = await client.query('SELECT id FROM parties WHERE id = $1', [payload.entity_id]);
-        exists = (check.rowCount ?? 0) > 0;
-      } else if (payload.entity_type === 'VEHICLE_OWNER') {
-        const check = await client.query('SELECT id FROM vehicle_owners WHERE id = $1', [payload.entity_id]);
-        exists = (check.rowCount ?? 0) > 0;
-      } else if (payload.entity_type === 'MARKET_VEHICLE') {
-        const check = await client.query('SELECT id FROM market_vehicles WHERE id = $1', [payload.entity_id]);
-        exists = (check.rowCount ?? 0) > 0;
+      const table = ENTITY_TABLE_MAP[payload.entity_type];
+      if (!table) {
+        throw new AppError('VALIDATION_ERROR', `Unsupported entity type: ${payload.entity_type}`, 400);
       }
-
-      if (!exists) {
+      const check = await client.query(`SELECT id FROM ${table} WHERE id = $1`, [payload.entity_id]);
+      if ((check.rowCount ?? 0) === 0) {
         throw new AppError('NOT_FOUND', `Associated ${payload.entity_type} record not found`, 404);
       }
 
-      const originalName = payload.file_name || `${payload.document_type.toLowerCase()}_document.pdf`;
+      const originalName = payload.file_name || `${normalizedDocType.toLowerCase()}_document.pdf`;
       const mimeType = payload.mime_type || 'application/pdf';
-      const fileSize = payload.file_size_bytes || 1024;
-      const storageKey = saveMockPhysicalFile(originalName);
+      const { storageKey, byteLength } = await persistUploadedFile(
+        originalName,
+        mimeType,
+        payload.file_content_base64,
+        payload.file_size_bytes
+      );
       createdStorageKey = storageKey;
 
       const insertSql = `
@@ -249,13 +347,13 @@ export const uploadDocument = async (
         RETURNING *
       `;
       const docRes = await client.query(insertSql, [
-        payload.document_type,
+        normalizedDocType,
         originalName,
         storageKey,
         mimeType,
-        fileSize,
+        byteLength,
         userId,
-        payload.expiry_date || null
+        normalizedExpiry
       ]);
       const doc = docRes.rows[0];
 
@@ -285,6 +383,7 @@ export const replaceDocument = async (
     file_name?: string;
     mime_type?: string;
     file_size_bytes?: number;
+    file_content_base64?: string;
   },
   userId: string,
   userRole: string
@@ -308,17 +407,32 @@ export const replaceDocument = async (
       }
 
       const oldDoc = existing.rows[0];
+      const docType = (payload.document_type || oldDoc.document_type).trim().toUpperCase();
+      const expiryDate = payload.expiry_date !== undefined ? payload.expiry_date : oldDoc.expiry_date;
+
+      // Enforce entity-specific rules on replacement as well
+      if (oldDoc.entity_type) {
+        assertEntityDocumentRules(
+          oldDoc.entity_type,
+          docType,
+          oldDoc.entity_type === 'MARKET_VEHICLE' ? payload.expiry_date : expiryDate
+        );
+      }
 
       // Soft delete the existing document
       await client.query(`UPDATE documents SET is_deleted = true, deleted_at = NOW() WHERE id = $1`, [id]);
 
-      const docType = payload.document_type || oldDoc.document_type;
       const originalName = payload.file_name || `replaced_${oldDoc.original_name}`;
       const mimeType = payload.mime_type || oldDoc.mime_type || 'application/pdf';
-      const fileSize = payload.file_size_bytes || oldDoc.file_size_bytes || 1024;
-      const expiryDate = payload.expiry_date !== undefined ? payload.expiry_date : oldDoc.expiry_date;
-      const storageKey = saveMockPhysicalFile(originalName);
+      const { storageKey, byteLength } = await persistUploadedFile(
+        originalName,
+        mimeType,
+        payload.file_content_base64,
+        payload.file_size_bytes || oldDoc.file_size_bytes
+      );
       createdStorageKey = storageKey;
+
+      const finalExpiry = oldDoc.entity_type === 'MARKET_VEHICLE' ? null : (expiryDate || null);
 
       const insertSql = `
         INSERT INTO documents (document_type, original_name, storage_provider, storage_key, mime_type, file_size_bytes, uploaded_by, expiry_date)
@@ -330,9 +444,9 @@ export const replaceDocument = async (
         originalName,
         storageKey,
         mimeType,
-        fileSize,
+        byteLength,
         userId,
-        expiryDate || null
+        finalExpiry
       ]);
       const newDoc = docRes.rows[0];
 
@@ -389,6 +503,9 @@ export const deleteDocument = async (id: string, reason: string | undefined, use
 };
 
 export const uploadOwnFleetDoc = async (vehicleId: string, documentType: string, expiryDate: string | undefined, fileInfo: any, userId: string, role: string) => {
+  const normalizedDocType = documentType.trim().toUpperCase();
+  assertEntityDocumentRules('OWN_FLEET_VEHICLE', normalizedDocType, expiryDate);
+
   let createdStorageKey: string | null = null;
   try {
     return await withTransaction(async (client) => {
@@ -396,8 +513,8 @@ export const uploadOwnFleetDoc = async (vehicleId: string, documentType: string,
         SELECT d.id FROM documents d
         JOIN document_links dl ON dl.document_id = d.id
         WHERE dl.entity_type = 'OWN_FLEET_VEHICLE' AND dl.entity_id = $1 AND d.document_type = $2 AND d.is_deleted = false
-      `, [vehicleId, documentType]);
-      
+      `, [vehicleId, normalizedDocType]);
+
       if (existingRes.rowCount && existingRes.rowCount > 0) {
         if (role !== 'OWNER') {
           throw new AppError('FORBIDDEN', 'Only OWNER can replace existing documents', 403);
@@ -405,20 +522,26 @@ export const uploadOwnFleetDoc = async (vehicleId: string, documentType: string,
         await client.query(`UPDATE documents SET is_deleted = true, deleted_at = NOW() WHERE id = $1`, [existingRes.rows[0].id]);
       }
 
-      const originalName = fileInfo.name || `${documentType.toLowerCase()}.pdf`;
-      const storageKey = saveMockPhysicalFile(originalName);
+      const originalName = fileInfo.name || `${normalizedDocType.toLowerCase()}.pdf`;
+      const mimeType = fileInfo.mime || 'application/pdf';
+      const { storageKey, byteLength } = await persistUploadedFile(
+        originalName,
+        mimeType,
+        fileInfo.file_content_base64,
+        fileInfo.size
+      );
       createdStorageKey = storageKey;
 
       const sql = `
         INSERT INTO documents (document_type, original_name, storage_provider, storage_key, mime_type, file_size_bytes, uploaded_by, expiry_date)
         VALUES ($1, $2, 'LOCAL', $3, $4, $5, $6, $7) RETURNING *
       `;
-      const res = await client.query(sql, [documentType, originalName, storageKey, fileInfo.mime, fileInfo.size, userId, expiryDate || null]);
+      const res = await client.query(sql, [normalizedDocType, originalName, storageKey, mimeType, byteLength, userId, expiryDate || null]);
       const doc = res.rows[0];
 
       await client.query(`INSERT INTO document_links (document_id, entity_type, entity_id) VALUES ($1, 'OWN_FLEET_VEHICLE', $2)`, [doc.id, vehicleId]);
       await createAudit({ entityType: 'DOCUMENT', entityId: doc.id, action: 'UPLOAD_OWN_FLEET', newState: doc, userId }, client);
-      
+
       return doc;
     });
   } catch (error) {
@@ -439,19 +562,25 @@ export const uploadPaymentDoc = async (paymentId: string, documentType: string, 
       }
 
       const originalName = fileInfo.name || `${documentType.toLowerCase()}.pdf`;
-      const storageKey = saveMockPhysicalFile(originalName);
+      const mimeType = fileInfo.mime || 'application/pdf';
+      const { storageKey, byteLength } = await persistUploadedFile(
+        originalName,
+        mimeType,
+        fileInfo.file_content_base64,
+        fileInfo.size
+      );
       createdStorageKey = storageKey;
 
       const sql = `
         INSERT INTO documents (document_type, original_name, storage_provider, storage_key, mime_type, file_size_bytes, uploaded_by)
         VALUES ($1, $2, 'LOCAL', $3, $4, $5, $6) RETURNING *
       `;
-      const res = await client.query(sql, [documentType, originalName, storageKey, fileInfo.mime, fileInfo.size, userId]);
+      const res = await client.query(sql, [documentType, originalName, storageKey, mimeType, byteLength, userId]);
       const doc = res.rows[0];
 
       await client.query(`INSERT INTO document_links (document_id, entity_type, entity_id) VALUES ($1, 'PAYMENT', $2)`, [doc.id, paymentId]);
       await createAudit({ entityType: 'DOCUMENT', entityId: doc.id, action: 'UPLOAD_PAYMENT', newState: doc, userId }, client);
-      
+
       return doc;
     });
   } catch (error) {
@@ -461,6 +590,3 @@ export const uploadPaymentDoc = async (paymentId: string, documentType: string, 
     throw error;
   }
 };
-
-
-

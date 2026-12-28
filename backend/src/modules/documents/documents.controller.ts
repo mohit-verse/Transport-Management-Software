@@ -1,4 +1,3 @@
-
 import { Request, Response, NextFunction } from 'express';
 import * as service from './documents.service';
 import { storageService } from '../../services/storage.service';
@@ -13,18 +12,25 @@ const checkDocumentEntityAccess = (userRole: string, entityType?: string | null)
   }
 };
 
+const sanitizeHeaderFilename = (filename: string): string => {
+  const base = String(filename || 'document')
+    .replace(/[\r\n\0"\\]/g, '_')
+    .replace(/[^a-zA-Z0-9._\- ()]/g, '_')
+    .trim();
+  return base || 'document';
+};
+
 export const upload = async (req: Request, res: Response, next: NextFunction) => {
-  try { 
-    const mockFile = {
+  try {
+    const filePayload = {
       name: req.body.file_name || 'pod.pdf',
-      path: '/uploads/pod.pdf',
       mime: req.body.mime_type || 'application/pdf',
       size: req.body.file_size_bytes || 1024,
-      courier_docket_number: req.body.courier_docket_number
+      courier_docket_number: req.body.courier_docket_number,
+      file_content_base64: req.body.file_content_base64,
     };
-    res.status(201).json({ success: true, data: await service.uploadPOD(req.body.trip_id, mockFile, req.user!.id) }); 
-  } 
-  catch (error) { next(error); }
+    res.status(201).json({ success: true, data: await service.uploadPOD(req.body.trip_id, filePayload, req.user!.id) });
+  } catch (error) { next(error); }
 };
 
 export const list = async (req: Request, res: Response, next: NextFunction) => {
@@ -93,16 +99,16 @@ export const deleteDoc = async (req: Request, res: Response, next: NextFunction)
 
 export const uploadOwnFleetDoc = async (req: Request, res: Response, next: NextFunction) => {
   try {
-    const { vehicle_id, document_type, expiry_date, file_name, mime_type, file_size_bytes } = req.body;
-    const mockFile = {
+    const { vehicle_id, document_type, expiry_date, file_name, mime_type, file_size_bytes, file_content_base64 } = req.body;
+    const filePayload = {
       name: file_name || 'doc.pdf',
-      path: '/uploads/doc.pdf',
       mime: mime_type || 'application/pdf',
-      size: file_size_bytes || 1024
+      size: file_size_bytes || 1024,
+      file_content_base64,
     };
-    res.status(201).json({ 
-      success: true, 
-      data: await service.uploadOwnFleetDoc(vehicle_id, document_type, expiry_date, mockFile, req.user!.id, req.user!.role) 
+    res.status(201).json({
+      success: true,
+      data: await service.uploadOwnFleetDoc(vehicle_id, document_type, expiry_date, filePayload, req.user!.id, req.user!.role)
     });
   } catch (error) {
     next(error);
@@ -125,7 +131,7 @@ export const getFile = async (req: Request, res: Response, next: NextFunction) =
   try {
     const doc = await service.getDocumentMetadata(req.params.id as string);
     checkDocumentEntityAccess(req.user!.role, doc.entity_type);
-    
+
     // Check if file exists in storage without exposing internal filesystem path
     const fileExists = await storageService.exists(doc.storage_key);
     if (!fileExists) {
@@ -133,12 +139,14 @@ export const getFile = async (req: Request, res: Response, next: NextFunction) =
     }
 
     const stream = storageService.getStream(doc.storage_key);
-    
+    const safeName = sanitizeHeaderFilename(doc.original_name);
+
     res.setHeader('Content-Type', doc.mime_type || 'application/octet-stream');
-    res.setHeader('Content-Disposition', `attachment; filename="${doc.original_name}"`);
-    
+    res.setHeader('Content-Disposition', `attachment; filename="${safeName}"`);
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+
     stream.pipe(res);
-    
+
     stream.on('error', (err) => {
       console.error('Stream error:', err);
       if (!res.headersSent) {
@@ -154,19 +162,18 @@ export const getFile = async (req: Request, res: Response, next: NextFunction) =
 
 export const uploadPaymentDoc = async (req: Request, res: Response, next: NextFunction) => {
   try {
-    const { payment_id, document_type, file_name, mime_type, file_size_bytes } = req.body;
-    const mockFile = {
+    const { payment_id, document_type, file_name, mime_type, file_size_bytes, file_content_base64 } = req.body;
+    const filePayload = {
       name: file_name || 'payment_receipt.pdf',
-      path: '/uploads/payment_receipt.pdf',
       mime: mime_type || 'application/pdf',
-      size: file_size_bytes || 1024
+      size: file_size_bytes || 1024,
+      file_content_base64,
     };
     res.status(201).json({
       success: true,
-      data: await service.uploadPaymentDoc(payment_id, document_type, mockFile, req.user!.id)
+      data: await service.uploadPaymentDoc(payment_id, document_type, filePayload, req.user!.id)
     });
   } catch (error) {
     next(error);
   }
 };
-

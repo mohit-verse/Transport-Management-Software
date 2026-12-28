@@ -90,9 +90,20 @@ app.use('/api/numbering-series', numberingSeriesRouter);
 // Serve built frontend bundle for single-app / Tauri local runtime
 const frontendDistDir = path.resolve(__dirname, '../../frontend/dist');
 if (fs.existsSync(path.join(frontendDistDir, 'index.html'))) {
-  app.use(express.static(frontendDistDir));
+  app.use(
+    express.static(frontendDistDir, {
+      setHeaders: (res, filePath) => {
+        if (filePath.includes(`${path.sep}assets${path.sep}`)) {
+          res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
+        } else if (filePath.endsWith('index.html')) {
+          res.setHeader('Cache-Control', 'no-cache');
+        }
+      },
+    })
+  );
   app.use((req, res, next) => {
     if (req.method === 'GET' && !req.path.startsWith('/api')) {
+      res.setHeader('Cache-Control', 'no-cache');
       return res.sendFile(path.join(frontendDistDir, 'index.html'));
     }
     return next();

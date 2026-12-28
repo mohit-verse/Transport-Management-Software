@@ -23,14 +23,14 @@ export const envSchema = z
     if (data.NODE_ENV === 'production') {
       if (!data.STORAGE_DIR || data.STORAGE_DIR.trim() === '') {
         ctx.addIssue({
-          code: z.ZodIssueCode.custom,
+          code: 'custom',
           path: ['STORAGE_DIR'],
           message: 'STORAGE_DIR is required in production mode and must specify a persistent path',
         });
       }
       if (!data.CORS_ORIGIN || data.CORS_ORIGIN.trim() === '' || data.CORS_ORIGIN.trim() === '*') {
         ctx.addIssue({
-          code: z.ZodIssueCode.custom,
+          code: 'custom',
           path: ['CORS_ORIGIN'],
           message: 'CORS_ORIGIN is required in production mode and cannot be a wildcard (*)',
         });

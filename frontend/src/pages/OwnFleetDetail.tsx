@@ -14,14 +14,16 @@ import {
   setOwnFleetSold,
   getDocuments,
   uploadOwnFleetDocument,
+  readFileAsBase64,
   type OwnFleetExpenseDetail,
   type OwnFleetPaymentAllocation,
 } from '../services/api';
 import { useAuthStore } from '../store/authStore';
+import { OWN_FLEET_DOC_OPTIONS, isExpiryRequired } from '../utils/documentRules';
 
 const STATUS_BADGE_MAP: Record<string, { label: string; className: string }> = {
   AVAILABLE: { label: 'AVAILABLE', className: 'bg-green-100 text-green-800' },
-  IN_TRIP: { label: 'IN TRIP', className: 'bg-blue-100 text-blue-800' },
+  IN_TRIP: { label: 'IN TRIP', className: 'bg-[#F0F0F0] text-[#0A0A0A]' },
   UNDER_MAINTENANCE: { label: 'UNDER MAINTENANCE', className: 'bg-yellow-100 text-yellow-800' },
   SOLD_REMOVED: { label: 'SOLD / REMOVED', className: 'bg-red-100 text-red-800' },
 };
@@ -102,8 +104,10 @@ export default function OwnFleetDetail() {
   });
 
   const [docFile, setDocFile] = useState<File | null>(null);
-  const [docType, setDocType] = useState('');
+  const [docType, setDocType] = useState('RC');
   const [docExpiry, setDocExpiry] = useState('');
+  const [docError, setDocError] = useState<string | null>(null);
+  const expiryMandatory = isExpiryRequired('OWN_FLEET_VEHICLE', docType);
 
   const uploadDocMutation = useMutation({
     mutationFn: (payload: {
@@ -113,27 +117,51 @@ export default function OwnFleetDetail() {
       file_name?: string;
       mime_type?: string;
       file_size_bytes?: number;
+      file_content_base64?: string;
     }) => uploadOwnFleetDocument(payload),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['documents', 'own_fleet', id] });
+      queryClient.invalidateQueries({ queryKey: ['documents'] });
       setDocFile(null);
-      setDocType('');
+      setDocType('RC');
       setDocExpiry('');
+      setDocError(null);
+    },
+    onError: (err: any) => {
+      setDocError(err?.response?.data?.message || err?.response?.data?.error?.message || err?.message || 'Failed to upload document.');
     },
   });
 
-  const handleUpload = (e: React.FormEvent) => {
+  const handleUpload = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!docFile || !docType) return;
+    setDocError(null);
+    if (!docFile || !docType) {
+      setDocError('Please select a document type and file.');
+      return;
+    }
+    if (expiryMandatory && !docExpiry) {
+      setDocError(`Expiry date is required for ${docType} documents.`);
+      return;
+    }
+    if (docFile.size > 10 * 1024 * 1024) {
+      setDocError('File size must not exceed 10 MB.');
+      return;
+    }
 
-    uploadDocMutation.mutate({
-      vehicle_id: id!,
-      document_type: docType,
-      expiry_date: docExpiry || null,
-      file_name: docFile.name,
-      mime_type: docFile.type || 'application/pdf',
-      file_size_bytes: docFile.size,
-    });
+    try {
+      const file_content_base64 = await readFileAsBase64(docFile);
+      uploadDocMutation.mutate({
+        vehicle_id: id!,
+        document_type: docType,
+        expiry_date: docExpiry || null,
+        file_name: docFile.name,
+        mime_type: docFile.type || 'application/pdf',
+        file_size_bytes: docFile.size,
+        file_content_base64,
+      });
+    } catch (err: any) {
+      setDocError(err?.message || 'Failed to read selected file.');
+    }
   };
 
   if (vehicleLoading || tripsLoading || expensesLoading || docsLoading) {
@@ -210,7 +238,7 @@ export default function OwnFleetDetail() {
         <button
           type="button"
           onClick={() => navigate(`/own-fleet/${id}/edit`, { state: fromState })}
-          className="rounded-lg bg-[#2563EB] px-3.5 py-2 text-sm font-semibold text-white transition-colors hover:bg-[#1D4ED8]"
+          className="rounded-lg bg-[#111111] px-3.5 py-2 text-sm font-semibold text-white transition-colors hover:bg-[#1F1F1F]"
         >
           Edit Info
         </button>
@@ -244,7 +272,7 @@ export default function OwnFleetDetail() {
           <div>
             <span className="font-medium text-[#6B7280]">Type:</span>{' '}
             {vehicle.vehicle_type ? (
-              <span className="inline-flex items-center rounded-full bg-[#EFF6FF] px-2.5 py-0.5 text-xs font-semibold text-[#1E40AF]">
+              <span className="inline-flex items-center rounded-full bg-[#F7F7F7] px-2.5 py-0.5 text-xs font-semibold text-[#0A0A0A]">
                 {vehicle.vehicle_type}
               </span>
             ) : (
@@ -302,9 +330,9 @@ export default function OwnFleetDetail() {
                     <tr
                       key={t.id}
                       onClick={() => navigate(`/trips/${t.id}`, { state: fromState })}
-                      className="cursor-pointer transition-colors hover:bg-[#EFF6FF]/60"
+                      className="cursor-pointer transition-colors hover:bg-[#F7F7F7]/60"
                     >
-                      <td className="whitespace-nowrap px-4 py-2.5 font-mono font-semibold text-[#2563EB]">
+                      <td className="whitespace-nowrap px-4 py-2.5 font-mono font-semibold text-[#111111]">
                         {t.trip_number || '—'}
                       </td>
                       <td className="whitespace-nowrap px-4 py-2.5 text-[#374151]">
@@ -359,7 +387,7 @@ export default function OwnFleetDetail() {
                         <td className="whitespace-nowrap px-4 py-2.5 text-[#374151]">
                           {new Date(e.expense_date || e.created_at).toLocaleDateString('en-IN')}
                         </td>
-                        <td className="whitespace-nowrap px-4 py-2.5 font-mono text-xs text-[#2563EB]">
+                        <td className="whitespace-nowrap px-4 py-2.5 font-mono text-xs text-[#111111]">
                           <Link
                             to={`/trips/${e.trip_id}`}
                             state={fromState}
@@ -424,7 +452,7 @@ export default function OwnFleetDetail() {
                     <td className="whitespace-nowrap px-4 py-2.5 text-[#374151]">
                       {new Date(pa.payment_date).toLocaleDateString('en-IN')}
                     </td>
-                    <td className="whitespace-nowrap px-4 py-2.5 font-mono text-xs text-[#2563EB]">
+                    <td className="whitespace-nowrap px-4 py-2.5 font-mono text-xs text-[#111111]">
                       <Link
                         to={`/payments/${pa.payment_id}`}
                         state={fromState}
@@ -438,7 +466,7 @@ export default function OwnFleetDetail() {
                         <Link
                           to={`/trips/${pa.trip_id}`}
                           state={fromState}
-                          className="text-[#2563EB] hover:underline"
+                          className="text-[#111111] hover:underline"
                         >
                           {pa.trip_number || '—'}
                         </Link>
@@ -501,7 +529,7 @@ export default function OwnFleetDetail() {
                             href={d.file_url}
                             target="_blank"
                             rel="noreferrer"
-                            className="text-[#2563EB] hover:underline"
+                            className="text-[#111111] hover:underline"
                           >
                             View
                           </a>
@@ -517,36 +545,55 @@ export default function OwnFleetDetail() {
           </div>
 
           {canUpload && (
-            <div className="rounded-lg bg-[#F9FAFB] p-4">
-              <h3 className="mb-3 text-sm font-semibold text-[#111827]">Upload Document</h3>
+            <div className="rounded-xl border border-[#E4E4E4] bg-[#F7F7F7] p-4">
+              <h3 className="mb-3 text-sm font-semibold text-[#0A0A0A]">Upload Document</h3>
               <form onSubmit={handleUpload} className="space-y-3">
+                {docError && (
+                  <div className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700" role="alert">
+                    {docError}
+                  </div>
+                )}
                 <div>
-                  <label className="block text-xs font-medium text-[#374151]">Document Type</label>
-                  <input
-                    type="text"
+                  <label htmlFor="own-fleet-doc-type" className="block text-xs font-medium text-[#4A4A4A]">
+                    Document Type <span className="text-[#B8390F]">*</span>
+                  </label>
+                  <select
+                    id="own-fleet-doc-type"
                     required
                     value={docType}
-                    onChange={(e) => setDocType(e.target.value)}
-                    className="mt-1 block w-full rounded-lg border border-gray-300 bg-white p-2 text-sm shadow-xs"
-                    placeholder="e.g. Insurance, RC"
-                  />
+                    onChange={(e) => {
+                      setDocType(e.target.value);
+                      setDocError(null);
+                    }}
+                    className="mt-1 block w-full rounded-lg border border-[#CFCFCF] bg-white p-2 text-sm text-[#0A0A0A] shadow-xs focus:border-[#111111] focus:ring-1 focus:ring-[#111111]"
+                  >
+                    {OWN_FLEET_DOC_OPTIONS.map((opt) => (
+                      <option key={opt.value} value={opt.value}>
+                        {opt.label}{opt.requiresExpiry ? ' *' : ''}
+                      </option>
+                    ))}
+                  </select>
                 </div>
                 <DatePicker
-                  label="Expiry Date (Optional)"
+                  id="own-fleet-doc-expiry"
+                  label={expiryMandatory ? 'Expiry Date (Required)' : 'Expiry Date (Optional)'}
+                  required={expiryMandatory}
+                  clearable={!expiryMandatory}
                   value={docExpiry}
                   onChange={setDocExpiry}
                   placeholder="Select expiry date"
                 />
                 <FileDropzone
                   label="Document File *"
+                  maxSizeMb={10}
                   files={docFile ? [docFile] : []}
                   onFilesChange={(files) => setDocFile(files[0] || null)}
-                  helperText="Drag & drop or choose PDF, JPG, PNG (max 15 MB)"
+                  helperText="Drag & drop or choose PDF, JPG, PNG, WEBP (max 10 MB)"
                 />
                 <button
                   type="submit"
                   disabled={uploadDocMutation.isPending || !docFile}
-                  className="w-full rounded-lg bg-[#2563EB] py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#1D4ED8] disabled:opacity-50"
+                  className="w-full rounded-lg bg-[#111111] py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#1F1F1F] disabled:opacity-50"
                 >
                   {uploadDocMutation.isPending ? 'Uploading...' : 'Upload Document'}
                 </button>

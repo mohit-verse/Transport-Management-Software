@@ -46,7 +46,7 @@ export class ErrorBoundary extends React.Component<ErrorBoundaryProps, ErrorBoun
               this.setState({ hasError: false, message: '' });
               window.location.reload();
             }}
-            className="mt-4 inline-flex items-center gap-1.5 rounded-lg bg-[#2563EB] px-4 py-2 text-xs font-semibold text-white hover:bg-[#1D4ED8]"
+            className="mt-4 inline-flex items-center gap-1.5 rounded-lg bg-[#111111] px-4 py-2 text-xs font-semibold text-white hover:bg-[#1F1F1F]"
           >
             <RefreshCw className="h-3.5 w-3.5" />
             Reload View

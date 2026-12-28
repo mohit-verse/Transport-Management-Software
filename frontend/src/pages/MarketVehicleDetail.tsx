@@ -44,7 +44,7 @@ export default function MarketVehicleDetail() {
           <div className="space-y-3">
             <div>
               <p className="text-sm text-gray-500">Owner Name</p>
-              <Link to={`/vehicle-owners/${vehicle.vehicle_owner_id}`} className="font-medium text-blue-600 hover:underline">
+              <Link to={`/vehicle-owners/${vehicle.vehicle_owner_id}`} className="font-medium text-[#111111] hover:underline">
                 {vehicle.owner_name}
               </Link>
             </div>
@@ -75,7 +75,7 @@ export default function MarketVehicleDetail() {
             <tbody className="bg-white divide-y divide-gray-200">
               {trips.map((trip: any) => (
                 <tr key={trip.id} className="hover:bg-gray-50">
-                  <td className="px-6 py-4 whitespace-nowrap text-sm text-blue-600">
+                  <td className="px-6 py-4 whitespace-nowrap text-sm text-[#111111]">
                     <Link to={`/trips/${trip.id}`} className="hover:underline">{trip.trip_number}</Link>
                   </td>
                   <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">

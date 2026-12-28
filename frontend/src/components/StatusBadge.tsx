@@ -31,7 +31,7 @@ export const StatusBadge = ({ status, label, className }: StatusBadgeProps) => {
       case 'IN_TRANSIT':
       case 'IN_TRIP':
       case 'SYNCING':
-        return 'bg-[#DBEAFE] text-[#1E40AF]';
+        return 'bg-[#111111] text-white';
       case 'GENERATED':
       case 'warning':
       case 'LOADING':

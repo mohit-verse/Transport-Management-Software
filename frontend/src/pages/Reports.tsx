@@ -5,6 +5,7 @@ import { PageContainer } from '../components/PageContainer';
 import { AmountDisplay } from '../components/AmountDisplay';
 import { StatusBadge } from '../components/StatusBadge';
 import { Button } from '../components/Button';
+import { DatePicker } from '../components/ui/DatePicker';
 import { useAuthStore } from '../store/authStore';
 import {
   getFinancialSummary,
@@ -664,9 +665,9 @@ export const Reports: React.FC = () => {
       <div className="space-y-6">
         {/* CA Role Notice Banner */}
         {isCa && (
-          <div className="p-4 bg-indigo-50 border border-indigo-200 rounded-lg flex items-start gap-3">
-            <ShieldCheck className="w-5 h-5 text-indigo-600 mt-0.5 flex-shrink-0" />
-            <div className="text-sm text-indigo-900">
+          <div className="p-4 bg-[#F7F7F7] border border-[#E4E4E4] rounded-lg flex items-start gap-3">
+            <ShieldCheck className="w-5 h-5 text-[#111111] mt-0.5 flex-shrink-0" />
+            <div className="text-sm text-[#0A0A0A]">
               <span className="font-semibold">Chartered Accountant Workspace (Read-Only):</span> You have read-only access to view authoritative financial reports, payment histories, TDS records, and bill reconciliation data. All numbers derive directly from actual money movement in the Payment Module. Formal statutory accounting and tax filings remain the independent responsibility of the CA.
             </div>
           </div>
@@ -689,7 +690,7 @@ export const Reports: React.FC = () => {
                 onClick={handleSwitchToFy}
                 className={`px-3 py-1 text-xs font-medium rounded-l-md border transition-colors ${
                   filterMode === 'FY'
-                    ? 'bg-blue-600 text-white border-blue-600'
+                    ? 'bg-[#111111] text-white border-[#111111]'
                     : 'bg-white text-gray-700 border-gray-300 hover:bg-gray-50'
                 }`}
               >
@@ -700,7 +701,7 @@ export const Reports: React.FC = () => {
                 onClick={handleSwitchToCustom}
                 className={`px-3 py-1 text-xs font-medium rounded-r-md border transition-colors ${
                   filterMode === 'CUSTOM'
-                    ? 'bg-blue-600 text-white border-blue-600'
+                    ? 'bg-[#111111] text-white border-[#111111]'
                     : 'bg-white text-gray-700 border-gray-300 hover:bg-gray-50'
                 }`}
               >
@@ -725,7 +726,7 @@ export const Reports: React.FC = () => {
                     setTdsPage(1);
                     setBillReconPage(1);
                   }}
-                  className="w-full text-sm border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500 py-1.5 px-3 border"
+                  className="w-full text-sm border-gray-300 rounded-md shadow-sm focus:ring-[#111111] focus:border-[#111111] py-1.5 px-3 border"
                 >
                   {financialYears.map((fy) => (
                     <option key={fy.id} value={fy.id}>
@@ -738,55 +739,47 @@ export const Reports: React.FC = () => {
 
             {/* From Date (Read-only bound to FY in FY mode; interactive in Custom mode) */}
             <div>
-              <label className="block text-xs font-medium text-gray-700 mb-1">
-                From Date {filterMode === 'FY' && <span className="text-gray-400 font-normal">(Locked to FY)</span>}
+              <label htmlFor="reports-from-date" className="mb-1 block text-xs font-medium text-[#4A4A4A]">
+                From Date {filterMode === 'FY' && <span className="font-normal text-[#737373]">(Locked to FY)</span>}
               </label>
-              <input
-                type="date"
+              <DatePicker
+                id="reports-from-date"
                 disabled={filterMode === 'FY'}
+                size="sm"
                 value={effectiveDateRange.fromDate || ''}
-                onChange={(e) => {
-                  setCustomFromDate(e.target.value);
+                onChange={(v) => {
+                  setCustomFromDate(v);
                   setIncomingPage(1);
                   setOutgoingPage(1);
                   setTdsPage(1);
                   setBillReconPage(1);
                 }}
-                className={`w-full text-sm border rounded-md shadow-sm py-1.5 px-3 ${
-                  filterMode === 'FY'
-                    ? 'bg-gray-100 text-gray-500 cursor-not-allowed border-gray-200'
-                    : 'bg-white text-gray-900 border-gray-300 focus:ring-blue-500 focus:border-blue-500'
-                }`}
               />
             </div>
 
             {/* To Date */}
             <div>
-              <label className="block text-xs font-medium text-gray-700 mb-1">
-                To Date {filterMode === 'FY' && <span className="text-gray-400 font-normal">(Locked to FY)</span>}
+              <label htmlFor="reports-to-date" className="mb-1 block text-xs font-medium text-[#4A4A4A]">
+                To Date {filterMode === 'FY' && <span className="font-normal text-[#737373]">(Locked to FY)</span>}
               </label>
-              <input
-                type="date"
+              <DatePicker
+                id="reports-to-date"
                 disabled={filterMode === 'FY'}
+                size="sm"
                 value={effectiveDateRange.toDate || ''}
-                onChange={(e) => {
-                  setCustomToDate(e.target.value);
+                onChange={(v) => {
+                  setCustomToDate(v);
                   setIncomingPage(1);
                   setOutgoingPage(1);
                   setTdsPage(1);
                   setBillReconPage(1);
                 }}
-                className={`w-full text-sm border rounded-md shadow-sm py-1.5 px-3 ${
-                  filterMode === 'FY'
-                    ? 'bg-gray-100 text-gray-500 cursor-not-allowed border-gray-200'
-                    : 'bg-white text-gray-900 border-gray-300 focus:ring-blue-500 focus:border-blue-500'
-                }`}
               />
             </div>
 
             {/* Party / Company Filter */}
             <div>
-              <label className="block text-xs font-medium text-gray-700 mb-1">
+              <label className="block text-xs font-medium text-[#4A4A4A] mb-1">
                 Party / Company Filter
               </label>
               <select
@@ -798,7 +791,7 @@ export const Reports: React.FC = () => {
                   setTdsPage(1);
                   setBillReconPage(1);
                 }}
-                className="w-full text-sm border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500 py-1.5 px-3 border"
+                className="w-full text-sm border-[#CFCFCF] rounded-lg shadow-sm focus:ring-[#111111] focus:border-[#111111] py-1.5 px-3 border bg-white"
               >
                 <option value="">All Parties & Entities</option>
                 {parties.map((p) => (
@@ -811,46 +804,44 @@ export const Reports: React.FC = () => {
           </div>
 
           {/* Active Period Display Banner */}
-          <div className="flex items-center justify-between text-xs pt-2 text-gray-500">
+          <div className="flex items-center justify-between text-xs pt-2 text-[#595959]">
             <div className="flex items-center gap-1.5">
-              <Calendar className="w-3.5 h-3.5 text-blue-600" />
+              <Calendar className="w-3.5 h-3.5 text-[#111111]" />
               <span>Active Scope:</span>
               {activeTab === 'credits' ? (
-                <span className="font-semibold text-amber-800 bg-amber-50 px-2 py-0.5 rounded border border-amber-200">
+                <span className="font-semibold text-[#7C2D12] bg-[#FDEEE8] px-2 py-0.5 rounded-full border border-[#F8A888]/60">
                   Cumulative All-Time Reserve (Date Filters Do Not Apply)
                 </span>
               ) : (
-                <span className="font-semibold text-gray-800">{effectiveDateRange.label}</span>
+                <span className="font-semibold text-[#0A0A0A]">{effectiveDateRange.label}</span>
               )}
               {selectedPartyId && (
-                <span className="ml-2 px-2 py-0.5 bg-blue-50 text-blue-700 rounded-full border border-blue-200">
+                <span className="ml-2 px-2 py-0.5 bg-[#111111] text-white rounded-full">
                   Party: {parties.find((p) => p.id === selectedPartyId)?.name || 'Filtered'}
                 </span>
               )}
             </div>
-            <span className="text-[11px] text-gray-400">
+            <span className="text-[11px] text-[#595959]">
               * Active payment transactions only (reversed payments strictly excluded)
             </span>
           </div>
         </div>
 
-        {/* Tab Navigation (Responsive Bar) */}
-        <div className="border-b border-gray-200 overflow-x-auto">
-          <nav className="flex space-x-6 min-w-max pb-px" aria-label="Tabs">
+        {/* Tab Navigation (Black Pill Segmented Bar) */}
+        <div className="overflow-x-auto pb-1 no-scrollbar">
+          <nav className="srl-tab-pill-group min-w-max" aria-label="Tabs">
             {tabs.map((tab) => {
               const Icon = tab.icon;
               const isActive = activeTab === tab.id;
               return (
                 <button
                   key={tab.id}
+                  type="button"
                   onClick={() => setActiveTab(tab.id)}
-                  className={`flex items-center gap-2 py-3 px-1 text-sm font-medium border-b-2 transition-colors ${
-                    isActive
-                      ? 'border-blue-600 text-blue-600'
-                      : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'
-                  }`}
+                  aria-current={isActive ? 'page' : undefined}
+                  className={`srl-tab-pill ${isActive ? 'srl-tab-pill-active' : ''}`}
                 >
-                  <Icon className={`w-4 h-4 ${isActive ? 'text-blue-600' : 'text-gray-400'}`} />
+                  <Icon className={`w-4 h-4 ${isActive ? 'text-white' : 'text-[#595959]'}`} />
                   {tab.label}
                 </button>
               );
@@ -928,7 +919,7 @@ export const Reports: React.FC = () => {
                         Incoming − Outgoing (authoritative)
                       </p>
                     </div>
-                    <div className="p-3 bg-blue-50 text-blue-600 rounded-full">
+                    <div className="p-3 bg-[#F7F7F7] text-[#111111] rounded-full">
                       <Scale className="w-6 h-6" />
                     </div>
                   </div>
@@ -953,7 +944,7 @@ export const Reports: React.FC = () => {
                     </h3>
                     <button
                       onClick={() => setActiveTab('modes')}
-                      className="text-xs text-blue-600 hover:text-blue-800 flex items-center gap-1 font-medium"
+                      className="text-xs text-[#111111] hover:text-[#0A0A0A] flex items-center gap-1 font-medium"
                     >
                       View Details <ArrowRight className="w-3.5 h-3.5" />
                     </button>
@@ -1025,8 +1016,8 @@ export const Reports: React.FC = () => {
                       <AmountDisplay amount={pnlData?.data?.totalOutgoing || 0} />
                     </span>
                   </div>
-                  <div className="bg-blue-50 border border-blue-200 p-4 rounded-lg">
-                    <span className="text-xs text-blue-700 uppercase font-semibold block">Net Business P&L</span>
+                  <div className="bg-[#F7F7F7] border border-[#E4E4E4] p-4 rounded-lg">
+                    <span className="text-xs text-[#111111] uppercase font-semibold block">Net Business P&L</span>
                     <span className={`text-xl font-bold font-mono ${(pnlData?.data?.netPnl || 0) >= 0 ? 'text-green-700' : 'text-red-700'}`}>
                       <AmountDisplay amount={pnlData?.data?.netPnl || 0} />
                     </span>
@@ -1181,7 +1172,7 @@ export const Reports: React.FC = () => {
                       {incomingData?.data?.items && incomingData.data.items.length > 0 ? (
                         incomingData.data.items.map((item: IncomingReportItem) => (
                           <tr key={item.id} className="hover:bg-gray-50">
-                            <td className="px-4 py-3 font-medium text-blue-600">
+                            <td className="px-4 py-3 font-medium text-[#111111]">
                               <Link to={`/payments/${item.id}`} className="hover:underline flex items-center gap-1">
                                 {item.payment_id}
                                 <ExternalLink className="w-3 h-3 text-gray-400" />
@@ -1324,7 +1315,7 @@ export const Reports: React.FC = () => {
                       {outgoingData?.data?.items && outgoingData.data.items.length > 0 ? (
                         outgoingData.data.items.map((item: OutgoingReportItem) => (
                           <tr key={item.id} className="hover:bg-gray-50">
-                            <td className="px-4 py-3 font-medium text-blue-600">
+                            <td className="px-4 py-3 font-medium text-[#111111]">
                               <Link to={`/payments/${item.id}`} className="hover:underline flex items-center gap-1">
                                 {item.payment_id}
                                 <ExternalLink className="w-3 h-3 text-gray-400" />
@@ -1494,14 +1485,14 @@ export const Reports: React.FC = () => {
             </div>
 
             {/* Scope Callout: Cumulative Reserve Balance */}
-            <div className="p-4 bg-blue-50 border border-blue-200 rounded-lg flex items-start gap-3">
-              <AlertCircle className="w-5 h-5 text-blue-600 mt-0.5 flex-shrink-0" />
-              <div className="text-xs text-blue-900 space-y-1">
+            <div className="p-4 bg-[#F7F7F7] border border-[#E4E4E4] rounded-lg flex items-start gap-3">
+              <AlertCircle className="w-5 h-5 text-[#111111] mt-0.5 flex-shrink-0" />
+              <div className="text-xs text-[#0A0A0A] space-y-1">
                 <span className="font-semibold block text-sm">Cumulative Position (All-Time Reserve)</span>
                 <p>
                   Party credit reserves represent cumulative unutilized deposits that carry forward indefinitely across financial years until consumed against future bills or trips.
                 </p>
-                <p className="text-blue-800">
+                <p className="text-[#0A0A0A]">
                   <strong>Filter Scope Notice:</strong> Date range and financial year filters do not apply to cumulative credit balances. Use the Party filter above to view reserves for a specific party or all parties.
                 </p>
               </div>
@@ -1524,7 +1515,7 @@ export const Reports: React.FC = () => {
                     <span className="text-xs uppercase font-semibold text-gray-500 block mb-1">
                       Total Credit Generated
                     </span>
-                    <span className="text-2xl font-bold font-mono text-blue-700">
+                    <span className="text-2xl font-bold font-mono text-[#111111]">
                       <AmountDisplay amount={creditsData?.data?.creditGenerated || 0} />
                     </span>
                     <p className="text-xs text-gray-500 mt-2">Excess incoming payment balances</p>
@@ -1633,7 +1624,7 @@ export const Reports: React.FC = () => {
                     <span className="text-xs uppercase font-semibold text-gray-500 block mb-1">
                       Qualifying Trips
                     </span>
-                    <span className="text-xl font-bold font-mono text-blue-700">
+                    <span className="text-xl font-bold font-mono text-[#111111]">
                       {tdsData?.data?.count || 0}
                     </span>
                     <p className="text-xs text-gray-500 mt-1">Trips with active TDS deduction in period</p>
@@ -1654,7 +1645,7 @@ export const Reports: React.FC = () => {
                     {tdsData?.data?.items && tdsData.data.items.length > 0 ? (
                       tdsData.data.items.map((item: TdsReportItem, idx: number) => (
                         <tr key={`${item.trip_number}-${idx}`} className="hover:bg-gray-50">
-                          <td className="px-4 py-3 font-medium text-blue-600">
+                          <td className="px-4 py-3 font-medium text-[#111111]">
                             {!isCa ? (
                               <Link to={`/trips`} className="hover:underline">
                                 {item.trip_number}
@@ -1815,7 +1806,7 @@ export const Reports: React.FC = () => {
                       {billReconData?.data?.items && billReconData.data.items.length > 0 ? (
                         billReconData.data.items.map((b: BillReconciliationItem) => (
                           <tr key={b.id} className="hover:bg-gray-50">
-                            <td className="px-4 py-3 font-medium text-blue-600">
+                            <td className="px-4 py-3 font-medium text-[#111111]">
                               <Link to={`/bills/${b.id}`} className="hover:underline flex items-center gap-1">
                                 {b.bill_number}
                                 <ExternalLink className="w-3 h-3 text-gray-400" />

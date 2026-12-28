@@ -40,7 +40,7 @@ export const MarketVehicleForm: React.FC<MarketVehicleFormProps> = ({ initialDat
           required
           value={vehicleNumber}
           onChange={(e) => setVehicleNumber(e.target.value)}
-          className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 p-2 border"
+          className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-[#111111] focus:ring-[#111111] p-2 border"
         />
       </div>
 
@@ -83,7 +83,7 @@ export const MarketVehicleForm: React.FC<MarketVehicleFormProps> = ({ initialDat
         <button
           type="submit"
           disabled={isLoading || !vehicleNumber || !vehicleOwnerId}
-          className="flex-1 bg-blue-600 text-white py-2 px-4 rounded-md hover:bg-blue-700 disabled:opacity-50"
+          className="flex-1 bg-[#111111] text-white py-2 px-4 rounded-md hover:bg-[#1F1F1F] disabled:opacity-50"
         >
           {isLoading ? 'Saving...' : 'Save'}
         </button>

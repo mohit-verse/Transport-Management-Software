@@ -139,31 +139,25 @@ export default function BillingSettings() {
         Manage bill layout templates, document designs, and party-specific invoice numbering series.
       </p>
 
-      {/* Tab Navigation */}
-      <div className="border-b border-gray-200 mb-6">
-        <nav className="-mb-px flex space-x-8" aria-label="Tabs">
+      {/* Tab Navigation (Black Pill Segmented Bar) */}
+      <div className="mb-6 overflow-x-auto pb-1 no-scrollbar">
+        <nav className="srl-tab-pill-group min-w-max" aria-label="Tabs">
           <button
             type="button"
             onClick={() => setActiveTab('templates')}
-            className={`whitespace-nowrap py-3 px-1 border-b-2 font-medium text-sm flex items-center gap-2 ${
-              activeTab === 'templates'
-                ? 'border-blue-600 text-blue-600'
-                : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'
-            }`}
+            aria-current={activeTab === 'templates' ? 'page' : undefined}
+            className={`srl-tab-pill ${activeTab === 'templates' ? 'srl-tab-pill-active' : ''}`}
           >
-            <FileText className="w-4 h-4" />
+            <FileText className={`w-4 h-4 ${activeTab === 'templates' ? 'text-white' : 'text-[#595959]'}`} />
             Bill Templates
           </button>
           <button
             type="button"
             onClick={() => setActiveTab('numbering')}
-            className={`whitespace-nowrap py-3 px-1 border-b-2 font-medium text-sm flex items-center gap-2 ${
-              activeTab === 'numbering'
-                ? 'border-blue-600 text-blue-600'
-                : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'
-            }`}
+            aria-current={activeTab === 'numbering' ? 'page' : undefined}
+            className={`srl-tab-pill ${activeTab === 'numbering' ? 'srl-tab-pill-active' : ''}`}
           >
-            <Hash className="w-4 h-4" />
+            <Hash className={`w-4 h-4 ${activeTab === 'numbering' ? 'text-white' : 'text-[#595959]'}`} />
             Numbering Series
           </button>
         </nav>
@@ -171,8 +165,8 @@ export default function BillingSettings() {
 
       {/* Role Banner for Staff / CA */}
       {!isOwner && (
-        <div className="mb-6 p-4 rounded-lg bg-blue-50 border border-blue-200 text-blue-800 text-sm flex items-center gap-3">
-          <AlertCircle className="w-5 h-5 flex-shrink-0 text-blue-600" />
+        <div className="mb-6 p-4 rounded-xl bg-[#F7F7F7] border border-[#E4E4E4] text-[#0A0A0A] text-sm flex items-center gap-3">
+          <AlertCircle className="w-5 h-5 flex-shrink-0 text-[#111111]" />
           <span>
             {isStaff
               ? 'Operational Mode: You have read-only access to billing templates and numbering series. You may preview active templates for operational awareness.'
@@ -226,7 +220,7 @@ export default function BillingSettings() {
                   placeholder="Search template name..."
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
-                  className="pl-9 w-full text-sm rounded-md border border-gray-300 py-2 focus:ring-1 focus:ring-blue-500 focus:border-blue-500"
+                  className="pl-9 w-full text-sm rounded-md border border-gray-300 py-2 focus:ring-1 focus:ring-[#111111] focus:border-[#111111]"
                 />
               </div>
 
@@ -235,7 +229,7 @@ export default function BillingSettings() {
                 <select
                   value={templateType}
                   onChange={(e) => setTemplateType(e.target.value)}
-                  className="w-full text-sm rounded-md border border-gray-300 py-2 px-3 focus:ring-1 focus:ring-blue-500 focus:border-blue-500"
+                  className="w-full text-sm rounded-md border border-gray-300 py-2 px-3 focus:ring-1 focus:ring-[#111111] focus:border-[#111111]"
                 >
                   <option value="">All Template Types</option>
                   <option value="INDIVIDUAL">Individual</option>
@@ -249,7 +243,7 @@ export default function BillingSettings() {
                 <select
                   value={status}
                   onChange={(e) => setStatus(e.target.value)}
-                  className="w-full text-sm rounded-md border border-gray-300 py-2 px-3 focus:ring-1 focus:ring-blue-500 focus:border-blue-500"
+                  className="w-full text-sm rounded-md border border-gray-300 py-2 px-3 focus:ring-1 focus:ring-[#111111] focus:border-[#111111]"
                 >
                   <option value="">All Statuses</option>
                   <option value="ACTIVE">Active</option>
@@ -293,7 +287,7 @@ export default function BillingSettings() {
           <div className="bg-white rounded-lg border border-gray-200 shadow-sm overflow-hidden">
             {isTemplatesLoading ? (
               <div className="p-12 text-center text-gray-500">
-                <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600 mx-auto mb-3" />
+                <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-[#111111] mx-auto mb-3" />
                 Loading templates...
               </div>
             ) : templatesList.length === 0 ? (
@@ -358,7 +352,7 @@ export default function BillingSettings() {
                       <tr key={tpl.id} className="hover:bg-gray-50 transition-colors">
                         <td className="px-6 py-4 whitespace-nowrap font-medium text-gray-900">
                           <div className="flex items-center gap-2">
-                            <FileText className="w-4 h-4 text-blue-600 flex-shrink-0" />
+                            <FileText className="w-4 h-4 text-[#111111] flex-shrink-0" />
                             <span>{tpl.name}</span>
                           </div>
                         </td>
@@ -368,8 +362,8 @@ export default function BillingSettings() {
                               tpl.template_type === 'CONSOLIDATED'
                                 ? 'bg-purple-100 text-purple-800'
                                 : tpl.template_type === 'MULTI_PAGE'
-                                ? 'bg-indigo-100 text-indigo-800'
-                                : 'bg-blue-100 text-blue-800'
+                                ? 'bg-[#F0F0F0] text-[#0A0A0A]'
+                                : 'bg-[#F0F0F0] text-[#0A0A0A]'
                             }`}
                           >
                             {tpl.template_type}
@@ -397,7 +391,7 @@ export default function BillingSettings() {
                               type="button"
                               onClick={() => handleOpenPreview(tpl.id)}
                               disabled={isPreviewLoading}
-                              className="p-1.5 text-gray-500 hover:text-blue-600 hover:bg-blue-50 rounded"
+                              className="p-1.5 text-gray-500 hover:text-[#111111] hover:bg-[#F7F7F7] rounded"
                               title="Preview Template"
                             >
                               <Eye className="w-4 h-4" />
@@ -411,7 +405,7 @@ export default function BillingSettings() {
                                   onClick={() =>
                                     navigate(`/settings/billing/templates/${tpl.id}/edit`)
                                   }
-                                  className="p-1.5 text-gray-500 hover:text-indigo-600 hover:bg-indigo-50 rounded"
+                                  className="p-1.5 text-gray-500 hover:text-[#111111] hover:bg-[#F7F7F7] rounded"
                                   title="Edit in Designer"
                                 >
                                   <Edit2 className="w-4 h-4" />

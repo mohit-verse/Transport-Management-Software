@@ -118,8 +118,8 @@ export default function EditPayment() {
         )}
 
         {/* Informational Guidance */}
-        <div className="bg-blue-50 border border-blue-200 rounded-lg p-4 flex items-start gap-3 text-xs text-blue-800">
-          <Info className="w-4 h-4 text-blue-600 shrink-0 mt-0.5" />
+        <div className="bg-[#F7F7F7] border border-[#E4E4E4] rounded-lg p-4 flex items-start gap-3 text-xs text-[#0A0A0A]">
+          <Info className="w-4 h-4 text-[#111111] shrink-0 mt-0.5" />
           <p>
             Under SSRL single source-of-truth rules, only operational metadata (<span className="font-semibold">Payment Date</span> and <span className="font-semibold">Payment Mode</span>) can be modified here. To redistribute funds across documents, use <span className="font-semibold">Reallocation</span> (Owner only). To change the total amount, reverse this payment and record a new one.
           </p>
@@ -198,7 +198,7 @@ export default function EditPayment() {
                 value={paymentMode}
                 disabled={isReversed || updateMutation.isPending}
                 onChange={(e) => setPaymentMode(e.target.value as any)}
-                className="w-full p-2.5 text-sm border border-gray-300 rounded-md focus:outline-none focus:ring-1 focus:ring-blue-500 bg-white disabled:bg-gray-100 disabled:text-gray-500"
+                className="w-full p-2.5 text-sm border border-gray-300 rounded-md focus:outline-none focus:ring-1 focus:ring-[#111111] bg-white disabled:bg-gray-100 disabled:text-gray-500"
                 required
               >
                 <option value="UPI">UPI</option>

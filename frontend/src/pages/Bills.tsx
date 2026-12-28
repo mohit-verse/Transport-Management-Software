@@ -8,6 +8,7 @@ import { AmountDisplay } from '../components/AmountDisplay';
 import { StatusBadge } from '../components/StatusBadge';
 import { TableSkeleton } from '../components/ui/Skeleton';
 import { Breadcrumb } from '../components/ui/Breadcrumb';
+import { DatePicker } from '../components/ui/DatePicker';
 import { useDebounce } from '../hooks/useDebounce';
 import { useAuthStore } from '../store/authStore';
 import { 
@@ -110,7 +111,7 @@ export default function Bills() {
             </div>
             <button
               onClick={handleResetFilters}
-              className="text-xs text-gray-500 hover:text-blue-600 flex items-center gap-1 cursor-pointer"
+              className="text-xs text-gray-500 hover:text-[#111111] flex items-center gap-1 cursor-pointer"
               aria-label="Reset all filters"
             >
               <RotateCcw className="w-3.5 h-3.5" />
@@ -130,7 +131,7 @@ export default function Bills() {
                   placeholder="Bill No, Party Name..."
                   value={search}
                   onChange={(e) => { setSearch(e.target.value); setPage(1); }}
-                  className="w-full pl-9 pr-3 py-2 text-sm border border-gray-300 rounded-md focus:outline-none focus:ring-1 focus:ring-blue-500"
+                  className="w-full pl-9 pr-3 py-2 text-sm border border-gray-300 rounded-md focus:outline-none focus:ring-1 focus:ring-[#111111]"
                 />
               </div>
             </div>
@@ -142,7 +143,7 @@ export default function Bills() {
                 id="party-select"
                 value={partyId}
                 onChange={(e) => { setPartyId(e.target.value); setPage(1); }}
-                className="w-full px-3 py-2 text-sm border border-gray-300 rounded-md focus:outline-none focus:ring-1 focus:ring-blue-500 bg-white"
+                className="w-full px-3 py-2 text-sm border border-gray-300 rounded-md focus:outline-none focus:ring-1 focus:ring-[#111111] bg-white"
               >
                 <option value="">All Parties</option>
                 {parties.map((p: any) => (
@@ -158,7 +159,7 @@ export default function Bills() {
                 id="status-select"
                 value={billStatus}
                 onChange={(e) => { setBillStatus(e.target.value as any); setPage(1); }}
-                className="w-full px-3 py-2 text-sm border border-gray-300 rounded-md focus:outline-none focus:ring-1 focus:ring-blue-500 bg-white"
+                className="w-full px-3 py-2 text-sm border border-gray-300 rounded-md focus:outline-none focus:ring-1 focus:ring-[#111111] bg-white"
               >
                 <option value="">All Statuses</option>
                 <option value="GENERATED">Generated</option>
@@ -175,7 +176,7 @@ export default function Bills() {
                 id="fy-select"
                 value={financialYearId}
                 onChange={(e) => { setFinancialYearId(e.target.value); setPage(1); }}
-                className="w-full px-3 py-2 text-sm border border-gray-300 rounded-md focus:outline-none focus:ring-1 focus:ring-blue-500 bg-white"
+                className="w-full px-3 py-2 text-sm border border-gray-300 rounded-md focus:outline-none focus:ring-1 focus:ring-[#111111] bg-white"
               >
                 <option value="">All Financial Years</option>
                 {financialYears.map((fy: any) => (
@@ -191,7 +192,7 @@ export default function Bills() {
                 id="mode-select"
                 value={billingMode}
                 onChange={(e) => { setBillingMode(e.target.value as any); setPage(1); }}
-                className="w-full px-3 py-2 text-sm border border-gray-300 rounded-md focus:outline-none focus:ring-1 focus:ring-blue-500 bg-white"
+                className="w-full px-3 py-2 text-sm border border-gray-300 rounded-md focus:outline-none focus:ring-1 focus:ring-[#111111] bg-white"
               >
                 <option value="">All Modes</option>
                 <option value="INDIVIDUAL">Individual</option>
@@ -201,25 +202,23 @@ export default function Bills() {
 
             {/* From Date */}
             <div>
-              <label htmlFor="from-date-input" className="block text-xs font-medium text-gray-600 mb-1">From Date</label>
-              <input
+              <DatePicker
                 id="from-date-input"
-                type="date"
+                label="From Date"
+                size="sm"
                 value={fromDate}
-                onChange={(e) => { setFromDate(e.target.value); setPage(1); }}
-                className="w-full px-3 py-2 text-sm border border-gray-300 rounded-md focus:outline-none focus:ring-1 focus:ring-blue-500 bg-white"
+                onChange={(v) => { setFromDate(v); setPage(1); }}
               />
             </div>
 
             {/* To Date */}
             <div>
-              <label htmlFor="to-date-input" className="block text-xs font-medium text-gray-600 mb-1">To Date</label>
-              <input
+              <DatePicker
                 id="to-date-input"
-                type="date"
+                label="To Date"
+                size="sm"
                 value={toDate}
-                onChange={(e) => { setToDate(e.target.value); setPage(1); }}
-                className="w-full px-3 py-2 text-sm border border-gray-300 rounded-md focus:outline-none focus:ring-1 focus:ring-blue-500 bg-white"
+                onChange={(v) => { setToDate(v); setPage(1); }}
               />
             </div>
           </div>
@@ -238,7 +237,7 @@ export default function Bills() {
           </div>
         ) : bills.length === 0 ? (
           <div className="bg-white p-12 text-center border border-gray-200 rounded-lg shadow-sm space-y-3">
-            <div className="inline-flex items-center justify-center w-12 h-12 rounded-full bg-blue-50 text-blue-600">
+            <div className="inline-flex items-center justify-center w-12 h-12 rounded-full bg-[#F7F7F7] text-[#111111]">
               <Receipt className="w-6 h-6" />
             </div>
             <h3 className="text-base font-medium text-gray-800">No bills found</h3>
@@ -281,7 +280,7 @@ export default function Bills() {
                         className="hover:bg-gray-50/80 transition-colors cursor-pointer"
                         onClick={() => navigate(`/bills/${bill.id}`)}
                       >
-                        <td className="px-4 py-3 font-semibold text-blue-600">
+                        <td className="px-4 py-3 font-semibold text-[#111111]">
                           {bill.bill_number}
                         </td>
                         <td className="px-4 py-3 font-medium text-gray-900 max-w-xs truncate" title={bill.party_name}>
@@ -316,7 +315,7 @@ export default function Bills() {
                         <td className="px-4 py-3 text-center" onClick={(e) => e.stopPropagation()}>
                           <Link 
                             to={`/bills/${bill.id}`} 
-                            className="inline-flex items-center justify-center p-1.5 text-gray-400 hover:text-blue-600 hover:bg-blue-50 rounded"
+                            className="inline-flex items-center justify-center p-1.5 text-gray-400 hover:text-[#111111] hover:bg-[#F7F7F7] rounded"
                             title="View details"
                             aria-label={`View bill ${bill.bill_number}`}
                           >
@@ -336,11 +335,11 @@ export default function Bills() {
                 <div 
                   key={bill.id} 
                   onClick={() => navigate(`/bills/${bill.id}`)}
-                  className="bg-white p-4 rounded-lg border border-gray-200 shadow-sm space-y-3 cursor-pointer hover:border-blue-300"
+                  className="bg-white p-4 rounded-lg border border-gray-200 shadow-sm space-y-3 cursor-pointer hover:border-[#CFCFCF]"
                 >
                   <div className="flex items-center justify-between border-b pb-2">
                     <div className="flex items-center gap-2">
-                      <span className="font-semibold text-blue-600 text-sm">{bill.bill_number}</span>
+                      <span className="font-semibold text-[#111111] text-sm">{bill.bill_number}</span>
                       <span className="text-xs bg-gray-100 text-gray-700 px-1.5 py-0.5 rounded font-mono">
                         v{bill.current_version}
                       </span>
@@ -375,7 +374,7 @@ export default function Bills() {
                   </div>
 
                   <div className="flex justify-end pt-1">
-                    <Button variant="ghost" className="text-xs text-blue-600 p-1 flex items-center gap-1">
+                    <Button variant="ghost" className="text-xs text-[#111111] p-1 flex items-center gap-1">
                       <Eye className="w-3.5 h-3.5" />
                       View Details
                     </Button>

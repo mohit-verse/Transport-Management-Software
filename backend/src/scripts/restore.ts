@@ -1,6 +1,6 @@
 import fs from 'fs';
 import path from 'path';
-import { execSync } from 'child_process';
+import { execFileSync } from 'child_process';
 import { Pool } from 'pg';
 import { config } from '../config';
 import { logger } from '../utils/logger';
@@ -88,8 +88,11 @@ export async function restoreBackup(options: RestoreOptions): Promise<RestoreVer
     );
 
     if (checkDbRes.rows.length === 0) {
+      if (!/^[a-zA-Z0-9_]+$/.test(targetDbParams.database)) {
+        throw new Error(`Invalid target database identifier: ${targetDbParams.database}`);
+      }
       logger.info({ targetDb: targetDbParams.database }, 'Target database does not exist. Creating...');
-      await maintenancePool.query(`CREATE DATABASE ${targetDbParams.database};`);
+      await maintenancePool.query(`CREATE DATABASE "${targetDbParams.database}";`);
     }
   } finally {
     await maintenancePool.end();
@@ -98,8 +101,9 @@ export async function restoreBackup(options: RestoreOptions): Promise<RestoreVer
   // 2. Restore PostgreSQL dump with pg_restore --exit-on-error
   logger.info({ dumpPath, targetDb: targetDbParams.database }, 'Executing pg_restore --exit-on-error...');
   try {
-    execSync(
-      `pg_restore --exit-on-error -h "${targetDbParams.host}" -p "${targetDbParams.port}" -U "${targetDbParams.user}" -d "${targetDbParams.database}" "${dumpPath}"`,
+    execFileSync(
+      'pg_restore',
+      ['--exit-on-error', '-h', String(targetDbParams.host), '-p', String(targetDbParams.port), '-U', targetDbParams.user, '-d', targetDbParams.database, dumpPath],
       {
         env: {
           ...process.env,
@@ -109,7 +113,8 @@ export async function restoreBackup(options: RestoreOptions): Promise<RestoreVer
       }
     );
   } catch (err: any) {
-    const sanitizedStderr = err.stderr ? err.stderr.toString().replace(new RegExp(targetDbParams.password, 'g'), '***') : err.message;
+    const rawStderr = err.stderr ? err.stderr.toString() : err.message;
+    const sanitizedStderr = targetDbParams.password ? rawStderr.split(targetDbParams.password).join('***') : rawStderr;
     throw new Error(`pg_restore execution failed: ${sanitizedStderr}`);
   }
 

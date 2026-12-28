@@ -1,6 +1,6 @@
 import { pool } from '../../db';
 import { AppError } from '../../errors/AppError';
-import { execSync } from 'child_process';
+import { execFileSync } from 'child_process';
 import crypto from 'crypto';
 import fs from 'fs';
 import path from 'path';
@@ -144,11 +144,11 @@ export async function runManualSync(triggerType: 'MANUAL' | 'AUTO_DAILY' = 'MANU
     [triggerType]
   );
   const runId = runInsert.rows[0].id;
-  const tmpDump = path.join(os.tmpdir(), `srl_backup_${Date.now()}.dump`);
+  const tmpDump = path.join(os.tmpdir(), `srl_backup_${crypto.randomUUID()}.dump`);
 
   try {
     const dbUrl = process.env.DATABASE_URL || 'postgresql://postgres:postgres@localhost:5432/srl_db';
-    execSync(`pg_dump -Fc "${dbUrl}" -f "${tmpDump}"`, { stdio: 'pipe' });
+    execFileSync('pg_dump', ['-Fc', dbUrl, '-f', tmpDump], { stdio: 'pipe' });
     const stat = fs.statSync(tmpDump);
     const hash = crypto.createHash('sha256').update(fs.readFileSync(tmpDump)).digest('hex');
 
@@ -187,10 +187,10 @@ export async function runManualSync(triggerType: 'MANUAL' | 'AUTO_DAILY' = 'MANU
 }
 
 export async function createLocalBackupSnapshot() {
-  const tmpDump = path.join(os.tmpdir(), `srl_local_backup_${Date.now()}.dump`);
+  const tmpDump = path.join(os.tmpdir(), `srl_local_backup_${crypto.randomUUID()}.dump`);
   const dbUrl = process.env.DATABASE_URL || 'postgresql://postgres:postgres@localhost:5432/srl_db';
   try {
-    execSync(`pg_dump -Fc "${dbUrl}" -f "${tmpDump}"`, { stdio: 'pipe' });
+    execFileSync('pg_dump', ['-Fc', dbUrl, '-f', tmpDump], { stdio: 'pipe' });
     const buffer = fs.readFileSync(tmpDump);
     return {
       filename: `srl_backup_${new Date().toISOString().replace(/[:.]/g, '-')}.dump`,

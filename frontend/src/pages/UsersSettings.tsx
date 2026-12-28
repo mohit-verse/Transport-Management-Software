@@ -151,7 +151,7 @@ export default function UsersSettings() {
 
       <div className="mb-6 grid grid-cols-2 gap-4 md:grid-cols-4">
         <Card><CardContent className="pt-4"><div className="text-xs text-[#6B7280]">Total Users</div><div className="mt-1 font-mono text-2xl font-bold text-[#111827]">{counts.total}</div></CardContent></Card>
-        <Card><CardContent className="pt-4"><div className="text-xs text-[#6B7280]">Active Owners</div><div className="mt-1 font-mono text-2xl font-bold text-[#2563EB]">{counts.owners}</div></CardContent></Card>
+        <Card><CardContent className="pt-4"><div className="text-xs text-[#6B7280]">Active Owners</div><div className="mt-1 font-mono text-2xl font-bold text-[#111111]">{counts.owners}</div></CardContent></Card>
         <Card><CardContent className="pt-4"><div className="text-xs text-[#6B7280]">Active Staff</div><div className="mt-1 font-mono text-2xl font-bold text-[#166534]">{counts.staff}</div></CardContent></Card>
         <Card><CardContent className="pt-4"><div className="text-xs text-[#6B7280]">Active CA</div><div className="mt-1 font-mono text-2xl font-bold text-[#5B21B6]">{counts.ca}</div></CardContent></Card>
       </div>
@@ -195,7 +195,7 @@ export default function UsersSettings() {
                         onClick={() => openEdit(u)}
                         title="Edit user"
                         aria-label={`Edit ${u.name}`}
-                        className="rounded-lg p-1.5 text-[#6B7280] hover:bg-[#EFF6FF] hover:text-[#2563EB]"
+                        className="rounded-lg p-1.5 text-[#6B7280] hover:bg-[#F7F7F7] hover:text-[#111111]"
                       >
                         <Pencil className="h-4 w-4" />
                       </button>

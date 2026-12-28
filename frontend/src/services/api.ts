@@ -336,7 +336,20 @@ export interface UploadOwnFleetDocPayload {
   file_name?: string;
   mime_type?: string;
   file_size_bytes?: number;
+  file_content_base64?: string;
 }
+
+export const readFileAsBase64 = (file: File): Promise<string> =>
+  new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => {
+      const result = String(reader.result || '');
+      const base64 = result.includes(',') ? result.split(',').pop() || '' : result;
+      resolve(base64);
+    };
+    reader.onerror = () => reject(new Error(`Failed to read file "${file.name}".`));
+    reader.readAsDataURL(file);
+  });
 
 export const uploadOwnFleetDocument = async (payload: UploadOwnFleetDocPayload): Promise<{ success: boolean; data: any }> => {
   const response = await api.post('/api/documents/own-fleet', payload);
@@ -371,18 +384,22 @@ export interface DocumentListParams {
 
 export interface UploadDocumentPayload {
   document_type: string;
-  original_name: string;
+  file_name?: string;
+  original_name?: string;
   mime_type: string;
   file_size_bytes: number;
+  file_content_base64?: string;
   expiry_date?: string | null;
   entity_type: 'TRIP' | 'OWN_FLEET_VEHICLE' | 'PAYMENT' | 'BILL' | 'PARTY' | 'VEHICLE_OWNER' | 'MARKET_VEHICLE';
   entity_id: string;
 }
 
 export interface ReplaceDocumentPayload {
-  original_name: string;
+  file_name?: string;
+  original_name?: string;
   mime_type: string;
   file_size_bytes: number;
+  file_content_base64?: string;
   expiry_date?: string | null;
   reason: string;
 }
@@ -398,12 +415,18 @@ export const getDocument = async (id: string): Promise<{ success: boolean; data:
 };
 
 export const uploadDocument = async (payload: UploadDocumentPayload): Promise<{ success: boolean; data: DocumentItem }> => {
-  const response = await api.post('/api/documents', payload);
+  const response = await api.post('/api/documents', {
+    ...payload,
+    file_name: payload.file_name || payload.original_name,
+  });
   return response.data;
 };
 
 export const replaceDocument = async (id: string, payload: ReplaceDocumentPayload): Promise<{ success: boolean; data: DocumentItem }> => {
-  const response = await api.post(`/api/documents/${id}/replace`, payload);
+  const response = await api.post(`/api/documents/${id}/replace`, {
+    ...payload,
+    file_name: payload.file_name || payload.original_name,
+  });
   return response.data;
 };
 

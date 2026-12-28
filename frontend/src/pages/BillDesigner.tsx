@@ -929,7 +929,7 @@ export default function BillDesigner() {
     return (
       <div className="min-h-screen bg-gray-50 flex items-center justify-center">
         <div className="text-center text-gray-500">
-          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600 mx-auto mb-3" />
+          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-[#111111] mx-auto mb-3" />
           Loading bill designer...
         </div>
       </div>
@@ -957,7 +957,7 @@ export default function BillDesigner() {
                 onChange={(e) => setTemplateName(e.target.value)}
                 disabled={!isOwner}
                 placeholder="Template Name"
-                className="text-base font-semibold text-gray-900 border-b border-transparent hover:border-gray-300 focus:border-blue-500 focus:outline-none bg-transparent px-1 py-0.5 rounded"
+                className="text-base font-semibold text-gray-900 border-b border-transparent hover:border-gray-300 focus:border-[#111111] focus:outline-none bg-transparent px-1 py-0.5 rounded"
               />
               <StatusBadge status={templateStatus} />
             </div>
@@ -1054,7 +1054,7 @@ export default function BillDesigner() {
             onClick={() => setIsAssetDrawerOpen(true)}
             className="flex items-center gap-1.5"
           >
-            <ImageIcon className="w-4 h-4 text-indigo-500" />
+            <ImageIcon className="w-4 h-4 text-[#111111]" />
             <span className="hidden sm:inline">Assets</span> ({assets.length})
           </Button>
 
@@ -1066,7 +1066,7 @@ export default function BillDesigner() {
             onClick={() => setIsPreviewModalOpen(true)}
             className="flex items-center gap-1.5"
           >
-            <Eye className="w-4 h-4 text-blue-600" />
+            <Eye className="w-4 h-4 text-[#111111]" />
             Preview
           </Button>
 
@@ -1077,7 +1077,7 @@ export default function BillDesigner() {
               size="sm"
               onClick={handleSave}
               disabled={saveMutation.isPending}
-              className="flex items-center gap-1.5 bg-blue-600 hover:bg-blue-700 text-white"
+              className="flex items-center gap-1.5 bg-[#111111] hover:bg-[#1F1F1F] text-white"
             >
               <Save className="w-4 h-4" />
               {saveMutation.isPending ? 'Saving...' : 'Save Template'}
@@ -1177,7 +1177,7 @@ export default function BillDesigner() {
                 }}
                 onClick={() => handleAddComponent(item)}
                 disabled={!isOwner}
-                className="w-full text-left px-3 py-2 rounded-md border border-gray-200 hover:border-blue-400 hover:bg-blue-50/50 flex items-center gap-2.5 text-xs text-gray-700 transition-colors disabled:opacity-50 cursor-grab active:cursor-grabbing"
+                className="w-full text-left px-3 py-2 rounded-md border border-gray-200 hover:border-[#CFCFCF] hover:bg-[#F7F7F7]/50 flex items-center gap-2.5 text-xs text-gray-700 transition-colors disabled:opacity-50 cursor-grab active:cursor-grabbing"
                 title="Click or drag onto canvas to place"
               >
                 <item.icon className="w-4 h-4 text-gray-500" />
@@ -1202,7 +1202,7 @@ export default function BillDesigner() {
                     }}
                     className={`px-2.5 py-1.5 rounded text-xs flex items-center justify-between cursor-pointer border ${
                       selectedKey === comp.component_key
-                        ? 'bg-blue-50 border-blue-400 text-blue-900 font-medium'
+                        ? 'bg-[#F7F7F7] border-[#CFCFCF] text-[#0A0A0A] font-medium'
                         : 'bg-white border-gray-100 hover:bg-gray-50 text-gray-700'
                     }`}
                   >
@@ -1220,7 +1220,7 @@ export default function BillDesigner() {
                           handleMoveLayer(comp.component_key, 'up');
                         }}
                         disabled={idx === 0}
-                        className="p-0.5 hover:text-blue-600 disabled:opacity-30"
+                        className="p-0.5 hover:text-[#111111] disabled:opacity-30"
                         title="Move Up"
                       >
                         <ChevronUp className="w-3 h-3" />
@@ -1232,7 +1232,7 @@ export default function BillDesigner() {
                           handleMoveLayer(comp.component_key, 'down');
                         }}
                         disabled={idx === components.length - 1}
-                        className="p-0.5 hover:text-blue-600 disabled:opacity-30"
+                        className="p-0.5 hover:text-[#111111] disabled:opacity-30"
                         title="Move Down"
                       >
                         <ChevronDown className="w-3 h-3" />
@@ -1273,7 +1273,7 @@ export default function BillDesigner() {
           >
             {/* Visual Margin Boundaries (dashed guides) */}
             <div
-              className="absolute pointer-events-none border border-dashed border-blue-200"
+              className="absolute pointer-events-none border border-dashed border-[#E4E4E4]"
               style={{
                 top: `${layout.margin_top}px`,
                 bottom: `${layout.margin_bottom}px`,
@@ -1281,7 +1281,7 @@ export default function BillDesigner() {
                 right: `${layout.margin_right}px`,
               }}
             >
-              <span className="absolute -top-4 left-0 text-[9px] text-blue-300 font-mono">
+              <span className="absolute -top-4 left-0 text-[9px] text-[#595959] font-mono">
                 Print Area Margin
               </span>
             </div>
@@ -1330,7 +1330,7 @@ export default function BillDesigner() {
                     isOwner ? 'cursor-move' : 'cursor-pointer'
                   } ${
                     isSelected
-                      ? 'ring-2 ring-blue-500 bg-blue-50/20 z-20 shadow-md'
+                      ? 'ring-2 ring-[#111111] bg-[#F7F7F7]/20 z-20 shadow-md'
                       : 'hover:ring-1 hover:ring-gray-400 z-10'
                   }`}
                   style={{
@@ -1342,7 +1342,7 @@ export default function BillDesigner() {
                 >
                   {/* Selected Tag & Dimensions indicator */}
                   {isSelected && (
-                    <div className="absolute -top-5 left-0 bg-blue-600 text-white text-[9px] px-1.5 py-0.5 rounded font-mono flex items-center gap-1 z-30 pointer-events-none">
+                    <div className="absolute -top-5 left-0 bg-[#111111] text-white text-[9px] px-1.5 py-0.5 rounded font-mono flex items-center gap-1 z-30 pointer-events-none">
                       <span>{comp.component_key}</span>
                       <span>({Math.round(w)}×{Math.round(h)})</span>
                     </div>
@@ -1387,7 +1387,7 @@ export default function BillDesigner() {
                             onPointerDown={(e) => handleResizePointerDown(e, comp, dir)}
                             onPointerMove={handleResizePointerMove}
                             onPointerUp={handleResizePointerUp}
-                            className="absolute w-2.5 h-2.5 bg-white border-2 border-blue-600 rounded-full z-40 hover:bg-blue-600 shadow-xs"
+                            className="absolute w-2.5 h-2.5 bg-white border-2 border-[#111111] rounded-full z-40 hover:bg-[#111111] shadow-xs"
                             style={{ ...positionStyle, cursor }}
                             title={`Resize ${dir.toUpperCase()}`}
                           />
@@ -1514,7 +1514,7 @@ export default function BillDesigner() {
               onClick={() => setActiveTab('inspector')}
               className={`flex-1 py-2.5 text-xs font-semibold text-center border-b-2 ${
                 activeTab === 'inspector'
-                  ? 'border-blue-600 text-blue-600 bg-white'
+                  ? 'border-[#111111] text-[#111111] bg-white'
                   : 'border-transparent text-gray-500 hover:text-gray-700'
               }`}
             >
@@ -1525,7 +1525,7 @@ export default function BillDesigner() {
               onClick={() => setActiveTab('page_setup')}
               className={`flex-1 py-2.5 text-xs font-semibold text-center border-b-2 ${
                 activeTab === 'page_setup'
-                  ? 'border-blue-600 text-blue-600 bg-white'
+                  ? 'border-[#111111] text-[#111111] bg-white'
                   : 'border-transparent text-gray-500 hover:text-gray-700'
               }`}
             >
@@ -1554,7 +1554,7 @@ export default function BillDesigner() {
                           <button
                             type="button"
                             onClick={handleDuplicateSelected}
-                            className="text-xs text-blue-600 hover:text-blue-800 flex items-center gap-1 font-medium"
+                            className="text-xs text-[#111111] hover:text-[#0A0A0A] flex items-center gap-1 font-medium"
                             title="Duplicate component (Ctrl+D)"
                           >
                             <Copy className="w-3.5 h-3.5" />
@@ -1585,7 +1585,7 @@ export default function BillDesigner() {
                           updateSelectedComponent({ component_key: e.target.value })
                         }
                         disabled={!isOwner}
-                        className="w-full text-xs rounded border border-gray-300 py-1.5 px-2 focus:ring-1 focus:ring-blue-500 font-mono"
+                        className="w-full text-xs rounded border border-gray-300 py-1.5 px-2 focus:ring-1 focus:ring-[#111111] font-mono"
                       />
                     </div>
 
@@ -1739,7 +1739,7 @@ export default function BillDesigner() {
                                   setDynamicFieldContext('BILL');
                                   setIsDynamicFieldModalOpen(true);
                                 }}
-                                className="text-[10px] text-blue-600 hover:text-blue-800 font-semibold flex items-center gap-1"
+                                className="text-[10px] text-[#111111] hover:text-[#0A0A0A] font-semibold flex items-center gap-1"
                               >
                                 <Plus className="w-3 h-3" />
                                 Insert Dynamic Field
@@ -1755,13 +1755,13 @@ export default function BillDesigner() {
                               })
                             }
                             disabled={!isOwner}
-                            className="w-full text-xs font-mono rounded border border-gray-300 p-2 focus:ring-1 focus:ring-blue-500"
+                            className="w-full text-xs font-mono rounded border border-gray-300 p-2 focus:ring-1 focus:ring-[#111111]"
                             placeholder="Type text or use {{entity.field_key}} tokens..."
                           />
                         </div>
 
                         {/* Reminders / helper notes */}
-                        <div className="p-2 bg-blue-50 rounded text-[10px] text-blue-800 space-y-1">
+                        <div className="p-2 bg-[#F7F7F7] rounded text-[10px] text-[#0A0A0A] space-y-1">
                           <p>
                             <strong>Font Note:</strong> Standard Type 1 PostScript fonts render
                             currency using the prefix <code>INR</code> rather than the ₹ symbol.
@@ -1872,7 +1872,7 @@ export default function BillDesigner() {
                                           setDynamicFieldContext('TRIP_ROW');
                                           setIsDynamicFieldModalOpen(true);
                                         }}
-                                        className="text-[9px] text-blue-600 hover:underline"
+                                        className="text-[9px] text-[#111111] hover:underline"
                                       >
                                         Pick Field
                                       </button>
@@ -1984,7 +1984,7 @@ export default function BillDesigner() {
                                 })
                               }
                               disabled={!isOwner}
-                              className="mt-0.5 rounded text-blue-600 focus:ring-blue-500"
+                              className="mt-0.5 rounded text-[#111111] focus:ring-[#111111]"
                             />
                             <span>
                               <strong>Required Asset</strong>
@@ -2114,7 +2114,7 @@ export default function BillDesigner() {
                       disabled={!isOwner}
                       className={`py-1.5 text-center border rounded ${
                         layout.orientation === 'PORTRAIT'
-                          ? 'border-blue-600 bg-blue-50 text-blue-700 font-semibold'
+                          ? 'border-[#111111] bg-[#F7F7F7] text-[#111111] font-semibold'
                           : 'border-gray-200 text-gray-600 hover:bg-gray-50'
                       }`}
                     >
@@ -2126,7 +2126,7 @@ export default function BillDesigner() {
                       disabled={!isOwner}
                       className={`py-1.5 text-center border rounded ${
                         layout.orientation === 'LANDSCAPE'
-                          ? 'border-blue-600 bg-blue-50 text-blue-700 font-semibold'
+                          ? 'border-[#111111] bg-[#F7F7F7] text-[#111111] font-semibold'
                           : 'border-gray-200 text-gray-600 hover:bg-gray-50'
                       }`}
                     >
@@ -2308,7 +2308,7 @@ export default function BillDesigner() {
           <div className="bg-white rounded-lg shadow-xl max-w-lg w-full p-6 space-y-4">
             <div className="flex items-center justify-between border-b border-gray-200 pb-3">
               <div className="flex items-center gap-2">
-                <ImageIcon className="w-5 h-5 text-indigo-600" />
+                <ImageIcon className="w-5 h-5 text-[#111111]" />
                 <h3 className="text-base font-semibold text-gray-900">
                   Template Assets Manager
                 </h3>
@@ -2358,7 +2358,7 @@ export default function BillDesigner() {
                           setAssetUploadFile(e.target.files[0]);
                         }
                       }}
-                      className="w-full text-xs text-gray-500 file:mr-2 file:py-1 file:px-2 file:rounded file:border-0 file:text-xs file:bg-blue-50 file:text-blue-700"
+                      className="w-full text-xs text-gray-500 file:mr-2 file:py-1 file:px-2 file:rounded file:border-0 file:text-xs file:bg-[#F7F7F7] file:text-[#111111]"
                     />
                   </div>
                 </div>

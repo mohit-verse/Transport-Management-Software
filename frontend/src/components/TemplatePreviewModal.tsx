@@ -124,7 +124,7 @@ export const TemplatePreviewModal: React.FC<TemplatePreviewModalProps> = ({
         {/* Header */}
         <div className="flex items-center justify-between px-6 py-3 border-b border-gray-200 bg-gray-50 flex-shrink-0">
           <div className="flex items-center space-x-3">
-            <Eye className="w-5 h-5 text-blue-600" />
+            <Eye className="w-5 h-5 text-[#111111]" />
             <h2 className="text-lg font-bold text-gray-900">Document Template Preview</h2>
             <div className="flex bg-gray-200 rounded-md p-0.5 text-xs">
               <button
@@ -175,7 +175,7 @@ export const TemplatePreviewModal: React.FC<TemplatePreviewModalProps> = ({
                 <a
                   href={pdfUrl}
                   download={`preview_${templateType.toLowerCase()}.pdf`}
-                  className="px-2.5 py-1 text-xs bg-blue-50 border border-blue-200 rounded hover:bg-blue-100 text-blue-700 flex items-center gap-1 font-medium"
+                  className="px-2.5 py-1 text-xs bg-[#F7F7F7] border border-[#E4E4E4] rounded hover:bg-[#F0F0F0] text-[#111111] flex items-center gap-1 font-medium"
                   title="Download PDF"
                 >
                   <Download className="w-3.5 h-3.5" />
@@ -222,7 +222,7 @@ export const TemplatePreviewModal: React.FC<TemplatePreviewModalProps> = ({
         <div className="flex-1 bg-gray-200 relative overflow-hidden flex flex-col">
           {isLoading && (
             <div className="absolute inset-0 bg-white/80 z-20 flex flex-col items-center justify-center">
-              <div className="animate-spin rounded-full h-10 w-10 border-b-2 border-blue-600 mb-3"></div>
+              <div className="animate-spin rounded-full h-10 w-10 border-b-2 border-[#111111] mb-3"></div>
               <p className="text-sm font-medium text-gray-700">Rendering preview from template snapshot...</p>
             </div>
           )}
@@ -263,7 +263,7 @@ export const TemplatePreviewModal: React.FC<TemplatePreviewModalProps> = ({
               >
                 {/* Print Margins boundary */}
                 <div
-                  className="absolute pointer-events-none border border-dashed border-blue-200"
+                  className="absolute pointer-events-none border border-dashed border-[#E4E4E4]"
                   style={{
                     top: `${marginTop}px`,
                     bottom: `${marginBottom}px`,
@@ -271,7 +271,7 @@ export const TemplatePreviewModal: React.FC<TemplatePreviewModalProps> = ({
                     right: `${marginRight}px`,
                   }}
                 >
-                  <span className="absolute -top-3.5 left-0 text-[8px] text-blue-300 font-mono">
+                  <span className="absolute -top-3.5 left-0 text-[8px] text-[#595959] font-mono">
                     Print Margin ({marginLeft}pt)
                   </span>
                 </div>

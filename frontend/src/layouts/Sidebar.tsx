@@ -97,137 +97,163 @@ export const Sidebar: React.FC<SidebarProps> = ({ isMobile, onClose }) => {
   };
 
   const content = (
-    <div className="flex h-full flex-1 flex-col overflow-hidden border-r border-gray-200 bg-white">
-      <div className="flex flex-1 flex-col overflow-y-auto pt-4 pb-3 no-scrollbar">
-        {/* Brand mark */}
-        <div
-          className={cn(
-            'flex flex-shrink-0 items-center pb-4 border-b border-gray-100',
-            expanded ? 'justify-between px-4' : 'justify-center px-2'
-          )}
+    <div className="flex h-full min-h-0 flex-1 flex-col overflow-hidden border-r border-[#E4E4E4] bg-white">
+      {/* Brand mark (pinned above scroll area) */}
+      <div
+        className={cn(
+          'flex flex-shrink-0 items-center border-b border-[#F0F0F0] pt-4 pb-4',
+          expanded ? 'justify-between px-4' : 'justify-center px-2'
+        )}
+      >
+        <Link
+          to="/dashboard"
+          onClick={handleDesktopNavClick}
+          className="flex items-center gap-2.5 overflow-hidden"
+          aria-label="SSRL Home"
         >
-          <div className="flex items-center gap-2.5 overflow-hidden">
-            <div className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-lg bg-[#2563EB] text-sm font-bold tracking-tight text-white">
-              SRL
-            </div>
-            {expanded && (
-              <div className="min-w-0 leading-tight whitespace-nowrap animate-fade-in">
-                <div className="text-sm font-bold text-[#111827]">SSRL</div>
-                <div className="text-[11px] text-[#6B7280]">Transport Suite</div>
-              </div>
-            )}
+          <div
+            data-srl-logo-anchor={!isMobile ? 'true' : undefined}
+            className="flex h-10 w-10 flex-shrink-0 items-center justify-center overflow-hidden rounded-xl border border-[#E4E4E4] bg-white p-0.5 shadow-xs"
+          >
+            <img
+              src="/ssrl-logo-sm.png"
+              alt="SSRL"
+              className="h-full w-full object-contain"
+            />
           </div>
-          {isMobile && onClose && (
-            <button
-              type="button"
-              className="rounded-md p-1 text-gray-400 hover:bg-gray-100 hover:text-gray-500"
-              onClick={onClose}
-              aria-label="Close menu"
-            >
-              <X className="h-5 w-5" aria-hidden="true" />
-            </button>
-          )}
-        </div>
-
-        {/* Grouped Navigation */}
-        <nav className={cn('mt-4 flex-1 space-y-5', expanded ? 'px-3' : 'px-2')} aria-label="Main navigation">
-          {visibleGroups.map((group) => (
-            <div key={group.label}>
-              {expanded ? (
-                <div className="mb-1.5 px-2 text-[10px] font-semibold uppercase tracking-wider text-[#94A3B8] whitespace-nowrap">
-                  {group.label}
-                </div>
-              ) : (
-                <div className="mx-2 mb-2 border-t border-gray-100" aria-hidden="true" />
-              )}
-              <div className="space-y-0.5">
-                {group.items.map((item) => (
-                  <NavLink
-                    key={item.name}
-                    to={item.href}
-                    title={!expanded ? item.name : undefined}
-                    aria-label={item.name}
-                    onClick={handleDesktopNavClick}
-                    className={({ isActive }) =>
-                      cn(
-                        isActive
-                          ? 'bg-[#EFF6FF] text-[#2563EB]'
-                          : 'text-[#374151] hover:bg-gray-50 hover:text-[#111827]',
-                        'group flex items-center rounded-lg py-2 text-[13px] font-medium transition-colors',
-                        expanded ? 'px-2.5' : 'justify-center px-2'
-                      )
-                    }
-                  >
-                    {({ isActive }) => (
-                      <>
-                        <item.icon
-                          className={cn(
-                            isActive ? 'text-[#2563EB]' : 'text-[#6B7280] group-hover:text-[#374151]',
-                            'h-[18px] w-[18px] flex-shrink-0',
-                            expanded && 'mr-2.5'
-                          )}
-                          aria-hidden="true"
-                        />
-                        {expanded && <span className="truncate whitespace-nowrap">{item.name}</span>}
-                      </>
-                    )}
-                  </NavLink>
-                ))}
-              </div>
+          {expanded && (
+            <div className="min-w-0 leading-tight whitespace-nowrap animate-fade-in">
+              <div className="text-sm font-bold text-[#0A0A0A]">SSRL Transport</div>
+              <div className="text-[11px] text-[#595959]">Sanwariya Road Lines</div>
             </div>
-          ))}
-        </nav>
+          )}
+        </Link>
+        {isMobile && onClose && (
+          <button
+            type="button"
+            className="rounded-lg p-1.5 text-[#595959] hover:bg-[#F0F0F0] hover:text-[#0A0A0A]"
+            onClick={onClose}
+            aria-label="Close menu"
+          >
+            <X className="h-5 w-5" aria-hidden="true" />
+          </button>
+        )}
       </div>
 
-      {/* Bottom status indicator */}
-      <div className={cn('border-t border-gray-100', expanded ? 'p-3' : 'p-2')}>
+      {/* Independent Scrollable Grouped Navigation */}
+      <nav
+        className={cn(
+          'srl-scroll-region min-h-0 flex-1 space-y-5 py-4 overscroll-contain',
+          expanded ? 'px-3' : 'px-2'
+        )}
+        aria-label="Main navigation"
+      >
+        {visibleGroups.map((group) => (
+          <div key={group.label}>
+            {expanded ? (
+              <div className="mb-1.5 px-2 text-[10px] font-semibold uppercase tracking-wider text-[#595959] whitespace-nowrap">
+                {group.label}
+              </div>
+            ) : (
+              <div className="mx-2 mb-2 border-t border-[#E4E4E4]" aria-hidden="true" />
+            )}
+            <div className="space-y-0.5">
+              {group.items.map((item) => (
+                <NavLink
+                  key={item.name}
+                  to={item.href}
+                  title={!expanded ? item.name : undefined}
+                  aria-label={item.name}
+                  onClick={handleDesktopNavClick}
+                  className={({ isActive }) =>
+                    cn(
+                      isActive
+                        ? 'bg-[#111111] text-white shadow-sm'
+                        : 'text-[#4A4A4A] hover:bg-[#F0F0F0] hover:text-[#0A0A0A]',
+                      'group flex items-center rounded-xl py-2 text-[13px] font-medium transition-colors',
+                      expanded ? 'px-2.5' : 'justify-center px-2'
+                    )
+                  }
+                >
+                  {({ isActive }) => (
+                    <>
+                      <item.icon
+                        className={cn(
+                          isActive ? 'text-white' : 'text-[#595959] group-hover:text-[#0A0A0A]',
+                          'h-[18px] w-[18px] flex-shrink-0',
+                          expanded && 'mr-2.5'
+                        )}
+                        aria-hidden="true"
+                      />
+                      {expanded && (
+                        <>
+                          <span className="truncate whitespace-nowrap flex-1">{item.name}</span>
+                          {isActive && (
+                            <span
+                              className="ml-2 h-1.5 w-1.5 flex-shrink-0 rounded-full srl-accent-gradient"
+                              aria-hidden="true"
+                            />
+                          )}
+                        </>
+                      )}
+                    </>
+                  )}
+                </NavLink>
+              ))}
+            </div>
+          </div>
+        ))}
+      </nav>
+
+      {/* Bottom status indicator (pinned below scroll area) */}
+      <div className={cn('flex-shrink-0 border-t border-[#F0F0F0]', expanded ? 'p-3' : 'p-2')}>
         {user?.role === 'OWNER' ? (
           <Link
             to="/settings/sync"
             title={!expanded ? 'Local DB Active' : undefined}
             onClick={handleDesktopNavClick}
             className={cn(
-              'block rounded-lg border border-gray-200 bg-[#F9FAFB] hover:bg-gray-100 transition-colors',
+              'block rounded-xl border border-[#E4E4E4] bg-[#F7F7F7] hover:bg-[#F0F0F0] transition-colors',
               expanded ? 'p-2.5' : 'flex items-center justify-center p-2'
             )}
           >
             {expanded ? (
               <>
-                <div className="flex items-center justify-between text-[11px] font-semibold text-[#111827] whitespace-nowrap">
+                <div className="flex items-center justify-between text-[11px] font-semibold text-[#0A0A0A] whitespace-nowrap">
                   <span className="flex items-center gap-1.5">
-                    <span className="h-2 w-2 rounded-full bg-[#16A34A]" aria-hidden="true" />
+                    <span className="h-2 w-2 rounded-full srl-accent-gradient" aria-hidden="true" />
                     Local DB Active
                   </span>
-                  <Cloud className="h-3.5 w-3.5 text-[#2563EB]" />
+                  <Cloud className="h-3.5 w-3.5 text-[#111111]" />
                 </div>
-                <div className="mt-1 font-mono text-[10px] text-[#6B7280] whitespace-nowrap">
+                <div className="mt-1 font-mono text-[10px] text-[#595959] whitespace-nowrap">
                   srl_db &bull; Local mode
                 </div>
               </>
             ) : (
-              <span className="h-2.5 w-2.5 rounded-full bg-[#16A34A]" aria-label="Local DB Active" />
+              <span className="h-2.5 w-2.5 rounded-full srl-accent-gradient" aria-label="Local DB Active" />
             )}
           </Link>
         ) : (
           <div
             title={!expanded ? 'Local DB Active' : undefined}
             className={cn(
-              'rounded-lg border border-gray-200 bg-[#F9FAFB]',
+              'rounded-xl border border-[#E4E4E4] bg-[#F7F7F7]',
               expanded ? 'p-2.5' : 'flex items-center justify-center p-2'
             )}
           >
             {expanded ? (
               <>
-                <div className="flex items-center gap-1.5 text-[11px] font-semibold text-[#111827] whitespace-nowrap">
-                  <span className="h-2 w-2 rounded-full bg-[#16A34A]" aria-hidden="true" />
+                <div className="flex items-center gap-1.5 text-[11px] font-semibold text-[#0A0A0A] whitespace-nowrap">
+                  <span className="h-2 w-2 rounded-full srl-accent-gradient" aria-hidden="true" />
                   Local DB Active
                 </div>
-                <div className="mt-1 font-mono text-[10px] text-[#6B7280] whitespace-nowrap">
+                <div className="mt-1 font-mono text-[10px] text-[#595959] whitespace-nowrap">
                   Works 100% offline
                 </div>
               </>
             ) : (
-              <span className="h-2.5 w-2.5 rounded-full bg-[#16A34A]" aria-label="Local DB Active" />
+              <span className="h-2.5 w-2.5 rounded-full srl-accent-gradient" aria-label="Local DB Active" />
             )}
           </div>
         )}
@@ -236,13 +262,13 @@ export const Sidebar: React.FC<SidebarProps> = ({ isMobile, onClose }) => {
   );
 
   if (isMobile) {
-    return <div className="flex h-full w-full flex-col">{content}</div>;
+    return <div className="flex h-full min-h-0 w-full flex-col overflow-hidden">{content}</div>;
   }
 
   // Collapsed spacer (w-16) keeps main content fixed with zero layout shift;
   // actual rail overlays smoothly to w-64 on mouse hover or keyboard focus-visible.
   return (
-    <div className="relative hidden md:flex md:w-16 md:flex-shrink-0">
+    <div className="relative hidden md:flex md:h-full md:w-16 md:flex-shrink-0">
       <aside
         onMouseEnter={() => setHovered(true)}
         onMouseLeave={() => {
@@ -280,8 +306,8 @@ export const Sidebar: React.FC<SidebarProps> = ({ isMobile, onClose }) => {
           }
         }}
         className={cn(
-          'fixed inset-y-0 left-0 z-30 flex flex-col transition-[width,box-shadow] duration-200 ease-out',
-          expanded ? 'w-64 shadow-xl' : 'w-16 shadow-none'
+          'fixed inset-y-0 left-0 z-30 flex h-screen flex-col overflow-hidden overscroll-contain transition-[width,box-shadow] duration-200 ease-out',
+          expanded ? 'w-64 shadow-[0_20px_56px_rgba(0,0,0,0.16)]' : 'w-16 shadow-none'
         )}
       >
         {content}

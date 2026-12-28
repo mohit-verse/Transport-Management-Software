@@ -194,9 +194,9 @@ export const DashboardPage: React.FC = () => {
             {/* Own Fleet Performance */}
             <section>
               <h2 className="text-lg font-semibold text-gray-900 mb-4">Own Fleet Performance</h2>
-              <div className="bg-blue-50 p-4 rounded shadow-sm border border-blue-100 h-[106px] flex flex-col justify-center">
-                <div className="text-sm text-blue-800 mb-1 font-medium">Total Own Fleet Trips</div>
-                <div className="text-2xl font-bold text-blue-900">
+              <div className="bg-[#F7F7F7] p-4 rounded shadow-sm border border-[#E4E4E4] h-[106px] flex flex-col justify-center">
+                <div className="text-sm text-[#0A0A0A] mb-1 font-medium">Total Own Fleet Trips</div>
+                <div className="text-2xl font-bold text-[#0A0A0A]">
                   {data.businessSnapshot.ownFleetTrips}
                 </div>
               </div>
@@ -229,7 +229,7 @@ export const DashboardPage: React.FC = () => {
                       {data.recentTrips.map((trip) => (
                         <tr key={trip.id} className="hover:bg-gray-50">
                           <td className="px-4 py-3 font-medium text-gray-900">
-                            <Link to={`/trips/${trip.id}`} className="text-blue-600 hover:text-blue-800 hover:underline">
+                            <Link to={`/trips/${trip.id}`} className="text-[#111111] hover:text-[#0A0A0A] hover:underline">
                               {trip.trip_number}
                             </Link>
                           </td>
@@ -281,7 +281,7 @@ export const DashboardPage: React.FC = () => {
                             {payment.payment_date ? new Date(payment.payment_date).toLocaleDateString() : 'N/A'}
                           </td>
                           <td className="px-4 py-3 text-gray-900">
-                            <Link to={`/payments/${payment.id}`} className="text-blue-600 hover:text-blue-800 hover:underline font-medium">
+                            <Link to={`/payments/${payment.id}`} className="text-[#111111] hover:text-[#0A0A0A] hover:underline font-medium">
                               {payment.payment_type}
                             </Link>
                           </td>

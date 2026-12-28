@@ -21,7 +21,7 @@
       }
     ],
     "security": {
-      "csp": null
+      "csp": "default-src 'self' http://localhost:3000 http://127.0.0.1:3000; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: http://localhost:3000 http://127.0.0.1:3000; frame-src 'self' blob:; connect-src 'self' http://localhost:3000 http://127.0.0.1:3000"
     }
   },
   "bundle": {

@@ -52,7 +52,7 @@ export const AppLayout: React.FC = () => {
   }
 
   return (
-    <div className="flex h-screen overflow-hidden bg-[#F8FAFC]">
+    <div className="flex h-screen overflow-hidden">
       {/* Desktop Hover-Expand Sidebar */}
       <ErrorBoundary resetKey="sidebar">
         <Sidebar />
@@ -60,24 +60,24 @@ export const AppLayout: React.FC = () => {
 
       {/* Mobile Drawer */}
       {mobileMenuOpen && (
-        <div className="fixed inset-0 z-40 flex md:hidden" role="dialog" aria-modal="true">
+        <div className="fixed inset-0 z-40 flex overscroll-contain md:hidden" role="dialog" aria-modal="true">
           <div
             className="fixed inset-0 srl-modal-backdrop"
             onClick={() => setMobileMenuOpen(false)}
             aria-hidden="true"
           />
-          <div className="animate-fade-in relative z-50 flex w-full max-w-xs flex-1 flex-col bg-white shadow-2xl">
+          <div className="animate-fade-in relative z-50 flex h-full w-full max-w-xs flex-1 flex-col overflow-hidden bg-white shadow-2xl">
             <Sidebar isMobile onClose={() => setMobileMenuOpen(false)} />
           </div>
         </div>
       )}
 
-      <div className="flex w-0 flex-1 flex-col overflow-hidden">
+      <div className="flex h-full min-h-0 w-0 flex-1 flex-col overflow-hidden">
         <ErrorBoundary resetKey={location.pathname}>
           <TopHeader onToggleMobileMenu={() => setMobileMenuOpen((prev) => !prev)} />
         </ErrorBoundary>
-        <main className="relative z-0 flex-1 overflow-y-auto focus:outline-none">
-          <div className="animate-page-enter h-full py-6 px-4 sm:px-6 md:px-8">
+        <main className="srl-scroll-region relative z-0 min-h-0 flex-1 overflow-y-auto overscroll-contain focus:outline-none">
+          <div className="animate-page-enter min-h-full py-6 px-4 sm:px-6 md:px-8">
             <ErrorBoundary resetKey={location.pathname}>
               <Outlet />
             </ErrorBoundary>

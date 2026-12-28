@@ -557,7 +557,7 @@ export const TripForm: React.FC<TripFormProps> = ({
               </div>
             )}
             {formData.new_party && !isEditMode && (
-              <div className="animate-dropdown-in mt-2 grid grid-cols-1 gap-2 rounded-lg border border-[#BFDBFE] bg-[#EFF6FF]/60 p-3 sm:grid-cols-2">
+              <div className="animate-dropdown-in mt-2 grid grid-cols-1 gap-2 rounded-lg border border-[#CFCFCF] bg-[#F7F7F7]/60 p-3 sm:grid-cols-2">
                 <Input
                   label="Party Mobile (10 digits) *"
                   type="tel"
@@ -742,7 +742,7 @@ export const TripForm: React.FC<TripFormProps> = ({
                   />
                 )}
                 {formData.new_vehicle_owner && !isEditMode && (
-                  <div className="animate-dropdown-in mt-2 rounded-lg border border-[#BFDBFE] bg-[#EFF6FF]/60 p-3">
+                  <div className="animate-dropdown-in mt-2 rounded-lg border border-[#CFCFCF] bg-[#F7F7F7]/60 p-3">
                     <Input
                       label="Owner Mobile (10 digits) *"
                       type="tel"
@@ -913,14 +913,14 @@ export const TripForm: React.FC<TripFormProps> = ({
                 placeholder="e.g. Delhi"
                 value={formData.destination}
                 onChange={handleChange}
-                className="flex h-10 w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-[#111827] placeholder:text-[#94A3B8] transition-colors focus:border-[#2563EB] focus:outline-none focus:ring-2 focus:ring-[#2563EB]/15"
+                className="flex h-10 w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-[#111827] placeholder:text-[#94A3B8] transition-colors focus:border-[#111111] focus:outline-none focus:ring-2 focus:ring-[#111111]/15"
               />
               <button
                 type="button"
                 onClick={handleAddDestination}
                 title="Add destination"
                 aria-label="Add destination"
-                className="group relative flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-lg border border-[#BFDBFE] bg-[#EFF6FF] text-[#2563EB] transition-all hover:bg-[#2563EB] hover:text-white"
+                className="group relative flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-lg border border-[#CFCFCF] bg-[#F7F7F7] text-[#111111] transition-all hover:bg-[#111111] hover:text-white"
               >
                 <Plus className="h-4 w-4" />
                 <span className="pointer-events-none absolute -top-9 right-0 whitespace-nowrap rounded-md bg-[#111827] px-2 py-1 text-[11px] font-medium text-white opacity-0 shadow-md transition-opacity group-hover:opacity-100">
@@ -933,11 +933,11 @@ export const TripForm: React.FC<TripFormProps> = ({
 
         {/* Extra Multi-Point Unloading Destinations (only shown when user clicks +) */}
         {extraStops.length > 0 && (
-          <div className="mt-4 space-y-2.5 rounded-xl border border-dashed border-[#BFDBFE] bg-[#F8FAFC] p-4">
+          <div className="mt-4 space-y-2.5 rounded-xl border border-dashed border-[#CFCFCF] bg-[#F8FAFC] p-4">
             <div className="text-xs font-semibold text-[#374151]">Additional Unloading Stops</div>
             {extraStops.map((stop, idx) => (
               <div key={stop.id || `new-${idx}`} className="animate-fade-in flex items-center gap-2">
-                <span className="flex h-6 w-6 flex-shrink-0 items-center justify-center rounded-full bg-[#DBEAFE] font-mono text-[11px] font-bold text-[#1E40AF]">
+                <span className="flex h-6 w-6 flex-shrink-0 items-center justify-center rounded-full bg-[#F0F0F0] font-mono text-[11px] font-bold text-[#0A0A0A]">
                   {idx + 2}
                 </span>
                 <input
@@ -946,7 +946,7 @@ export const TripForm: React.FC<TripFormProps> = ({
                   required
                   placeholder={`Destination stop #${idx + 2}`}
                   onChange={(e) => handleExtraDestChange(idx, e.target.value)}
-                  className="flex h-9 w-full rounded-lg border border-gray-300 bg-white px-3 text-sm focus:border-[#2563EB] focus:outline-none focus:ring-2 focus:ring-[#2563EB]/15"
+                  className="flex h-9 w-full rounded-lg border border-gray-300 bg-white px-3 text-sm focus:border-[#111111] focus:outline-none focus:ring-2 focus:ring-[#111111]/15"
                 />
                 <button
                   type="button"
@@ -973,7 +973,7 @@ export const TripForm: React.FC<TripFormProps> = ({
                 Set the freight rate and applicable party charges (optional during creation; editable anytime).
               </p>
             </div>
-            <span className="rounded-full bg-[#EFF6FF] px-3 py-1 text-xs font-semibold text-[#1E40AF]">
+            <span className="rounded-full bg-[#F7F7F7] px-3 py-1 text-xs font-semibold text-[#0A0A0A]">
               Est. Net Receivable: {formatInr(estimatedReceivable)}
             </span>
           </div>

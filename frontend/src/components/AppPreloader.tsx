@@ -4,9 +4,7 @@ interface FlightGeometry {
   startCx: number;
   startCy: number;
   startSize: number;
-  startRadius: number;
-  targetCx: number;
-  targetCy: number;
+  circleDiameter: number;
   dx: number;
   dy: number;
   scale: number;
@@ -18,10 +16,10 @@ const isTestEnv = () =>
 
 const getStartSize = (vw: number) => (vw < 640 ? 128 : 164);
 
-const computeStartRadius = (vw: number, vh: number, cx: number, cy: number) => {
+const computeCircleDiameter = (vw: number, vh: number, cx: number, cy: number) => {
   const maxDx = Math.max(cx, vw - cx);
   const maxDy = Math.max(cy, vh - cy);
-  return Math.ceil(Math.hypot(maxDx, maxDy)) + 32;
+  return Math.ceil(Math.hypot(maxDx, maxDy) * 2) + 80;
 };
 
 const computeGeometry = (): FlightGeometry => {
@@ -30,7 +28,7 @@ const computeGeometry = (): FlightGeometry => {
   const startCx = vw / 2;
   const startCy = vh / 2 - 22;
   const startSize = getStartSize(vw);
-  const startRadius = computeStartRadius(vw, vh, startCx, startCy);
+  const circleDiameter = computeCircleDiameter(vw, vh, startCx, startCy);
 
   const anchors = Array.from(document.querySelectorAll<HTMLElement>('[data-srl-logo-anchor]'));
   for (const anchor of anchors) {
@@ -44,9 +42,7 @@ const computeGeometry = (): FlightGeometry => {
         startCx,
         startCy,
         startSize,
-        startRadius,
-        targetCx,
-        targetCy,
+        circleDiameter,
         dx: targetCx - startCx,
         dy: targetCy - startCy,
         scale: targetSize / startSize,
@@ -59,9 +55,7 @@ const computeGeometry = (): FlightGeometry => {
     startCx,
     startCy,
     startSize,
-    startRadius,
-    targetCx: startCx,
-    targetCy: startCy,
+    circleDiameter,
     dx: 0,
     dy: 0,
     scale: 0.72,
@@ -69,14 +63,22 @@ const computeGeometry = (): FlightGeometry => {
   };
 };
 
-const SHARED_EASE = '760ms cubic-bezier(0.22, 1, 0.36, 1)';
+// Balanced S-curve so the circular shrink is clearly visible throughout the entire flight
+// (unlike front-loaded ease-out curves that collapse 80% of the screen in the first ~200ms).
+const FLIGHT_DURATION_MS = 900;
+const HOLD_DURATION_MS = 480;
+const SHARED_TRANSITION = `${FLIGHT_DURATION_MS}ms cubic-bezier(0.65, 0, 0.35, 1)`;
 
-export const AppPreloader: React.FC = () => {
+export interface AppPreloaderProps {
+  /** Overrides automatic test-environment skip so unit tests can verify animation phases deterministically. */
+  forceRun?: boolean;
+}
+
+export const AppPreloader: React.FC<AppPreloaderProps> = ({ forceRun = false }) => {
+  const skip = isTestEnv() && !forceRun;
   // Always play on both web and native desktop (consistent with MotionConfig reducedMotion="never").
   // Skip only in automated Vitest runs so tests remain instant.
-  const [phase, setPhase] = useState<'hold' | 'fly' | 'done'>(() =>
-    isTestEnv() ? 'done' : 'hold'
-  );
+  const [phase, setPhase] = useState<'hold' | 'fly' | 'done'>(() => (skip ? 'done' : 'hold'));
 
   const [geo, setGeo] = useState<FlightGeometry>(() => {
     const vw = typeof window !== 'undefined' ? window.innerWidth || 1440 : 1440;
@@ -87,9 +89,7 @@ export const AppPreloader: React.FC = () => {
       startCx,
       startCy,
       startSize: getStartSize(vw),
-      startRadius: computeStartRadius(vw, vh, startCx, startCy),
-      targetCx: startCx,
-      targetCy: startCy,
+      circleDiameter: computeCircleDiameter(vw, vh, startCx, startCy),
       dx: 0,
       dy: 0,
       scale: 1,
@@ -102,17 +102,17 @@ export const AppPreloader: React.FC = () => {
   }, []);
 
   useLayoutEffect(() => {
-    if (isTestEnv() || phase === 'done') return;
+    if (skip || phase === 'done') return;
     document.documentElement.dataset.srlPreloader = 'active';
     measure();
     window.addEventListener('resize', measure);
     return () => {
       window.removeEventListener('resize', measure);
     };
-  }, [phase, measure]);
+  }, [skip, phase, measure]);
 
   useEffect(() => {
-    if (isTestEnv()) return;
+    if (skip) return;
 
     document.documentElement.dataset.srlPreloader = 'active';
 
@@ -120,50 +120,58 @@ export const AppPreloader: React.FC = () => {
       // Re-measure right before shrinking so the circle & logo lock onto the settled sidebar or login card anchor
       setGeo(computeGeometry());
       setPhase('fly');
-    }, 520);
+    }, HOLD_DURATION_MS);
 
     const doneTimer = window.setTimeout(() => {
       delete document.documentElement.dataset.srlPreloader;
       setPhase('done');
-    }, 1340);
+    }, HOLD_DURATION_MS + FLIGHT_DURATION_MS + 60);
 
     return () => {
       window.clearTimeout(flyTimer);
       window.clearTimeout(doneTimer);
       delete document.documentElement.dataset.srlPreloader;
     };
-  }, []);
+  }, [skip]);
 
   if (phase === 'done') return null;
 
   const isFlying = phase === 'fly';
-  const flyTransform = isFlying
+  const logoTransform = isFlying
     ? `translate3d(${geo.dx}px, ${geo.dy}px, 0) scale(${geo.scale})`
     : 'translate3d(0px, 0px, 0) scale(1)';
 
-  // The orange backdrop stays at opacity: 1 and shrinks in a circle locked to the logo's center.
-  const backdropClipPath = isFlying
-    ? `circle(0px at ${geo.targetCx}px ${geo.targetCy}px)`
-    : `circle(${geo.startRadius}px at ${geo.startCx}px ${geo.startCy}px)`;
+  // True GPU-composited circular div: opacity is strictly 1 forever — zero fading!
+  const circleTransform = isFlying
+    ? `translate3d(${geo.dx}px, ${geo.dy}px, 0) scale(0)`
+    : 'translate3d(0px, 0px, 0) scale(1)';
 
   return (
     <>
-      {/* Layer 1: Solid coral-orange backdrop that shrinks in a circular shape locked with the flying logo (no opacity fade) */}
+      {/* Layer 1: Clipped viewport frame containing the solid circular orange screen that shrinks with the logo */}
       <div
         aria-hidden="true"
         data-testid="app-preloader"
-        className="pointer-events-none fixed inset-0 z-[10000]"
-        style={{
-          background: 'linear-gradient(135deg, #F8A888 0%, #E14F1F 55%, #C73E12 100%)',
-          clipPath: backdropClipPath,
-          WebkitClipPath: backdropClipPath,
-          opacity: 1,
-          transition: isFlying
-            ? `clip-path ${SHARED_EASE}, -webkit-clip-path ${SHARED_EASE}`
-            : 'none',
-          willChange: 'clip-path',
-        }}
+        className="pointer-events-none fixed inset-0 z-[10000] overflow-hidden"
+        style={{ opacity: 1 }}
       >
+        <div
+          data-testid="app-preloader-circle"
+          style={{
+            position: 'absolute',
+            left: `${geo.startCx - geo.circleDiameter / 2}px`,
+            top: `${geo.startCy - geo.circleDiameter / 2}px`,
+            width: `${geo.circleDiameter}px`,
+            height: `${geo.circleDiameter}px`,
+            borderRadius: '9999px',
+            background: 'linear-gradient(135deg, #F8A888 0%, #E14F1F 55%, #C73E12 100%)',
+            opacity: 1,
+            transformOrigin: 'center center',
+            transform: circleTransform,
+            transition: isFlying ? `transform ${SHARED_TRANSITION}` : 'none',
+            willChange: 'transform',
+          }}
+        />
         <div
           className="fixed left-1/2 -translate-x-1/2 text-center text-white whitespace-nowrap"
           style={{
@@ -193,12 +201,12 @@ export const AppPreloader: React.FC = () => {
           width: `${geo.startSize}px`,
           height: `${geo.startSize}px`,
           transformOrigin: 'center center',
-          transform: flyTransform,
+          transform: logoTransform,
           opacity: isFlying && !geo.hasTarget ? 0 : 1,
           transition: isFlying
             ? geo.hasTarget
-              ? `transform ${SHARED_EASE}`
-              : `transform ${SHARED_EASE}, opacity 380ms ease-out 260ms`
+              ? `transform ${SHARED_TRANSITION}`
+              : `transform ${SHARED_TRANSITION}, opacity 320ms ease-out 480ms`
             : 'none',
           willChange: 'transform, opacity',
         }}
@@ -212,7 +220,7 @@ export const AppPreloader: React.FC = () => {
           className="absolute inset-0 h-full w-full object-contain"
           style={{
             opacity: isFlying && geo.hasTarget ? 1 : 0,
-            transition: 'opacity 300ms cubic-bezier(0.22, 1, 0.36, 1) 360ms',
+            transition: 'opacity 300ms cubic-bezier(0.22, 1, 0.36, 1) 520ms',
           }}
         />
         {/* Pure white transparent cutout logo sits directly on the solid orange circle */}
@@ -225,7 +233,7 @@ export const AppPreloader: React.FC = () => {
           style={{
             opacity: isFlying && geo.hasTarget ? 0 : 1,
             filter: isFlying ? 'none' : 'drop-shadow(0 12px 28px rgba(0, 0, 0, 0.18))',
-            transition: 'opacity 280ms ease-out 340ms, filter 280ms ease-out',
+            transition: 'opacity 280ms ease-out 500ms, filter 280ms ease-out',
           }}
         />
       </div>

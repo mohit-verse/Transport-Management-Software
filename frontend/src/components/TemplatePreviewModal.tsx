@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import {
   Eye,
   X,
@@ -43,6 +43,7 @@ export const TemplatePreviewModal: React.FC<TemplatePreviewModalProps> = ({
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [pdfUrl, setPdfUrl] = useState<string | null>(null);
+  const pdfUrlRef = useRef<string | null>(null);
   const [jsonData, setJsonData] = useState<any>(null);
 
   const isLandscape = layoutJson?.orientation === 'LANDSCAPE';
@@ -82,6 +83,10 @@ export const TemplatePreviewModal: React.FC<TemplatePreviewModalProps> = ({
           typeof window !== 'undefined' && window.URL?.createObjectURL
             ? window.URL.createObjectURL(blob)
             : 'blob:preview';
+        if (pdfUrlRef.current && typeof window !== 'undefined' && window.URL?.revokeObjectURL) {
+          window.URL.revokeObjectURL(pdfUrlRef.current);
+        }
+        pdfUrlRef.current = url;
         setPdfUrl(url);
       } else {
         const res = await previewBillTemplateJson(payload);
@@ -94,7 +99,7 @@ export const TemplatePreviewModal: React.FC<TemplatePreviewModalProps> = ({
           const text = await err.response.data.text();
           const parsed = JSON.parse(text);
           msg = parsed.message || parsed.error || text;
-        } catch (_) {
+        } catch {
           // ignore JSON parse fallback
         }
       } else if (err.response?.data?.message) {
@@ -108,11 +113,12 @@ export const TemplatePreviewModal: React.FC<TemplatePreviewModalProps> = ({
 
   useEffect(() => {
     if (isOpen) {
-      fetchPreview();
+      void fetchPreview();
     }
     return () => {
-      if (pdfUrl && typeof window !== 'undefined' && window.URL?.revokeObjectURL) {
-        window.URL.revokeObjectURL(pdfUrl);
+      if (pdfUrlRef.current && typeof window !== 'undefined' && window.URL?.revokeObjectURL) {
+        window.URL.revokeObjectURL(pdfUrlRef.current);
+        pdfUrlRef.current = null;
       }
     };
   }, [isOpen, viewMode]);

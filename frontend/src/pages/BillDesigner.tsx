@@ -476,7 +476,7 @@ export default function BillDesigner() {
     if (typeof (e.currentTarget as HTMLElement).setPointerCapture === 'function') {
       try {
         (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
-      } catch (_) {}
+      } catch {}
     }
     setDraggingState({
       key: comp.component_key,
@@ -543,7 +543,7 @@ export default function BillDesigner() {
       if (typeof (e.currentTarget as HTMLElement).releasePointerCapture === 'function') {
         try {
           (e.currentTarget as HTMLElement).releasePointerCapture(e.pointerId);
-        } catch (_) {}
+        } catch {}
       }
       setDraggingState(null);
       setAlignmentGuide(null);
@@ -561,7 +561,7 @@ export default function BillDesigner() {
     if (typeof (e.currentTarget as HTMLElement).setPointerCapture === 'function') {
       try {
         (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
-      } catch (_) {}
+      } catch {}
     }
     setResizingState({
       key: comp.component_key,
@@ -622,12 +622,22 @@ export default function BillDesigner() {
       if (typeof (e.currentTarget as HTMLElement).releasePointerCapture === 'function') {
         try {
           (e.currentTarget as HTMLElement).releasePointerCapture(e.pointerId);
-        } catch (_) {}
+        } catch {}
       }
       setResizingState(null);
       pushHistory(components);
     }
   };
+
+  // Remove component (declared before keyboard shortcut effect to avoid stale/TDZ reference)
+  const handleDeleteComponent = useCallback((keyToDelete: string) => {
+    const next = components.filter((c) => c.component_key !== keyToDelete);
+    setComponents(next);
+    if (selectedKey === keyToDelete) {
+      setSelectedKey(null);
+    }
+    pushHistory(next);
+  }, [components, selectedKey, pushHistory]);
 
   // Keyboard Shortcuts (Delete, Nudge, Duplicate, Undo, Redo)
   useEffect(() => {
@@ -690,7 +700,7 @@ export default function BillDesigner() {
 
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [selectedKey, isOwner, components, layout, handleUndo, handleRedo, handleDuplicateSelected, pushHistory]);
+  }, [selectedKey, isOwner, components, layout, handleUndo, handleRedo, handleDuplicateSelected, handleDeleteComponent, pushHistory]);
 
   // Update selected component
   const updateSelectedComponent = (patch: Partial<BillTemplateComponent>) => {
@@ -713,16 +723,6 @@ export default function BillDesigner() {
       });
       return next;
     });
-  };
-
-  // Remove component
-  const handleDeleteComponent = (keyToDelete: string) => {
-    const next = components.filter((c) => c.component_key !== keyToDelete);
-    setComponents(next);
-    if (selectedKey === keyToDelete) {
-      setSelectedKey(null);
-    }
-    pushHistory(next);
   };
 
   // Move component in layer stack
@@ -796,10 +796,17 @@ export default function BillDesigner() {
     if (!templateName.trim()) {
       errs.push('Template name is required.');
     }
-    const keys = components.map((c) => c.component_key);
-    const duplicates = keys.filter((k, i) => keys.indexOf(k) !== i);
-    if (duplicates.length > 0) {
-      errs.push(`Duplicate component keys detected: ${Array.from(new Set(duplicates)).join(', ')}`);
+    const seenKeys = new Set<string>();
+    const duplicateKeys = new Set<string>();
+    for (const c of components) {
+      if (seenKeys.has(c.component_key)) {
+        duplicateKeys.add(c.component_key);
+      } else {
+        seenKeys.add(c.component_key);
+      }
+    }
+    if (duplicateKeys.size > 0) {
+      errs.push(`Duplicate component keys detected: ${Array.from(duplicateKeys).join(', ')}`);
     }
 
     components.forEach((c) => {

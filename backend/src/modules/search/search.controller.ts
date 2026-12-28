@@ -1,4 +1,6 @@
 import { Request, Response } from 'express';
+import { AppError } from '../../errors/AppError';
+import { logger } from '../../utils/logger';
 import { globalSearch } from './search.service';
 
 const MAX_SEARCH_QUERY_LENGTH = 100;
@@ -12,8 +14,8 @@ export const search = async (req: Request, res: Response) => {
         success: false,
         error: {
           code: 'INVALID_QUERY',
-          message: 'Search query must be a string.'
-        }
+          message: 'Search query must be a string.',
+        },
       });
       return;
     }
@@ -24,8 +26,8 @@ export const search = async (req: Request, res: Response) => {
         success: false,
         error: {
           code: 'INVALID_QUERY',
-          message: `Search query must not exceed ${MAX_SEARCH_QUERY_LENGTH} characters.`
-        }
+          message: `Search query must not exceed ${MAX_SEARCH_QUERY_LENGTH} characters.`,
+        },
       });
       return;
     }
@@ -34,16 +36,26 @@ export const search = async (req: Request, res: Response) => {
 
     res.json({
       success: true,
-      data: results
+      data: results,
     });
   } catch (error: any) {
-    console.error('Search Error:', error);
+    if (error instanceof AppError) {
+      res.status(error.statusCode).json({
+        success: false,
+        error: {
+          code: error.code,
+          message: error.message,
+        },
+      });
+      return;
+    }
+    logger.error({ err: error }, 'Search error');
     res.status(500).json({
       success: false,
       error: {
         code: 'INTERNAL_SERVER_ERROR',
-        message: 'Failed to perform search.'
-      }
+        message: 'Failed to perform search.',
+      },
     });
   }
 };

@@ -25,17 +25,19 @@ export function resolveAppMode(serverMode?: string | null): AppMode {
   return import.meta.env?.DEV ? 'local' : 'web';
 }
 
+const SYNC_TIMESTAMP_FORMAT = new Intl.DateTimeFormat('en-IN', {
+  day: '2-digit',
+  month: 'short',
+  year: 'numeric',
+  hour: '2-digit',
+  minute: '2-digit',
+});
+
 export function formatSyncTimestamp(iso?: string | null): string {
   if (!iso) return 'Not recorded yet';
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return 'Not recorded yet';
-  return d.toLocaleString('en-IN', {
-    day: '2-digit',
-    month: 'short',
-    year: 'numeric',
-    hour: '2-digit',
-    minute: '2-digit',
-  });
+  return SYNC_TIMESTAMP_FORMAT.format(d);
 }
 
 export function formatBytesCompact(bytes?: number | null): string {

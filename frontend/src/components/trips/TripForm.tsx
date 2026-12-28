@@ -85,10 +85,14 @@ interface TripFormProps {
   isLoading?: boolean;
 }
 
+const INR_CURRENCY_FORMAT = new Intl.NumberFormat('en-IN', {
+  style: 'currency',
+  currency: 'INR',
+  maximumFractionDigits: 2,
+});
+
 const formatInr = (val: number) =>
-  new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 2 }).format(
-    Number.isFinite(val) ? val : 0
-  );
+  INR_CURRENCY_FORMAT.format(Number.isFinite(val) ? val : 0);
 
 export const TripForm: React.FC<TripFormProps> = ({
   initialData,

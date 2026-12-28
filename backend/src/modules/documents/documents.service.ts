@@ -39,7 +39,14 @@ const persistUploadedFile = async (
   fallbackSize?: number
 ): Promise<{ storageKey: string; byteLength: number }> => {
   const rawExt = path.extname(originalName || '').toLowerCase() || '.pdf';
-  const ext = ALLOWED_EXTENSIONS.has(rawExt) ? rawExt : '.pdf';
+  if (!ALLOWED_EXTENSIONS.has(rawExt)) {
+    throw new AppError(
+      'VALIDATION_ERROR',
+      `Unsupported file extension: ${rawExt}. Allowed: PDF, JPG, JPEG, PNG, WEBP.`,
+      400
+    );
+  }
+  const ext = rawExt;
   const storageKey = `documents/${crypto.randomUUID()}${ext}`;
 
   if (fileContentBase64) {
@@ -322,7 +329,9 @@ export const uploadDocument = async (
   let createdStorageKey: string | null = null;
   try {
     return await withTransaction(async (client) => {
-      const table = ENTITY_TABLE_MAP[payload.entity_type];
+      const table = Object.prototype.hasOwnProperty.call(ENTITY_TABLE_MAP, payload.entity_type)
+        ? ENTITY_TABLE_MAP[payload.entity_type]
+        : undefined;
       if (!table) {
         throw new AppError('VALIDATION_ERROR', `Unsupported entity type: ${payload.entity_type}`, 400);
       }

@@ -106,18 +106,30 @@ export function resolveR2Config(
   const rawEndpoint = env.R2_ENDPOINT?.trim() || '';
   const prefix = normalizePrefix(env.R2_PREFIX);
 
-  const endpoint = rawEndpoint
-    ? rawEndpoint.replace(/\/+$/, '')
-    : accountId && ACCOUNT_ID_REGEX.test(accountId)
-    ? `https://${accountId}.r2.cloudflarestorage.com`
-    : '';
+  let endpoint = '';
+  if (rawEndpoint) {
+    try {
+      const parsed = new URL(rawEndpoint);
+      const isLoopback =
+        parsed.hostname === '127.0.0.1' ||
+        parsed.hostname === 'localhost' ||
+        parsed.hostname === '::1';
+      if (parsed.protocol === 'https:' || (parsed.protocol === 'http:' && isLoopback)) {
+        endpoint = rawEndpoint.replace(/\/+$/, '');
+      }
+    } catch {
+      endpoint = '';
+    }
+  } else if (accountId && ACCOUNT_ID_REGEX.test(accountId)) {
+    endpoint = `https://${accountId}.r2.cloudflarestorage.com`;
+  }
 
-  const hasAccountId = Boolean(rawEndpoint || (accountId && ACCOUNT_ID_REGEX.test(accountId)));
+  const hasAccountId = Boolean((rawEndpoint && endpoint) || (accountId && ACCOUNT_ID_REGEX.test(accountId)));
   const hasBucketName = Boolean(bucketName && BUCKET_NAME_REGEX.test(bucketName));
   const hasAccessKeys = Boolean(accessKeyId && secretAccessKey);
 
   const missing: string[] = [];
-  if (!hasAccountId) missing.push('R2_ACCOUNT_ID (or Cloudflare Account ID in Sync Center)');
+  if (!hasAccountId) missing.push('R2_ACCOUNT_ID (or valid HTTPS R2_ENDPOINT)');
   if (!hasBucketName) missing.push('R2_BUCKET_NAME (or R2 Bucket Name in Sync Center)');
   if (!hasAccessKeys) missing.push('R2_ACCESS_KEY_ID / R2_SECRET_ACCESS_KEY in backend/.env');
 

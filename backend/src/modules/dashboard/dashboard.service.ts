@@ -1,15 +1,18 @@
 import { pool } from '../../db';
+import { AppError } from '../../errors/AppError';
+import { logger } from '../../utils/logger';
 import { getFinancialSummary, getCredits } from '../reports/reports.service';
+
+const ISO_DATE_REGEX = /^\d{4}-\d{2}-\d{2}$/;
 
 export const getDashboardData = async (user: any, query: any) => {
   const { fromDate, toDate } = query;
-  
-  // Base date filter
-  const dateValues: any[] = [];
-  let dateCondition = '';
-  if (fromDate && toDate) {
-    dateCondition = ` AND created_at >= $1 AND created_at <= $2`;
-    dateValues.push(fromDate, toDate);
+
+  if (fromDate !== undefined && fromDate !== '' && (typeof fromDate !== 'string' || !ISO_DATE_REGEX.test(fromDate))) {
+    throw new AppError('VALIDATION_ERROR', 'fromDate must be in YYYY-MM-DD format.', 400);
+  }
+  if (toDate !== undefined && toDate !== '' && (typeof toDate !== 'string' || !ISO_DATE_REGEX.test(toDate))) {
+    throw new AppError('VALIDATION_ERROR', 'toDate must be in YYYY-MM-DD format.', 400);
   }
 
   // 1. Business snapshot / Financial position
@@ -17,23 +20,29 @@ export const getDashboardData = async (user: any, query: any) => {
   let financialSummary = { totalIncoming: 0, totalOutgoing: 0, netPnl: 0 };
   try {
     financialSummary = await getFinancialSummary(query);
-  } catch (e) {
-    // Ignore if not implemented fully or if fails
+  } catch (err) {
+    logger.warn({ err }, 'Dashboard failed to load financial summary; using zero default');
   }
 
   let partyCredits = { creditGenerated: 0, creditUtilized: 0, remainingCredit: 0 };
   try {
     partyCredits = await getCredits({});
-  } catch (e) {
-    // Keep safe zero default if unavailable in partial mock environments
+  } catch (err) {
+    logger.warn({ err }, 'Dashboard failed to load party credits; using zero default');
   }
 
   // Trip stats
-  let tripValues: any[] = [];
+  const tripValues: any[] = [];
   let tripDateCondition = '';
   if (fromDate && toDate) {
     tripDateCondition = ` AND trip_date >= $1 AND trip_date <= $2`;
     tripValues.push(fromDate, toDate);
+  } else if (fromDate) {
+    tripDateCondition = ` AND trip_date >= $1`;
+    tripValues.push(fromDate);
+  } else if (toDate) {
+    tripDateCondition = ` AND trip_date <= $1`;
+    tripValues.push(toDate);
   }
 
   const tripsCount = await pool.query(`SELECT COUNT(*) FROM trips WHERE status != 'CANCELLED' ${tripDateCondition}`, tripValues);

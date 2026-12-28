@@ -20,6 +20,12 @@ import {
 } from '../services/api';
 import { useAuthStore } from '../store/authStore';
 import { OWN_FLEET_DOC_OPTIONS, isExpiryRequired } from '../utils/documentRules';
+import { getSafeHref } from '../utils/safeUrl';
+
+const isDateExpired = (iso?: string | null): boolean => {
+  if (!iso) return false;
+  return new Date(iso).getTime() < Date.now();
+};
 
 const STATUS_BADGE_MAP: Record<string, { label: string; className: string }> = {
   AVAILABLE: { label: 'AVAILABLE', className: 'bg-green-100 text-green-800' },
@@ -519,14 +525,14 @@ export default function OwnFleetDetail() {
                       <td className="px-4 py-2.5 text-[#111827]">{d.document_type}</td>
                       <td className="px-4 py-2.5 text-[#374151]">
                         {d.expiry_date ? new Date(d.expiry_date).toLocaleDateString('en-IN') : 'N/A'}
-                        {d.expiry_date && new Date(d.expiry_date) < new Date() && (
+                        {isDateExpired(d.expiry_date) && (
                           <span className="ml-2 font-bold text-red-500">(Expired)</span>
                         )}
                       </td>
                       <td className="px-4 py-2.5">
-                        {d.file_url ? (
+                        {getSafeHref(d.file_url) ? (
                           <a
-                            href={d.file_url}
+                            href={getSafeHref(d.file_url)}
                             target="_blank"
                             rel="noopener noreferrer"
                             className="text-[#111111] hover:underline"

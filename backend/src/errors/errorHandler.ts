@@ -2,7 +2,7 @@ import { Request, Response, NextFunction } from 'express';
 import { AppError } from './AppError';
 import { logger } from '../utils/logger';
 
-export const errorHandler = (err: Error, req: Request, res: Response, next: NextFunction) => {
+export const errorHandler = (err: Error, _req: Request, res: Response, _next: NextFunction) => {
   if (err instanceof AppError) {
     if (err.statusCode >= 500) {
       logger.error({ err }, err.message);
@@ -20,12 +20,25 @@ export const errorHandler = (err: Error, req: Request, res: Response, next: Next
     });
   }
 
+  // Handle malformed JSON request bodies from express.json()
+  if (
+    err instanceof SyntaxError &&
+    (err as any).status === 400 &&
+    'body' in err
+  ) {
+    return res.status(400).json({
+      success: false,
+      error: {
+        code: 'VALIDATION_ERROR',
+        message: 'Invalid JSON request body.',
+      },
+    });
+  }
+
   // Handle postgres errors gracefully without exposing raw queries
-  // Specific mapped pg errors could be caught here (e.g., unique violation, check constraint)
   if ((err as any).code && typeof (err as any).code === 'string') {
     logger.error({ err, pgCode: (err as any).code }, 'Database constraint violation');
-    
-    // Very basic mapping for demo, actual app will map constraints specifically
+
     const isConstraint = ['23505', '23514', '23503'].includes((err as any).code);
     if (isConstraint) {
       return res.status(422).json({
@@ -37,12 +50,12 @@ export const errorHandler = (err: Error, req: Request, res: Response, next: Next
       });
     }
 
-    if ((err as any).code === '22P02') {
+    if (['22P02', '22007', '22008'].includes((err as any).code)) {
       return res.status(400).json({
         success: false,
         error: {
           code: 'VALIDATION_ERROR',
-          message: 'Invalid identifier or input format.',
+          message: 'Invalid identifier, date, or input format.',
         },
       });
     }

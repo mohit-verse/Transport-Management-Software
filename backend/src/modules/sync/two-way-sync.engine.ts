@@ -199,15 +199,7 @@ function quoteIdent(name: string): string {
   return `"${name}"`;
 }
 
-async function loadTableMeta(client: PoolClient, table: string): Promise<TableMeta | null> {
-  const { rows } = await client.query(
-    `SELECT column_name, udt_name, is_generated, generation_expression
-     FROM information_schema.columns
-     WHERE table_schema = 'public' AND table_name = $1
-     ORDER BY ordinal_position ASC`,
-    [table]
-  );
-
+function buildTableMetaFromRows(rows: any[]): TableMeta | null {
   if (rows.length === 0) return null;
 
   const columns: ColumnMeta[] = rows
@@ -231,6 +223,39 @@ async function loadTableMeta(client: PoolClient, table: string): Promise<TableMe
     : null;
 
   return { columns, hasUpdatedAt, cursorCol };
+}
+
+export async function loadAllTablesMeta(
+  client: PoolClient,
+  tables: string[]
+): Promise<Map<string, TableMeta>> {
+  const result = new Map<string, TableMeta>();
+  if (tables.length === 0) return result;
+
+  const { rows } = await client.query(
+    `SELECT table_name, column_name, udt_name, is_generated, generation_expression
+     FROM information_schema.columns
+     WHERE table_schema = 'public' AND table_name = ANY($1::text[])
+     ORDER BY table_name ASC, ordinal_position ASC`,
+    [tables]
+  );
+
+  const grouped = new Map<string, any[]>();
+  for (const row of rows) {
+    let list = grouped.get(row.table_name);
+    if (!list) {
+      list = [];
+      grouped.set(row.table_name, list);
+    }
+    list.push(row);
+  }
+
+  for (const [tableName, tableRows] of grouped.entries()) {
+    const meta = buildTableMetaFromRows(tableRows);
+    if (meta) result.set(tableName, meta);
+  }
+
+  return result;
 }
 
 function serializeParam(value: any, udtName: string): any {
@@ -481,9 +506,14 @@ export async function runTwoWaySync(
     const remoteMetaClient = await remotePool.connect();
     const activeTables: Array<{ cfg: SyncTableConfig; meta: TableMeta }> = [];
     try {
+      const tableNames = SYNC_TABLES_ORDERED.map((c) => c.table);
+      const [localMetaMap, remoteMetaMap] = await Promise.all([
+        loadAllTablesMeta(localMetaClient, tableNames),
+        loadAllTablesMeta(remoteMetaClient, tableNames),
+      ]);
       for (const cfg of SYNC_TABLES_ORDERED) {
-        const localMeta = await loadTableMeta(localMetaClient, cfg.table);
-        const remoteMeta = await loadTableMeta(remoteMetaClient, cfg.table);
+        const localMeta = localMetaMap.get(cfg.table);
+        const remoteMeta = remoteMetaMap.get(cfg.table);
         if (!localMeta || !remoteMeta) continue;
         // Intersect columns so minor additive version drift doesn't crash sync,
         // and omit trigger-derived columns so guard triggers never reject synced writes.

@@ -265,3 +265,8 @@ body:has([role="dialog"][aria-modal="true"]) {
 body:has([role="dialog"][aria-modal="true"]) aside .overflow-y-auto {
   overflow-y: hidden;
 }
+
+/* Prevent double-logo flash while the preloader logo flies into the sidebar or login card */
+html[data-srl-preloader="active"] [data-srl-logo-anchor] img {
+  opacity: 0;
+}

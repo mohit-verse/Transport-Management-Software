@@ -18,6 +18,14 @@ export const envSchema = z
     BACKUP_DIR: z.string().optional(),
     BACKUP_RETENTION_COUNT: z.string().optional(),
     BACKUP_RETENTION_DAYS: z.string().optional(),
+    APP_MODE: z.enum(['local', 'web']).optional(),
+    HOSTED_DATABASE_URL: z.string().optional(),
+    R2_ACCOUNT_ID: z.string().optional(),
+    R2_BUCKET_NAME: z.string().optional(),
+    R2_ACCESS_KEY_ID: z.string().optional(),
+    R2_SECRET_ACCESS_KEY: z.string().optional(),
+    R2_ENDPOINT: z.string().optional(),
+    R2_PREFIX: z.string().optional(),
   })
   .superRefine((data, ctx) => {
     if (data.NODE_ENV === 'production') {
@@ -55,8 +63,15 @@ const resolvedStorageDir = _env.data.STORAGE_DIR
   ? path.resolve(_env.data.STORAGE_DIR)
   : defaultStorageDir;
 
+export const resolveAppMode = (rawEnv: NodeJS.ProcessEnv = process.env): 'local' | 'web' => {
+  const value = rawEnv.APP_MODE?.trim().toLowerCase();
+  if (value === 'web') return 'web';
+  return 'local';
+};
+
 export const config = {
   env: _env.data.NODE_ENV,
+  appMode: resolveAppMode(_env.data),
   port: parseInt(_env.data.PORT, 10),
   db: {
     url: _env.data.DATABASE_URL,
@@ -75,5 +90,13 @@ export const config = {
     dir: _env.data.BACKUP_DIR ? path.resolve(_env.data.BACKUP_DIR) : path.resolve(__dirname, '../../../backups'),
     retentionCount: parseInt(_env.data.BACKUP_RETENTION_COUNT || '7', 10),
     retentionDays: parseInt(_env.data.BACKUP_RETENTION_DAYS || '30', 10),
+  },
+  r2: {
+    accountId: _env.data.R2_ACCOUNT_ID?.trim() || '',
+    bucketName: _env.data.R2_BUCKET_NAME?.trim() || '',
+    accessKeyId: _env.data.R2_ACCESS_KEY_ID?.trim() || '',
+    secretAccessKey: _env.data.R2_SECRET_ACCESS_KEY?.trim() || '',
+    endpoint: _env.data.R2_ENDPOINT?.trim() || '',
+    prefix: _env.data.R2_PREFIX?.trim() || 'backups/db',
   },
 };

@@ -8,13 +8,14 @@ export function AnimatedOutlet() {
   const outlet = useOutlet();
 
   return (
-    <AnimatePresence mode="wait" initial={false}>
+    <AnimatePresence mode="wait" initial={true}>
       <m.div
         key={location.pathname}
         variants={pageVariants}
         initial="initial"
         animate="animate"
         exit="exit"
+        style={{ willChange: 'transform, opacity' }}
         className="h-full"
       >
         {isValidElement(outlet) ? cloneElement(outlet, { key: location.pathname }) : outlet}

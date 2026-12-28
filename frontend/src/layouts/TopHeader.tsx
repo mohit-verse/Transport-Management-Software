@@ -5,6 +5,7 @@ import api, { getFinancialYears } from '../services/api';
 import { useAuthStore } from '../store/authStore';
 import { GlobalSearchModal } from '../components/GlobalSearchModal';
 import { CloudSyncPopover, type SyncStatusSummary } from '../components/CloudSyncPopover';
+import { resolveAppMode } from '../utils/runtimeMode';
 
 interface TopHeaderProps {
   onToggleMobileMenu?: () => void;
@@ -71,26 +72,32 @@ export const TopHeader: React.FC<TopHeaderProps> = ({ onToggleMobileMenu }) => {
     return () => document.removeEventListener('mousedown', onClickOutside);
   }, [isSyncOpen]);
 
+  const appMode = resolveAppMode(syncData?.appMode);
+  const isWeb = appMode === 'web';
   const configured = Boolean(syncData?.cloudConfig?.overallConfigured);
   const lastStatus = syncData?.state?.last_sync_status;
 
-  const pillStyle =
-    !configured
-      ? 'bg-[#FEF3C7] text-[#92400E] border-[#FDE68A]'
-      : lastStatus === 'SUCCESS'
-      ? 'bg-[#DCFCE7] text-[#166534] border-[#BBF7D0]'
-      : lastStatus === 'FAILED'
-      ? 'bg-[#FEE2E2] text-[#991B1B] border-[#FECACA]'
-      : 'bg-[#F7F7F7] text-[#0A0A0A] border-[#F0F0F0]';
+  const pillStyle = isWeb
+    ? 'bg-[#DCFCE7] text-[#166534] border-[#BBF7D0]'
+    : !configured
+    ? 'bg-[#FEF3C7] text-[#92400E] border-[#FDE68A]'
+    : lastStatus === 'SUCCESS'
+    ? 'bg-[#DCFCE7] text-[#166534] border-[#BBF7D0]'
+    : lastStatus === 'FAILED'
+    ? 'bg-[#FEE2E2] text-[#991B1B] border-[#FECACA]'
+    : 'bg-[#F7F7F7] text-[#0A0A0A] border-[#F0F0F0]';
 
-  const pillText =
-    !configured
-      ? 'Local Only · Not Synced'
-      : lastStatus === 'SUCCESS'
-      ? 'Local DB · Synced'
-      : lastStatus === 'FAILED'
-      ? 'Sync Failed'
-      : 'Cloud Not Synced Yet';
+  const pillText = isWeb
+    ? 'Cloud DB · Connected'
+    : !configured
+    ? 'Local Only · Not Synced'
+    : lastStatus === 'SUCCESS'
+    ? 'Local DB · Synced'
+    : lastStatus === 'PARTIAL'
+    ? 'Partial Sync'
+    : lastStatus === 'FAILED'
+    ? 'Sync Failed'
+    : 'Cloud Not Synced Yet';
 
   return (
     <>

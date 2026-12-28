@@ -17,7 +17,7 @@ export const SNAPPY_SPRING: Transition = {
 };
 
 export const PAGE_TRANSITION: Transition = {
-  duration: 0.24,
+  duration: 0.32,
   ease: APPLE_EASE,
 };
 

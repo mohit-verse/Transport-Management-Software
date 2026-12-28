@@ -1,7 +1,8 @@
 import { pool } from '../../db';
-import { config } from '../../config';
+import { config, resolveAppMode } from '../../config';
 import { logger } from '../../utils/logger';
 import { isHostedDbDistinctFromLocal } from './two-way-sync.engine';
+import { resolveR2Config } from './r2-storage.client';
 import { runManualSync } from './sync.service';
 
 let tickTimer: NodeJS.Timeout | null = null;
@@ -26,8 +27,7 @@ function getCurrentHHMM(now: Date): string {
 }
 
 async function evaluateAndRunScheduledSync(isBootCheck: boolean) {
-  const hostedUrl = process.env.HOSTED_DATABASE_URL?.trim();
-  if (!hostedUrl || !isHostedDbDistinctFromLocal(config.db.url, hostedUrl)) {
+  if (resolveAppMode() === 'web') {
     return;
   }
 
@@ -41,6 +41,13 @@ async function evaluateAndRunScheduledSync(isBootCheck: boolean) {
   }
 
   if (!state || !state.auto_sync_enabled) return;
+
+  const hostedUrl = process.env.HOSTED_DATABASE_URL?.trim();
+  const hasHostedDb = Boolean(hostedUrl && isHostedDbDistinctFromLocal(config.db.url, hostedUrl));
+  const hasR2 = resolveR2Config(state).configured;
+  if (!hasHostedDb && !hasR2) {
+    return;
+  }
 
   const now = new Date();
   const todayKey = getTodayDateKey(now);
@@ -68,22 +75,46 @@ async function evaluateAndRunScheduledSync(isBootCheck: boolean) {
   lastRetryAtMs = Date.now();
 
   try {
-    logger.info({ reason: shouldCatchUp ? 'catch_up_on_boot' : shouldDailyRun ? 'daily_schedule' : 'retry_on_failure' }, 'Starting automatic 2-way Supabase sync');
+    logger.info(
+      {
+        reason: shouldCatchUp
+          ? 'catch_up_on_boot'
+          : shouldDailyRun
+          ? 'daily_schedule'
+          : 'retry_on_failure',
+        hostedDb: hasHostedDb,
+        r2Backup: hasR2,
+      },
+      'Starting automatic sync / R2 backup'
+    );
     await runManualSync('AUTO_DAILY');
   } catch (err: any) {
-    logger.warn({ err: err?.message }, 'Automatic 2-way Supabase sync failed; app continues offline normally');
+    logger.warn({ err: err?.message }, 'Automatic sync / R2 backup failed; app continues offline normally');
   }
 }
 
 export function startSyncScheduler(): void {
+  if (resolveAppMode() === 'web') {
+    logger.info('Auto-sync scheduler disabled in web mode (cloud database is primary)');
+    return;
+  }
+
   const hostedUrl = process.env.HOSTED_DATABASE_URL?.trim();
-  if (!hostedUrl || !isHostedDbDistinctFromLocal(config.db.url, hostedUrl)) {
-    logger.info('Auto-sync scheduler idle (HOSTED_DATABASE_URL not configured or matches local DB)');
+  const hasHostedDb = Boolean(hostedUrl && isHostedDbDistinctFromLocal(config.db.url, hostedUrl));
+  const hasR2Env = resolveR2Config(null).hasAccessKeys;
+
+  if (!hasHostedDb && !hasR2Env) {
+    logger.info(
+      'Auto-sync scheduler idle (neither HOSTED_DATABASE_URL nor R2 backup keys configured in backend/.env)'
+    );
     return;
   }
 
   stopSyncScheduler();
-  logger.info('Auto-sync scheduler active for local srl_db <-> Supabase HOSTED_DATABASE_URL');
+  logger.info(
+    { hasHostedDb, hasR2Env },
+    'Auto-sync scheduler active for local mode'
+  );
 
   bootTimer = setTimeout(() => {
     void evaluateAndRunScheduledSync(true);

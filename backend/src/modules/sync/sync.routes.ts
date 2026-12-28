@@ -54,6 +54,15 @@ syncRouter.post('/now', requireRole(['OWNER']), async (_req: Request, res: Respo
   }
 });
 
+syncRouter.get('/r2-backups', requireRole(['OWNER']), async (_req: Request, res: Response, next: NextFunction) => {
+  try {
+    const backups = await syncService.listR2Backups();
+    res.json({ success: true, data: backups });
+  } catch (err) {
+    next(err);
+  }
+});
+
 syncRouter.get('/local-backup', requireRole(['OWNER']), async (_req: Request, res: Response, next: NextFunction) => {
   try {
     const { filename, buffer } = await syncService.createLocalBackupSnapshot();

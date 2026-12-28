@@ -1,8 +1,11 @@
 import React from 'react';
 import { NavLink, Link } from 'react-router-dom';
+import { QueryClientContext } from '@tanstack/react-query';
 import { useAuthStore, type UserRole } from '../store/authStore';
 import { useUIStore } from '../store/uiStore';
 import { SidebarActivePill } from '../components/ui/MotionPrimitives';
+import type { SyncStatusSummary } from '../components/CloudSyncPopover';
+import { formatSyncTimestamp, resolveAppMode } from '../utils/runtimeMode';
 import { cn } from '../utils/utils';
 import {
   LayoutDashboard,
@@ -76,6 +79,45 @@ interface SidebarProps {
 export const Sidebar: React.FC<SidebarProps> = ({ isMobile, onClose }) => {
   const user = useAuthStore((state) => state.user);
   const setSidebarHovered = useUIStore((state) => state.setSidebarHovered);
+  const queryClient = React.useContext(QueryClientContext);
+  const [syncData, setSyncData] = React.useState<SyncStatusSummary | undefined>(() =>
+    queryClient?.getQueryData<SyncStatusSummary>(['sync-status'])
+  );
+
+  React.useEffect(() => {
+    if (!queryClient) return;
+    setSyncData(queryClient.getQueryData<SyncStatusSummary>(['sync-status']));
+    const unsubscribe = queryClient.getQueryCache().subscribe((event) => {
+      if (event?.query?.queryKey?.[0] === 'sync-status') {
+        setSyncData(queryClient.getQueryData<SyncStatusSummary>(['sync-status']));
+      }
+    });
+    return unsubscribe;
+  }, [queryClient]);
+
+  const appMode = resolveAppMode(syncData?.appMode);
+  const isWeb = appMode === 'web';
+  const lastSyncAt =
+    syncData?.lastLocalSync?.completed_at ||
+    syncData?.lastLocalSync?.started_at ||
+    syncData?.state?.last_sync_at ||
+    null;
+  const lastSyncStatus = syncData?.state?.last_sync_status;
+  const footerPrimaryText = isWeb ? 'Cloud DB: Connected' : 'Local DB: Connected';
+  const footerSecondaryText = isWeb
+    ? lastSyncAt
+      ? `Last local sync: ${formatSyncTimestamp(lastSyncAt)}`
+      : 'No local sync yet'
+    : !syncData
+    ? 'Offline-ready SQL'
+    : !syncData.cloudConfig?.overallConfigured
+    ? 'Local only · not synced'
+    : lastSyncStatus === 'FAILED'
+    ? 'Last sync failed'
+    : lastSyncAt
+    ? `Synced ${formatSyncTimestamp(lastSyncAt)}`
+    : 'Not synced yet';
+
   const [hovered, setHovered] = React.useState(false);
   const [focused, setFocused] = React.useState(false);
   const expanded = Boolean(isMobile || hovered || focused);
@@ -258,10 +300,19 @@ export const Sidebar: React.FC<SidebarProps> = ({ isMobile, onClose }) => {
               onClick={handleDesktopNavClick}
               className="flex items-center gap-2 rounded-[14px] border border-[#E4E4E4] bg-[#F7F7F7] px-3 py-2 transition-colors hover:bg-[#F0F0F0]"
             >
-              <span className="h-2 w-2 flex-shrink-0 rounded-full srl-gradient" aria-hidden="true" />
+              <span
+                className={`h-2 w-2 flex-shrink-0 rounded-full ${
+                  isWeb
+                    ? 'bg-[#16A34A]'
+                    : lastSyncStatus === 'FAILED'
+                    ? 'bg-[#B8390F]'
+                    : 'srl-gradient'
+                }`}
+                aria-hidden="true"
+              />
               <div className="min-w-0 leading-tight whitespace-nowrap">
-                <div className="text-[11px] font-semibold text-[#0A0A0A]">Local DB: Connected</div>
-                <div className="text-[10px] text-[#595959]">Synced 11:00 PM IST</div>
+                <div className="text-[11px] font-semibold text-[#0A0A0A]">{footerPrimaryText}</div>
+                <div className="truncate text-[10px] text-[#595959]">{footerSecondaryText}</div>
               </div>
             </Link>
 

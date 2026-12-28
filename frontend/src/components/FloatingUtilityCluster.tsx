@@ -8,6 +8,7 @@ import { useAuthStore } from '../store/authStore';
 import { useUIStore } from '../store/uiStore';
 import { CloudSyncPopover, type SyncStatusSummary } from '../components/CloudSyncPopover';
 import { MacPopover } from './ui/MacPopover';
+import { resolveAppMode } from '../utils/runtimeMode';
 
 interface PopoverCoords {
   top: number;
@@ -129,12 +130,18 @@ export const FloatingUtilityCluster: React.FC = () => {
     };
   }, [isSyncOpen, profileOpen, setProfileOpen]);
 
+  const appMode = resolveAppMode(syncData?.appMode);
+  const isWeb = appMode === 'web';
   const configured = Boolean(syncData?.cloudConfig?.overallConfigured);
   const lastStatus = syncData?.state?.last_sync_status;
-  const syncLabel = !configured
+  const syncLabel = isWeb
+    ? 'Cloud Connected'
+    : !configured
     ? 'Local Only'
     : lastStatus === 'SUCCESS'
     ? 'Cloud Synced'
+    : lastStatus === 'PARTIAL'
+    ? 'Partial Sync'
     : lastStatus === 'FAILED'
     ? 'Sync Failed'
     : 'Sync Pending';
@@ -171,11 +178,15 @@ export const FloatingUtilityCluster: React.FC = () => {
           }}
           aria-expanded={isSyncOpen}
           className="inline-flex h-11 items-center gap-2 rounded-full border border-[#E4E4E4] bg-white px-4 text-xs font-semibold text-[#0A0A0A] shadow-2xs transition-colors hover:border-[#CFCFCF]"
-          title="Local PostgreSQL + Cloudflare Sync"
+          title={isWeb ? 'Cloud Database Connected' : 'Local PostgreSQL + Cloudflare Sync'}
         >
           <span
             className={`h-2 w-2 rounded-full ${
-              lastStatus === 'FAILED' ? 'bg-[#B8390F]' : 'srl-gradient'
+              isWeb
+                ? 'bg-[#16A34A]'
+                : lastStatus === 'FAILED'
+                ? 'bg-[#B8390F]'
+                : 'srl-gradient'
             }`}
             aria-hidden="true"
           />
